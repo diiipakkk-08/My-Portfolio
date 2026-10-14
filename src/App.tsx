@@ -5,8 +5,6 @@ import {
   ArrowUp,
   ArrowRight,
   ExternalLink,
-  Copy,
-  Check,
   Mail,
   Shield,
   BookOpen,
@@ -15,6 +13,10 @@ import {
   Layers,
   Terminal,
   Compass,
+  Users,
+  Award,
+  Flame,
+  Check,
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -82,7 +84,7 @@ export const App: React.FC = () => {
               {/* Role badge */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-mono tracking-widest uppercase bg-neutral-950/5 border border-neutral-950/10 text-neutral-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>FULL STACK DEVELOPER // AI SKILLS</span>
+                <span>FULL STACK DEVELOPER // AI & SYSTEMS</span>
               </div>
 
               {/* Headline */}
@@ -92,7 +94,7 @@ export const App: React.FC = () => {
 
               {/* Bio */}
               <p className="text-sm sm:text-base md:text-lg text-neutral-700 leading-relaxed font-normal">
-                Hi, I'm <strong className="text-neutral-950 font-semibold">Deepak Shaw</strong>. Building scalable web platforms, offline-first security tools, and on-device AI architectures. Driven by constant learning, technical execution, and taking ownership.
+                Hi, I'm <strong className="text-neutral-950 font-semibold">Deepak Shaw</strong>. Computer Science & Engineering undergraduate at BPPIMT (MAKAUT). Building scalable full-stack web platforms, offline-first privacy tools, and on-device AI architectures. Driven by constant learning, technical execution, and taking ownership.
               </p>
 
               {/* CTA Buttons */}
@@ -140,58 +142,72 @@ export const App: React.FC = () => {
         </section>
 
         {/* ====================================================
-            SLIDE 02: VISION, LEADERSHIP & VALUES (VIBRANT YELLOW)
+            SLIDE 02: LEADERSHIP, DISCIPLINE & VALUES (YELLOW)
             ==================================================== */}
         <section
           id="slide-2"
-          className="slide-section bg-[#FFE600] text-neutral-950 flex flex-col justify-between px-6 md:px-16 pt-28 pb-10"
+          className="slide-section bg-[#FFE600] text-neutral-950 flex flex-col justify-between px-6 md:px-16 pt-24 pb-8"
         >
           {/* Header metadata */}
           <div className="w-full flex justify-between items-center text-xs tracking-widest text-neutral-800/80 font-mono uppercase">
             <span>SLIDE 02 / 05</span>
-            <span>LEADERSHIP & MINDSET</span>
+            <span>LEADERSHIP & TRACK RECORD</span>
           </div>
 
           {/* Central Manifesto */}
-          <div className="max-w-5xl mx-auto my-auto space-y-10 text-center md:text-left">
-            <div className="space-y-3">
+          <div className="max-w-5xl mx-auto my-auto space-y-6 text-center md:text-left">
+            <div className="space-y-2">
               <span className="text-xs font-mono tracking-widest uppercase bg-black text-white px-3 py-1 rounded-full inline-block">
-                CORE PHILOSOPHY
+                LEADERSHIP & MINDSET
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight text-neutral-950 leading-tight">
+              <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight text-neutral-950 leading-tight">
                 "I know what I do, and I lead where it matters."
               </h2>
             </div>
 
-            {/* 3 Pillars */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 text-left">
-              <div className="p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-neutral-900/10 space-y-2">
-                <div className="w-8 h-8 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs font-mono">
-                  01
+            {/* 4 Concrete Leadership & Experience Pillars */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2 text-left">
+              {/* Pillar 1: Institutional Roles */}
+              <div className="p-5 rounded-2xl bg-white/70 backdrop-blur-sm border border-neutral-900/10 space-y-2">
+                <div className="w-7 h-7 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs">
+                  <Users className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="font-bold text-lg text-neutral-950">Relentless Learning</h3>
-                <p className="text-xs sm:text-sm text-neutral-800 leading-relaxed">
-                  Always expanding reach across modern full-stack architectures, emerging AI workflows, and cutting-edge engineering paradigms.
+                <h3 className="font-bold text-sm text-neutral-950">Academic Leadership</h3>
+                <p className="text-xs text-neutral-800 leading-relaxed">
+                  Serving as <strong>Class Representative (Section C)</strong> and <strong>Placement Cell Representative</strong> at BPPIMT, bridging student needs with industry hiring.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-neutral-900/10 space-y-2">
-                <div className="w-8 h-8 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs font-mono">
-                  02
+              {/* Pillar 2: Industry Collaboration */}
+              <div className="p-5 rounded-2xl bg-white/70 backdrop-blur-sm border border-neutral-900/10 space-y-2">
+                <div className="w-7 h-7 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs">
+                  <Flame className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="font-bold text-lg text-neutral-950">Technical Leadership</h3>
-                <p className="text-xs sm:text-sm text-neutral-800 leading-relaxed">
-                  Taking complete ownership of complex projects — from zero to production deployment — inspiring clarity and focus in every build.
+                <h3 className="font-bold text-sm text-neutral-950">Real Team Delivery</h3>
+                <p className="text-xs text-neutral-800 leading-relaxed">
+                  Experience as Full Stack Engineer with <strong>DDev Web Solutions</strong> and Growth Intern at <strong>Chronis</strong>, delivering scalable user-facing web solutions.
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-neutral-900/10 space-y-2">
-                <div className="w-8 h-8 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs font-mono">
-                  03
+              {/* Pillar 3: Robotics & Hackathons */}
+              <div className="p-5 rounded-2xl bg-white/70 backdrop-blur-sm border border-neutral-900/10 space-y-2">
+                <div className="w-7 h-7 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs">
+                  <Award className="w-3.5 h-3.5" />
                 </div>
-                <h3 className="font-bold text-lg text-neutral-950">Purposeful Simplicity</h3>
-                <p className="text-xs sm:text-sm text-neutral-800 leading-relaxed">
-                  Every line of code serves an explicit purpose. Stripping unnecessary bloat to deliver resilient, maintainable software.
+                <h3 className="font-bold text-sm text-neutral-950">Hardware & Tech Fests</h3>
+                <p className="text-xs text-neutral-800 leading-relaxed">
+                  Hardware Track Co-Lead for <strong>Hexafall 2 (JIS University)</strong>, coordinating multi-team robotics arenas (sumo & soccer bots) and partner relations.
+                </p>
+              </div>
+
+              {/* Pillar 4: Military Discipline */}
+              <div className="p-5 rounded-2xl bg-white/70 backdrop-blur-sm border border-neutral-900/10 space-y-2">
+                <div className="w-7 h-7 rounded-lg bg-neutral-950 text-[#FFE600] flex items-center justify-center font-bold text-xs">
+                  <Shield className="w-3.5 h-3.5" />
+                </div>
+                <h3 className="font-bold text-sm text-neutral-950">Discipline & Resilience</h3>
+                <p className="text-xs text-neutral-800 leading-relaxed">
+                  <strong>NCC 'A' Certificate</strong> with military training at Fort William. Former school Council President. Tactical thinker engaged in competitive Chess & Boxing.
                 </p>
               </div>
             </div>
@@ -214,7 +230,7 @@ export const App: React.FC = () => {
             ==================================================== */}
         <section
           id="slide-3"
-          className="slide-section bg-[#0a0a0a] text-white flex flex-col justify-between px-6 md:px-16 pt-28 pb-10"
+          className="slide-section bg-[#0a0a0a] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-8"
         >
           {/* Header metadata */}
           <div className="w-full flex justify-between items-center text-xs tracking-widest text-neutral-400 font-mono uppercase">
@@ -223,10 +239,10 @@ export const App: React.FC = () => {
           </div>
 
           {/* Projects Grid */}
-          <div className="max-w-6xl mx-auto my-auto w-full space-y-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-800 pb-4">
+          <div className="max-w-6xl mx-auto my-auto w-full space-y-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-neutral-800 pb-3">
               <div>
-                <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+                <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-white">
                   Crafted Initiatives
                 </h2>
                 <p className="text-xs md:text-sm text-neutral-400 mt-1">
@@ -244,7 +260,7 @@ export const App: React.FC = () => {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-1">
               {/* Project 1: Kavach 2.0 */}
               <div className="p-6 rounded-2xl bg-neutral-900/80 border border-neutral-800 hover:border-[#FFE600]/60 transition-all flex flex-col justify-between group">
                 <div className="space-y-3">
@@ -277,51 +293,51 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              {/* Project 2: LearnOpia */}
+              {/* Project 2: Campus Marketplace */}
               <div className="p-6 rounded-2xl bg-neutral-900/80 border border-neutral-800 hover:border-[#FFE600]/60 transition-all flex flex-col justify-between group">
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                      <ShoppingBag className="w-4 h-4" />
+                    </span>
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-500/30 text-emerald-300">
+                      100+ USERS ACTIVE
+                    </span>
+                  </div>
+                  <h3 className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
+                    Campus Marketplace
+                  </h3>
+                  <p className="text-xs text-neutral-400 leading-relaxed">
+                    Hyperlocal peer-to-peer equipment exchange for BPPIMT college students. Features institutional email authentication via Clerk and direct WhatsApp seller connect with verified traction.
+                  </p>
+                </div>
+                <div className="pt-4 mt-4 border-t border-neutral-800 flex items-center justify-between text-[11px] font-mono text-neutral-400">
+                  <span>Clerk // Supabase DB</span>
+                  <span className="text-emerald-400 font-semibold">Live in College</span>
+                </div>
+              </div>
+
+              {/* Project 3: LearnOpia */}
+              <div className="p-6 rounded-2xl bg-neutral-900/80 border border-neutral-800 hover:border-[#FFE600]/60 transition-all flex flex-col justify-between group">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
                       <BookOpen className="w-4 h-4" />
                     </span>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">
                       LMS PLATFORM
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
+                  <h3 className="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
                     LearnOpia
                   </h3>
                   <p className="text-xs text-neutral-400 leading-relaxed">
-                    Cross-platform Learning Management System engineered with React 19, fast reactive state, and native Capacitor Android sync for frictionless student education.
+                    Cross-platform Learning Management System engineered with React 19, fast reactive state, and native Capacitor Android sync for distraction-free student education.
                   </p>
                 </div>
                 <div className="pt-4 mt-4 border-t border-neutral-800 flex items-center justify-between text-[11px] font-mono text-neutral-400">
                   <span>React 19 // Android</span>
-                  <span className="text-emerald-400">Deployed</span>
-                </div>
-              </div>
-
-              {/* Project 3: Campus Marketplace */}
-              <div className="p-6 rounded-2xl bg-neutral-900/80 border border-neutral-800 hover:border-[#FFE600]/60 transition-all flex flex-col justify-between group">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="w-7 h-7 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                      <ShoppingBag className="w-4 h-4" />
-                    </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">
-                      COMMUNITY COMMERCE
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">
-                    Campus Marketplace
-                  </h3>
-                  <p className="text-xs text-neutral-400 leading-relaxed">
-                    Hyperlocal peer-to-peer equipment exchange for BPPIMT college students. Features institutional email authentication via Clerk and direct WhatsApp seller connect.
-                  </p>
-                </div>
-                <div className="pt-4 mt-4 border-t border-neutral-800 flex items-center justify-between text-[11px] font-mono text-neutral-400">
-                  <span>Clerk // Supabase DB</span>
-                  <span className="text-purple-400">BPPIMT Exclusive</span>
+                  <span className="text-purple-400 font-semibold">Web & Mobile</span>
                 </div>
               </div>
             </div>
@@ -344,7 +360,7 @@ export const App: React.FC = () => {
             ==================================================== */}
         <section
           id="slide-4"
-          className="slide-section bg-white text-neutral-950 flex flex-col justify-between px-6 md:px-16 pt-28 pb-10"
+          className="slide-section bg-white text-neutral-950 flex flex-col justify-between px-6 md:px-16 pt-24 pb-8"
         >
           {/* Header metadata */}
           <div className="w-full flex justify-between items-center text-xs tracking-widest text-neutral-500 font-mono uppercase">
@@ -353,57 +369,57 @@ export const App: React.FC = () => {
           </div>
 
           {/* Stack Overview */}
-          <div className="max-w-5xl mx-auto my-auto w-full space-y-8">
-            <div className="space-y-2">
+          <div className="max-w-5xl mx-auto my-auto w-full space-y-6">
+            <div className="space-y-1">
               <span className="text-xs font-mono tracking-widest uppercase bg-neutral-100 text-neutral-800 px-3 py-1 rounded-full border border-neutral-200">
                 DISCIPLINE & TOOLS
               </span>
-              <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-neutral-950">
+              <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-neutral-950">
                 Full-Stack Fluency With AI Integration
               </h2>
-              <p className="text-sm md:text-base text-neutral-600 max-w-2xl">
+              <p className="text-xs md:text-sm text-neutral-600 max-w-2xl">
                 Combining modern frontend architectures, reliable server environments, and on-device machine intelligence.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-1">
               {/* Box 1 */}
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-2">
                 <div className="flex items-center gap-2 font-bold text-neutral-950 text-sm">
                   <Layers className="w-4 h-4 text-neutral-700" />
                   <span>FRONTEND</span>
                 </div>
-                <ul className="text-xs text-neutral-600 space-y-1.5 font-mono">
-                  <li>• React 19 / JSX</li>
+                <ul className="text-xs text-neutral-600 space-y-1 font-mono">
+                  <li>• React 19 / Next.js</li>
                   <li>• TypeScript & ESM</li>
                   <li>• Tailwind CSS</li>
-                  <li>• Modern Semantic HTML</li>
+                  <li>• Semantic HTML5</li>
                   <li>• Reactive State Sync</li>
                 </ul>
               </div>
 
               {/* Box 2 */}
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-2">
                 <div className="flex items-center gap-2 font-bold text-neutral-950 text-sm">
                   <Terminal className="w-4 h-4 text-neutral-700" />
                   <span>BACKEND & DATA</span>
                 </div>
-                <ul className="text-xs text-neutral-600 space-y-1.5 font-mono">
+                <ul className="text-xs text-neutral-600 space-y-1 font-mono">
                   <li>• Node.js & Express</li>
                   <li>• Supabase (PostgreSQL)</li>
                   <li>• REST APIs & Endpoints</li>
                   <li>• Clerk Authentication</li>
-                  <li>• Web Storage / DB</li>
+                  <li>• Python Scripts & Pillow</li>
                 </ul>
               </div>
 
               {/* Box 3 */}
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-2">
                 <div className="flex items-center gap-2 font-bold text-neutral-950 text-sm">
                   <Cpu className="w-4 h-4 text-neutral-700" />
                   <span>AI & SYSTEMS</span>
                 </div>
-                <ul className="text-xs text-neutral-600 space-y-1.5 font-mono">
+                <ul className="text-xs text-neutral-600 space-y-1 font-mono">
                   <li>• Local Ollama Runtime</li>
                   <li>• Vision Models (Moondream)</li>
                   <li>• Text Heuristics (Gemma 2)</li>
@@ -413,24 +429,24 @@ export const App: React.FC = () => {
               </div>
 
               {/* Box 4 */}
-              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-3">
+              <div className="p-5 rounded-2xl border border-neutral-200 bg-neutral-50/50 space-y-2">
                 <div className="flex items-center gap-2 font-bold text-neutral-950 text-sm">
                   <Compass className="w-4 h-4 text-neutral-700" />
                   <span>EXPANSION & APP</span>
                 </div>
-                <ul className="text-xs text-neutral-600 space-y-1.5 font-mono">
+                <ul className="text-xs text-neutral-600 space-y-1 font-mono">
                   <li>• Capacitor (Android)</li>
                   <li>• Mobile State & Bridge</li>
                   <li>• Git & GitHub Versioning</li>
-                  <li>• Vite Build Engine</li>
+                  <li>• freeCodeCamp Certified</li>
                   <li>• Continuous Upskilling</li>
                 </ul>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-neutral-100 border border-neutral-200/80 flex flex-wrap items-center justify-between text-xs font-mono text-neutral-600">
-              <span>INSTITUTION: B.P. PODDAR INSTITUTE OF MANAGEMENT AND TECHNOLOGY (BPPIMT)</span>
-              <span className="text-neutral-950 font-semibold">KOLKATA, INDIA</span>
+            <div className="p-3.5 rounded-xl bg-neutral-100 border border-neutral-200/80 flex flex-wrap items-center justify-between text-xs font-mono text-neutral-600">
+              <span>ALMA MATER: B.P. PODDAR INSTITUTE OF MANAGEMENT AND TECHNOLOGY (BPPIMT)</span>
+              <span className="text-neutral-950 font-semibold">CSE CORE // KOLKATA</span>
             </div>
           </div>
 
@@ -451,7 +467,7 @@ export const App: React.FC = () => {
             ==================================================== */}
         <section
           id="slide-5"
-          className="slide-section bg-[#0a0a0a] text-white flex flex-col justify-between px-6 md:px-16 pt-28 pb-10"
+          className="slide-section bg-[#0a0a0a] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-8"
         >
           {/* Header metadata */}
           <div className="w-full flex justify-between items-center text-xs tracking-widest text-neutral-400 font-mono uppercase">
@@ -460,27 +476,27 @@ export const App: React.FC = () => {
           </div>
 
           {/* Connect Body */}
-          <div className="max-w-4xl mx-auto my-auto w-full space-y-8 text-center">
-            <div className="space-y-4">
-              <span className="text-xs font-mono tracking-widest uppercase bg-[#FFE600] text-neutral-950 px-3.5 py-1.5 rounded-full font-bold inline-block shadow-md">
-                AVAILABLE FOR OPPORTUNITIES
+          <div className="max-w-4xl mx-auto my-auto w-full space-y-6 text-center">
+            <div className="space-y-3">
+              <span className="text-xs font-mono tracking-widest uppercase bg-[#FFE600] text-neutral-950 px-3.5 py-1 rounded-full font-bold inline-block shadow-md">
+                OPEN FOR OPPORTUNITIES
               </span>
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
+              <h2 className="text-3xl sm:text-4xl md:text-6xl font-extrabold tracking-tight text-white leading-tight">
                 Let's build something enduring together.
               </h2>
-              <p className="text-sm md:text-base text-neutral-400 max-w-xl mx-auto">
+              <p className="text-xs sm:text-sm md:text-base text-neutral-400 max-w-xl mx-auto leading-relaxed">
                 Whether you have an ambitious software project, an engineering role, or want to discuss technology and leadership — I'd love to connect.
               </p>
             </div>
 
             {/* Social & Contact Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 max-w-3xl mx-auto pt-1">
               {/* GitHub */}
               <a
                 href="https://github.com/diiipakkk-08"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-2 group cursor-pointer"
+                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-1.5 group cursor-pointer"
               >
                 <span className="text-xs font-mono text-neutral-400 group-hover:text-[#FFE600]">GITHUB</span>
                 <span className="text-sm font-bold text-white group-hover:text-[#FFE600]">@diiipakkk-08</span>
@@ -491,7 +507,7 @@ export const App: React.FC = () => {
                 href="https://www.linkedin.com/in/deepak-shaw-btech"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-2 group cursor-pointer"
+                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-1.5 group cursor-pointer"
               >
                 <span className="text-xs font-mono text-neutral-400 group-hover:text-[#FFE600]">LINKEDIN</span>
                 <span className="text-sm font-bold text-white group-hover:text-[#FFE600]">Deepak-Shaw-BTech</span>
@@ -502,7 +518,7 @@ export const App: React.FC = () => {
                 href="https://www.instagram.com/diiipakkk-08"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-2 group cursor-pointer"
+                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] hover:text-[#FFE600] transition-all flex flex-col items-center justify-center gap-1.5 group cursor-pointer"
               >
                 <span className="text-xs font-mono text-neutral-400 group-hover:text-[#FFE600]">INSTAGRAM</span>
                 <span className="text-sm font-bold text-white group-hover:text-[#FFE600]">@diiipakkk-08</span>
@@ -511,7 +527,7 @@ export const App: React.FC = () => {
               {/* Email Copy */}
               <button
                 onClick={handleCopyEmail}
-                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] transition-all flex flex-col items-center justify-center gap-2 group cursor-pointer"
+                className="p-4 rounded-xl bg-neutral-900 border border-neutral-800 hover:border-[#FFE600] transition-all flex flex-col items-center justify-center gap-1.5 group cursor-pointer"
                 title="Click to copy email address"
               >
                 <span className="text-xs font-mono text-neutral-400 group-hover:text-[#FFE600]">EMAIL ADDRESS</span>
@@ -533,7 +549,7 @@ export const App: React.FC = () => {
           </div>
 
           {/* Footer Bar & Return to Top */}
-          <div className="w-full border-t border-neutral-900 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-neutral-500">
+          <div className="w-full border-t border-neutral-900 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-neutral-500">
             <div>© 2026 DEEPAK SHAW — ALL RIGHTS RESERVED.</div>
             <button
               onClick={() => scrollToSlide(0)}
