@@ -1,0 +1,19 @@
+# Netlify Configuration for Deepak's Portfolio (Vite + React)
+
+[build]
+  # The command Netlify runs to compile your TypeScript & Tailwind code into optimized HTML/CSS/JS
+  command = "npm run build"
+
+  # The exact folder Netlify must serve to visitors (DO NOT serve root folder ".")
+  publish = "dist"
+
+[build.environment]
+  # Vite 8 and React 19 require modern Node.js
+  NODE_VERSION = "20"
+
+# Single-Page Application (SPA) redirect rule
+# Ensures refreshing on any sub-path or hash doesn't throw a 404
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
