@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 525" fill="none">
+  <rect width="840" height="525" fill="#F2E8DD"/><circle cx="760" cy="420" r="210" fill="#E9D8C6"/><circle cx="65" cy="35" r="150" fill="#EADCCF"/>
+  <rect x="105" y="63" width="630" height="397" rx="19" fill="#FBFAF7" stroke="#E1D8CF"/>
+  <path d="M124 63h592a19 19 0 0 1 19 19v44H105V82a19 19 0 0 1 19-19Z" fill="#FFFDF9"/>
+  <circle cx="130" cy="88" r="4" fill="#F18B76"/><circle cx="145" cy="88" r="4" fill="#E9C16E"/><circle cx="160" cy="88" r="4" fill="#9EC681"/>
+  <rect x="222" y="78" width="360" height="20" rx="10" fill="#F3EFE8"/><text x="248" y="92" fill="#8A857B" font-family="Arial,sans-serif" font-size="9">campus.market / discover</text>
+  <rect x="105" y="126" width="630" height="334" fill="#FAF8F4"/>
+  <text x="137" y="159" fill="#4F534A" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1.1">YOUR CAMPUS, CIRCULATING</text>
+  <text x="137" y="189" fill="#303A31" font-family="Arial,sans-serif" font-size="21" font-weight="700">Good finds, closer by.</text>
+  <rect x="540" y="148" width="161" height="29" rx="14" fill="#F2EEE7"/><circle cx="558" cy="162" r="6" stroke="#99958A"/><path d="m562 167 5 5" stroke="#99958A"/><text x="576" y="165" fill="#938F85" font-family="Arial,sans-serif" font-size="8">Search your campus</text>
+  <rect x="137" y="204" width="66" height="22" rx="11" fill="#667553"/><text x="153" y="218" fill="#fff" font-family="Arial,sans-serif" font-size="8">For you</text>
+  <rect x="210" y="204" width="65" height="22" rx="11" fill="#F0ECE5"/><text x="226" y="218" fill="#797A70" font-family="Arial,sans-serif" font-size="8">Books</text>
+  <rect x="282" y="204" width="75" height="22" rx="11" fill="#F0ECE5"/><text x="297" y="218" fill="#797A70" font-family="Arial,sans-serif" font-size="8">Electronics</text>
+  <rect x="137" y="242" width="172" height="174" rx="8" fill="#F0E4D7"/><rect x="137" y="242" width="172" height="111" rx="8" fill="#E7D3BF"/>
+  <rect x="179" y="259" width="75" height="72" rx="4" fill="#F6EEE5" transform="rotate(-6 179 259)"/><rect x="190" y="270" width="54" height="4" rx="2" fill="#CDBBA8" transform="rotate(-6 190 270)"/><rect x="191" y="282" width="46" height="3" rx="1.5" fill="#D8C9B8" transform="rotate(-6 191 282)"/><rect x="193" y="292" width="48" height="3" rx="1.5" fill="#D8C9B8" transform="rotate(-6 193 292)"/>
+  <text x="150" y="372" fill="#3D433A" font-family="Arial,sans-serif" font-size="10" font-weight="700">Semester notes bundle</text><text x="150" y="390" fill="#858075" font-family="Arial,sans-serif" font-size="8">BPPIMT · 2 km away</text><text x="276" y="390" fill="#65734F" font-family="Arial,sans-serif" font-size="9" font-weight="700">₹250</text>
+  <rect x="326" y="242" width="172" height="174" rx="8" fill="#EAE9DF"/><rect x="326" y="242" width="172" height="111" rx="8" fill="#D8DACA"/>
+  <rect x="370" y="274" width="86" height="48" rx="8" fill="#FCFAF1"/><rect x="380" y="280" width="62" height="35" rx="5" fill="#657263"/><circle cx="411" cy="297" r="11" fill="#C1CEAE"/><circle cx="411" cy="297" r="6" fill="#53644F"/>
+  <text x="339" y="372" fill="#3D433A" font-family="Arial,sans-serif" font-size="10" font-weight="700">Instant camera</text><text x="339" y="390" fill="#858075" font-family="Arial,sans-serif" font-size="8">Verified student · 1 km</text><text x="466" y="390" fill="#65734F" font-family="Arial,sans-serif" font-size="9" font-weight="700">₹1,800</text>
+  <rect x="515" y="242" width="186" height="174" rx="8" fill="#EAE5DD"/><rect x="515" y="242" width="186" height="111" rx="8" fill="#DDD8D0"/>
+  <rect x="560" y="268" width="96" height="62" rx="4" fill="#414842"/><rect x="567" y="275" width="82" height="48" rx="2" fill="#AFB8A5"/><path d="M579 313l17-17 12 11 10-8 17 14" stroke="#78876E" stroke-width="2"/><circle cx="632" cy="286" r="5" fill="#DBD3B7"/>
+  <text x="528" y="372" fill="#3D433A" font-family="Arial,sans-serif" font-size="10" font-weight="700">Desk lamp</text><text x="528" y="390" fill="#858075" font-family="Arial,sans-serif" font-size="8">Verified student · 3 km</text><text x="666" y="390" fill="#65734F" font-family="Arial,sans-serif" font-size="9" font-weight="700">₹400</text>
+  <circle cx="696" cy="440" r="22" fill="#667553"/><path d="M696 430v20m-10-10h20" stroke="#fff" stroke-width="2"/>
+</svg>

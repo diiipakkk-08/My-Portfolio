@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 525" fill="none">
+  <rect width="840" height="525" fill="#E6EEE5"/>
+  <circle cx="740" cy="80" r="210" fill="#D6E6D2"/><circle cx="90" cy="500" r="175" fill="#D4E3D3"/>
+  <rect x="132" y="65" width="576" height="395" rx="18" fill="#F9FAF6" stroke="#CBD5C8"/>
+  <path d="M150 65h540a18 18 0 0 1 18 18v34H132V83a18 18 0 0 1 18-18Z" fill="#26372D"/>
+  <circle cx="156" cy="91" r="4" fill="#F18B76"/><circle cx="171" cy="91" r="4" fill="#E9C16E"/><circle cx="186" cy="91" r="4" fill="#9EC681"/>
+  <rect x="245" y="82" width="348" height="18" rx="9" fill="#43554A"/><text x="273" y="95" fill="#D7E0D5" font-family="Arial,sans-serif" font-size="9">kavach.local / secure share</text>
+  <rect x="132" y="117" width="576" height="343" fill="#F5F7F1"/>
+  <rect x="158" y="143" width="220" height="291" rx="11" fill="#FFFFFF" stroke="#E2E7DF"/>
+  <circle cx="181" cy="169" r="12" fill="#DCEBCD"/><path d="M176 169h10m-5-5v10" stroke="#63804D" stroke-width="1.5"/>
+  <text x="202" y="168" fill="#243329" font-family="Arial,sans-serif" font-size="13" font-weight="700">Kavach</text><text x="174" y="192" fill="#899188" font-family="Arial,sans-serif" font-size="8">PRIVATE FILE INSPECTION</text>
+  <rect x="174" y="207" width="188" height="1" fill="#EDF0E9"/>
+  <rect x="174" y="222" width="188" height="96" rx="8" fill="#F0F4EC" stroke="#DCE5D6" stroke-dasharray="4 4"/>
+  <rect x="237" y="243" width="61" height="42" rx="5" fill="#DCE9D5"/><path d="M249 272l12-13 9 9 8-6 9 10" stroke="#839E70" stroke-width="2"/><circle cx="283" cy="253" r="4" fill="#B4CF9E"/>
+  <text x="219" y="304" fill="#72816C" font-family="Arial,sans-serif" font-size="8">Drop a file to inspect</text>
+  <text x="174" y="344" fill="#566257" font-family="Arial,sans-serif" font-size="8">ON-DEVICE CHECKS</text>
+  <circle cx="180" cy="364" r="5" fill="#C7E6A2"/><path d="m178 364 1.5 1.5 3-3" stroke="#4C7141" stroke-width="1"/><text x="192" y="367" fill="#536055" font-family="Arial,sans-serif" font-size="9">Metadata removed</text>
+  <circle cx="180" cy="385" r="5" fill="#C7E6A2"/><path d="m178 385 1.5 1.5 3-3" stroke="#4C7141" stroke-width="1"/><text x="192" y="388" fill="#536055" font-family="Arial,sans-serif" font-size="9">Local vision scan ready</text>
+  <rect x="174" y="405" width="188" height="18" rx="4" fill="#26372D"/><text x="229" y="417" fill="#F3F6F0" font-family="Arial,sans-serif" font-size="8">Inspect privately</text>
+  <rect x="395" y="143" width="287" height="291" rx="11" fill="#E8EEE4"/>
+  <text x="421" y="176" fill="#4F6350" font-family="Arial,sans-serif" font-size="9" font-weight="700" letter-spacing="1">LOCAL BY DEFAULT</text>
+  <text x="421" y="205" fill="#26372D" font-family="Arial,sans-serif" font-size="20" font-weight="700">Your files stay yours.</text>
+  <text x="421" y="225" fill="#758075" font-family="Arial,sans-serif" font-size="10">Inspect before you share.</text>
+  <circle cx="539" cy="320" r="73" fill="#D4E4CB"/><circle cx="539" cy="320" r="53" fill="#F6F8F3" stroke="#A5BC94" stroke-width="2"/>
+  <path d="M539 274v46l35 25" stroke="#506C4A" stroke-width="2" stroke-linecap="round"/><path d="M520 317l13 13 27-30" stroke="#7F9C69" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="424" y="405" width="230" height="1" fill="#D2DDD0"/><text x="424" y="422" fill="#758075" font-family="Arial,sans-serif" font-size="8">NOTHING UPLOADED · NOTHING LEFT BEHIND</text>
+</svg>
