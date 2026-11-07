@@ -157,6 +157,18 @@ export function buildLegoBust(
   bustRoot.add(skirtMesh);
 
   // 2. Right Arm Rig (Screen Right, +X)
+  // These fixed axle caps bridge the small shoulder gap as the arm rotates,
+  // giving the articulated arm a continuous LEGO-style connection to the torso.
+  const shoulderPinGeo = new THREE.CylinderGeometry(0.105, 0.105, 0.20, 24);
+  shoulderPinGeo.rotateZ(Math.PI / 2);
+  const rightShoulderPin = new THREE.Mesh(shoulderPinGeo, blackMat);
+  rightShoulderPin.position.copy(geos.rShoulderWorld);
+  bustRoot.add(rightShoulderPin);
+
+  const leftShoulderPin = new THREE.Mesh(shoulderPinGeo, blackMat);
+  leftShoulderPin.position.copy(geos.lShoulderWorld);
+  bustRoot.add(leftShoulderPin);
+
   const rightShoulder = new THREE.Group();
   rightShoulder.position.copy(geos.rShoulderWorld);
   const rArmMesh = new THREE.Mesh(geos.rArmGeo, blackMat);

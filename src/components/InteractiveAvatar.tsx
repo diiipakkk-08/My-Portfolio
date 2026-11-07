@@ -30,7 +30,7 @@ function makeSmileGeometry(type: string): THREE.TubeGeometry {
       new THREE.Vector3(0.055, -0.026, 0.006),
       new THREE.Vector3(0.110, 0.032, 0),
     ];
-  } else if (type === 'all-work') {
+  } else if (type === 'projects') {
     // Gentle content smile
     pts = [
       new THREE.Vector3(-0.080, 0.014, 0),
@@ -58,6 +58,16 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   heroScrollProgress = 0,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [viewportSize, setViewportSize] = useState(() => ({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? window.innerHeight : 800,
+  }));
+
+  useEffect(() => {
+    const updateViewportSize = () => setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', updateViewportSize, { passive: true });
+    return () => window.removeEventListener('resize', updateViewportSize);
+  }, []);
 
   // Speech bubble states
   const [showSpeech, setShowSpeech] = useState<boolean>(true);
@@ -87,59 +97,66 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
 
   // Criss-Cross Section-to-Mode & Side routing:
   let mode: AvatarMode = 'waving';
-  let isCircular = false;
   let isRightSide = true;
+  let isCircular = activeSection !== 'about' && activeSection !== 'intro';
   let sectionSpeech = "Oh hi! Want the tour? 👋";
+  const isDocked = activeSection !== 'about' && activeSection !== 'intro';
 
   switch (activeSection) {
     case 'about':
       mode = heroScrollProgress > 0.45 ? 'pointing-right' : 'waving';
       isRightSide = heroScrollProgress < 0.5;
-      isCircular = false;
-      sectionSpeech = "Oh hi! Want the tour? 👋";
+      sectionSpeech = "Oh hi, you're back! Want a tour again?";
       break;
     case 'intro':
       mode = 'pointing-right';
       isRightSide = false; // LEFT
-      isCircular = false;
-      sectionSpeech = "Here's what I focus on ⚡";
+      sectionSpeech = 'I build thoughtful tools for people.';
       break;
-    case 'kavach':
-      mode = 'pointing-left';
-      isRightSide = true; // RIGHT (Points left at Kavach)
-      isCircular = false;
-      sectionSpeech = "Kavach 2.0: On-device privacy guardian 🛡️";
-      break;
-    case 'campus':
-      mode = 'pointing-right';
-      isRightSide = false; // LEFT (Points right at Campus Marketplace)
-      isCircular = false;
-      sectionSpeech = "Campus Marketplace: Student commerce 🛒";
-      break;
-    case 'learnopia':
-      mode = 'pointing-left';
-      isRightSide = true; // RIGHT (Points left at LearnOpia)
-      isCircular = false;
-      sectionSpeech = "LearnOpia: Distraction-free LMS 📱";
-      break;
-    case 'all-work':
+    case 'projects':
       mode = 'idle';
-      isRightSide = false; // LEFT (Circular badge)
-      isCircular = true;
-      sectionSpeech = "";
+      isRightSide = true;
+      sectionSpeech = "Pick a project. I'll show you around.";
+      break;
+    case 'skills':
+      mode = 'idle';
+      isRightSide = true;
+      sectionSpeech = 'Curious about my toolkit? Chat is coming soon.';
+      break;
+    case 'writing':
+      mode = 'idle';
+      isRightSide = true;
+      sectionSpeech = "Notes from what I'm learning.";
       break;
     case 'connect':
       mode = 'waving';
       isRightSide = true; // RIGHT
-      isCircular = false;
-      sectionSpeech = "Got a project? Let's talk! 🚀";
+      sectionSpeech = "Got an idea? Let's build it.";
       break;
     default:
       mode = 'waving';
       isRightSide = true;
-      isCircular = false;
-      sectionSpeech = "Oh hi! Want the tour? 👋";
+      sectionSpeech = "Oh hi, you're back! Want a tour again?";
   }
+
+  const speechHighlightBySection: Record<string, string> = {
+    about: "you're back",
+    intro: 'thoughtful tools',
+    projects: 'Pick a project',
+    writing: 'learning',
+    connect: "Let's build",
+  };
+  const speechHighlight = speechHighlightBySection[activeSection] ?? '';
+  const speechHighlightStart = speechText.indexOf(speechHighlight);
+  const speechContent = speechHighlightStart >= 0 && speechHighlight
+    ? <>{speechText.slice(0, speechHighlightStart)}<span className="text-[#2860E8]">{speechHighlight}</span>{speechText.slice(speechHighlightStart + speechHighlight.length)}</>
+    : speechText;
+
+  // Keep the WebGL scene alive while its section-driven pose changes.
+  const activeSectionRef = useRef(activeSection);
+  const modeRef = useRef(mode);
+  activeSectionRef.current = activeSection;
+  modeRef.current = mode;
 
   // Trigger expressive double-blink & morph smile whenever section changes
   useEffect(() => {
@@ -154,15 +171,16 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
 
     if (sectionSpeech) {
       setSpeechText(sectionSpeech);
-      setShowSpeech(true);
+      setShowSpeech(!isDocked);
     } else {
       setShowSpeech(false);
     }
-  }, [activeSection, sectionSpeech]);
+  }, [activeSection, sectionSpeech, isDocked]);
 
   const handleAvatarClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     blinkStartRef.current = Date.now();
+    if (isDocked) setSpeechText('Chat is coming soon.');
     setShowSpeech(true);
   };
 
@@ -202,8 +220,10 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
       const aspect = w / h;
       camera.aspect = aspect;
 
-      const baseHalfHeight = 0.70;
-      const targetY = 0.48;
+      // Give the full hair and arm span breathing room across wide and square mounts.
+      const viewHalfWidth = 1.5;
+      const baseHalfHeight = viewHalfWidth / aspect;
+      const targetY = 0.45;
       const cameraDist = baseHalfHeight / Math.tan((fov * Math.PI) / 360);
       camera.position.set(0, targetY, cameraDist);
       camera.lookAt(0, targetY, 0);
@@ -359,7 +379,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         rightBrowRef.current = makeBrowContainer(false);
 
         // Smile Mesh with Dynamic Expression Tube
-        const smileGeo = makeSmileGeometry(activeSection);
+        const smileGeo = makeSmileGeometry(activeSectionRef.current);
         const smileMesh = new THREE.Mesh(smileGeo, lineMat);
         smileMesh.position.set(0, 0.085, faceZ);
         headGroup.add(smileMesh);
@@ -461,10 +481,15 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     // =========================================================================
     // ANIMATION LOOP: CLEAN LIFTED GREETING POSE + BLINKING + EXPRESSION MORPH
     // =========================================================================
+    let previousFrameTime = performance.now();
     const animate = () => {
       animFrameId.current = requestAnimationFrame(animate);
 
       const now = Date.now();
+      const frameTime = performance.now();
+      const delta = Math.min((frameTime - previousFrameTime) / 1000, 0.05);
+      previousFrameTime = frameTime;
+      const armEase = 1 - Math.exp(-8 * delta);
       const mouse = mouseTargetRef.current;
 
       // 1. Natural Blinking Cycle (Every ~3.5-5s or on section scroll)
@@ -518,19 +543,20 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         let targetLeftBrowZ = 0;
         let targetRightBrowZ = 0;
 
-        if (activeSection === 'kavach') {
+        const section = activeSectionRef.current;
+        if (section === 'kavach') {
           // Charismatic "The Rock" raised eyebrow smirk!
           targetRightBrowY = 0.302;
           targetRightBrowZ = 0.15;
           targetLeftBrowY = 0.258;
           targetLeftBrowZ = -0.06;
-        } else if (activeSection === 'campus' || activeSection === 'connect') {
+        } else if (section === 'campus' || section === 'connect') {
           // Enthusiastic / excited raised eyebrows
           targetLeftBrowY = 0.292;
           targetRightBrowY = 0.292;
           targetLeftBrowZ = 0.08;
           targetRightBrowZ = -0.08;
-        } else if (activeSection === 'intro' || activeSection === 'learnopia') {
+        } else if (section === 'intro' || section === 'learnopia') {
           // Attentive, focused developer look
           targetLeftBrowY = 0.268;
           targetRightBrowY = 0.268;
@@ -547,10 +573,11 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         let targetSmileY = 0.085;
         let targetSmileRotZ = 0;
 
-        if (activeSection === 'kavach') {
+        const section = activeSectionRef.current;
+        if (section === 'kavach') {
           targetSmileRotZ = 0.08;
           targetSmileY = 0.090;
-        } else if (activeSection === 'campus' || activeSection === 'connect') {
+        } else if (section === 'campus' || section === 'connect') {
           targetSmileY = 0.092;
         }
 
@@ -558,86 +585,42 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         smileMeshRef.current.rotation.z = THREE.MathUtils.lerp(smileMeshRef.current.rotation.z, targetSmileRotZ, 0.1);
       }
 
-      // 5. Authentic Lego Arm Poses (Goes STRAIGHT UP, not out! Matches Panel 2 of Reference!)
+      // 5. Minifigure-style shoulder hinge poses. Keep the C-hands nearly neutral
+      // so they stay aligned with the one-piece arms instead of twisting into them.
       if (
         rightShoulderRef.current &&
         rightWristRef.current &&
         leftShoulderRef.current &&
         leftWristRef.current
       ) {
-        if (mode === 'waving') {
-          // --- AUTHENTIC LIFTED GREETING POSE (Matches Panel 2 of Reference!) ---
-          // The arm rotates forward & UP on its shoulder pin.
-          // It does NOT stick out horizontally to the side; it rises straight UP beside the head!
-          // The natural gap between the arm and torso gives the classic Lego "hi!" silhouette.
-          // No frantic waving animation — it smoothly lifts and proudly holds the pose!
-          leftShoulderRef.current.rotation.x = THREE.MathUtils.lerp(
-            leftShoulderRef.current.rotation.x,
-            -2.78,
-            0.12
-          );
-          leftShoulderRef.current.rotation.y = THREE.MathUtils.lerp(
-            leftShoulderRef.current.rotation.y,
-            0.12,
-            0.12
-          );
-          leftShoulderRef.current.rotation.z = THREE.MathUtils.lerp(
-            leftShoulderRef.current.rotation.z,
-            0.08,
-            0.12
-          );
+        const currentMode = modeRef.current;
+        const pose = {
+          rightShoulder: new THREE.Euler(0, 0, 0),
+          rightWrist: new THREE.Euler(0, 0, 0),
+          leftShoulder: new THREE.Euler(0, 0, 0),
+          leftWrist: new THREE.Euler(0, 0, 0),
+        };
 
-          // C-Hand open facing forward/inward matching Panel 2!
-          leftWristRef.current.rotation.x = THREE.MathUtils.lerp(leftWristRef.current.rotation.x, 0.20, 0.12);
-          leftWristRef.current.rotation.y = THREE.MathUtils.lerp(leftWristRef.current.rotation.y, 1.45, 0.12);
-          leftWristRef.current.rotation.z = THREE.MathUtils.lerp(leftWristRef.current.rotation.z, 0, 0.12);
-
-          // Right arm hangs completely straight along the torso flank (Panel 1)
-          rightShoulderRef.current.rotation.x = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.x, 0, 0.1);
-          rightShoulderRef.current.rotation.y = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.y, 0, 0.1);
-          rightShoulderRef.current.rotation.z = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.z, 0, 0.1);
-          rightWristRef.current.rotation.x = THREE.MathUtils.lerp(rightWristRef.current.rotation.x, 0, 0.1);
-          rightWristRef.current.rotation.y = THREE.MathUtils.lerp(rightWristRef.current.rotation.y, 0, 0.1);
-          rightWristRef.current.rotation.z = THREE.MathUtils.lerp(rightWristRef.current.rotation.z, 0, 0.1);
-
-        } else if (mode === 'pointing-right') {
-          // --- POINTING FORWARD-RIGHT TOWARDS CONTENT ---
-          rightShoulderRef.current.rotation.x = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.x, -1.45, 0.12);
-          rightShoulderRef.current.rotation.y = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.y, -0.15, 0.12);
-          rightShoulderRef.current.rotation.z = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.z, 0.20, 0.12);
-          rightWristRef.current.rotation.y = THREE.MathUtils.lerp(rightWristRef.current.rotation.y, -0.25, 0.12);
-
-          // Left arm resting at side
-          leftShoulderRef.current.rotation.x = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.x, 0, 0.1);
-          leftShoulderRef.current.rotation.y = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.y, 0, 0.1);
-          leftShoulderRef.current.rotation.z = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.z, 0, 0.1);
-          leftWristRef.current.rotation.y = THREE.MathUtils.lerp(leftWristRef.current.rotation.y, 0, 0.1);
-
-        } else if (mode === 'pointing-left') {
-          // --- POINTING FORWARD-LEFT TOWARDS CONTENT ---
-          leftShoulderRef.current.rotation.x = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.x, -1.45, 0.12);
-          leftShoulderRef.current.rotation.y = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.y, 0.15, 0.12);
-          leftShoulderRef.current.rotation.z = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.z, -0.20, 0.12);
-          leftWristRef.current.rotation.y = THREE.MathUtils.lerp(leftWristRef.current.rotation.y, 0.25, 0.12);
-
-          // Right arm resting at side
-          rightShoulderRef.current.rotation.x = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.x, 0, 0.1);
-          rightShoulderRef.current.rotation.y = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.y, 0, 0.1);
-          rightShoulderRef.current.rotation.z = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.z, 0, 0.1);
-          rightWristRef.current.rotation.y = THREE.MathUtils.lerp(rightWristRef.current.rotation.y, 0, 0.1);
-
-        } else {
-          // Idle pose: both arms resting completely straight against the body (Panel 1)
-          rightShoulderRef.current.rotation.x = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.x, 0, 0.08);
-          rightShoulderRef.current.rotation.y = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.y, 0, 0.08);
-          rightShoulderRef.current.rotation.z = THREE.MathUtils.lerp(rightShoulderRef.current.rotation.z, 0, 0.08);
-
-          leftShoulderRef.current.rotation.x = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.x, 0, 0.08);
-          leftShoulderRef.current.rotation.y = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.y, 0, 0.08);
-          leftShoulderRef.current.rotation.z = THREE.MathUtils.lerp(leftShoulderRef.current.rotation.z, 0, 0.08);
+        if (currentMode === 'waving') {
+          // Lift from the shoulder and make a compact side-to-side wave.
+          // Keeping the wrist neutral makes the C-hand stay seated on the arm.
+          pose.leftShoulder.set(0.02, 0.08, 0.92 + Math.sin(now * 0.0017) * 0.13);
+        } else if (currentMode === 'pointing-right') {
+          // A restrained outward gesture; avoid twisting the hand off the body line.
+          pose.rightShoulder.set(0.02, -0.08, 0.32);
+          pose.rightWrist.set(0, 0, 0);
         }
-      }
 
+        const easeRotation = (current: THREE.Euler, target: THREE.Euler) => {
+          current.x = THREE.MathUtils.lerp(current.x, target.x, armEase);
+          current.y = THREE.MathUtils.lerp(current.y, target.y, armEase);
+          current.z = THREE.MathUtils.lerp(current.z, target.z, armEase);
+        };
+        easeRotation(rightShoulderRef.current.rotation, pose.rightShoulder);
+        easeRotation(rightWristRef.current.rotation, pose.rightWrist);
+        easeRotation(leftShoulderRef.current.rotation, pose.leftShoulder);
+        easeRotation(leftWristRef.current.rotation, pose.leftWrist);
+      }
       // Responsive resizing
       if (container) {
         const newW = container.clientWidth;
@@ -666,106 +649,92 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         container.removeChild(renderer.domElement);
       }
     };
-  }, [mode, activeSection]);
+  }, []);
 
   // =========================================================================
   // SIZE & CONTINUOUS CRISS-CROSS POSITIONING (Anchored flush to screen bottom)
   // =========================================================================
-  const isHero = activeSection === 'about';
-  const isConnect = activeSection === 'connect';
+  // Keep the hero transform alive after scroll-spy changes to intro. This avoids
+  // snapping the figure to its docked size halfway through the handoff.
+  const isHero = activeSection === 'about' || (activeSection === 'intro' && heroScrollProgress < 1);
 
   // Base dimensions
-  let width = 420;
-  let height = 380;
+  const viewportWidth = viewportSize.width;
+  const gutter = Math.max(18, viewportWidth * 0.025);
+  let width = Math.min(460, Math.max(300, viewportWidth * 0.34), viewportWidth - gutter * 2);
+  let height = Math.round(width * 0.92);
 
   if (isHero) {
-    const p = Math.min(Math.max(heroScrollProgress, 0), 1);
-    const startW = typeof window !== 'undefined' ? Math.min(Math.round(window.innerWidth * 0.54), 820) : 740;
-    const startH = typeof window !== 'undefined' ? Math.min(Math.round(window.innerHeight * 0.78), 750) : 680;
-    const endW = 420;
-    const endH = 380;
+    const rawProgress = Math.min(Math.max(heroScrollProgress, 0), 1);
+    const p = rawProgress * rawProgress * (3 - 2 * rawProgress);
+    const startW = Math.min(Math.round(Math.max(viewportWidth * 0.54, 300)), 820, viewportWidth - gutter * 2);
+    const startH = Math.min(Math.round(viewportSize.height * 0.78), 750, Math.round(startW * 1.15));
+    const endW = Math.min(460, Math.max(220, viewportWidth * 0.34), viewportWidth - gutter * 2);
+    const endH = Math.round(endW * 0.92);
 
     width = Math.round(startW + (endW - startW) * p);
     height = Math.round(startH + (endH - startH) * p);
-  } else if (isConnect) {
-    width = 440;
-    height = 420;
-  } else if (isCircular) {
-    width = 140;
-    height = 140;
+  } else if (isDocked) {
+    width = Math.min(viewportWidth < 768 ? 96 : 156, viewportWidth - gutter * 2);
+    height = width;
   }
 
-  // Position calculation with fluid transition across all sections
-  // bottom: 0px ensures the container sits flush at the very bottom edge of the screen
+  if (viewportWidth < 768 && !isDocked) {
+    width = Math.min(width, activeSection === 'about' ? 230 : 190);
+    height = Math.min(height, activeSection === 'about' ? 270 : 220);
+  }
+
+  // Keep a single animated horizontal coordinate. Switching between `left` and
+  // `right: auto` made the avatar jump instead of gliding at lower sections.
+  let left = isDocked ? viewportWidth - width - gutter : (isRightSide ? viewportWidth - width - gutter : gutter);
+  if (isHero) {
+    const rawProgress = Math.min(Math.max(heroScrollProgress, 0), 1);
+    const p = rawProgress * rawProgress * (3 - 2 * rawProgress);
+    const startLeft = viewportWidth - gutter - width;
+    left = startLeft + (gutter - startLeft) * p;
+  }
+
   const positionStyle: React.CSSProperties = {
     position: 'fixed',
-    bottom: isCircular ? '32px' : '0px',
+    bottom: isDocked ? '20px' : '0px',
     zIndex: 40,
     width: `${width}px`,
     height: `${height}px`,
+    left: `${left}px`,
+    display: 'flex',
     transition: isHero && heroScrollProgress > 0 && heroScrollProgress < 1
       ? 'none'
-      : 'left 0.85s cubic-bezier(0.16, 1, 0.3, 1), right 0.85s cubic-bezier(0.16, 1, 0.3, 1), width 0.85s cubic-bezier(0.16, 1, 0.3, 1), height 0.85s cubic-bezier(0.16, 1, 0.3, 1)',
+      : 'left 1.1s cubic-bezier(0.4, 0, 0.2, 1), width 0.9s cubic-bezier(0.4, 0, 0.2, 1), height 0.9s cubic-bezier(0.4, 0, 0.2, 1)',
   };
-
-  if (isHero) {
-    const p = Math.min(Math.max(heroScrollProgress, 0), 1);
-    if (typeof window !== 'undefined') {
-      const startRight = window.innerWidth * 0.04;
-      const endLeft = 24;
-      if (p < 0.5) {
-        const rightShift = startRight + (window.innerWidth * 0.35) * (p * 2);
-        positionStyle.right = `${rightShift}px`;
-        positionStyle.left = 'auto';
-      } else {
-        const leftTarget = endLeft + (window.innerWidth * 0.35) * ((1 - p) * 2);
-        positionStyle.left = `${leftTarget}px`;
-        positionStyle.right = 'auto';
-      }
-    } else {
-      positionStyle.right = '4vw';
-    }
-  } else if (isRightSide) {
-    positionStyle.right = isConnect ? '4vw' : '24px';
-    positionStyle.left = 'auto';
-  } else {
-    positionStyle.left = isCircular ? '36px' : '24px';
-    positionStyle.right = 'auto';
-  }
-
   return (
     <div
       style={positionStyle}
-      className={`select-none touch-none pointer-events-none flex flex-col justify-end items-center ${
-        isCircular ? 'rounded-full border-4 border-white bg-[#0047FF] shadow-2xl overflow-hidden' : ''
-      }`}
+    className="select-none touch-none pointer-events-none flex flex-col justify-end items-center"
     >
-      {/* Speech Bubble (Clean: no icon above the bubble!) */}
-      {showSpeech && speechText && !isCircular && heroScrollProgress < 0.85 && (
-        <div className="absolute bottom-[calc(100%+14px)] left-1/2 -translate-x-1/2 pointer-events-auto z-50 animate-fade-in-up">
-          <div className="bg-white text-neutral-900 px-4 py-2.5 rounded-2xl text-xs md:text-sm font-sans font-bold tracking-tight shadow-2xl border border-black/10 flex items-center gap-2 max-w-[280px] whitespace-normal text-center">
-            <span className="leading-snug">{speechText}</span>
+      {showSpeech && speechText && <div key={activeSection} className={`avatar-message absolute bottom-[calc(100%+16px)] left-1/2 z-50 w-[min(350px,calc(100vw-36px))] pointer-events-auto ${isDocked ? 'avatar-message-projects' : ''}`}>
+          <div className="avatar-message-card px-5 py-4 pr-10 text-left font-display text-base font-bold leading-[1.12] tracking-[-0.035em] sm:text-lg md:text-xl">
+            <span className="leading-snug">{speechContent}</span>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 setShowSpeech(false);
               }}
-              className="text-neutral-400 hover:text-neutral-900 p-0.5 ml-1 transition-colors cursor-pointer"
+              className="absolute right-2.5 top-2.5 rounded-full p-1 text-neutral-500 transition-colors hover:bg-[#FFDE3D] hover:text-neutral-950 cursor-pointer"
               aria-label="Dismiss message"
             >
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
-          <div className="w-2.5 h-2.5 bg-white border-r border-b border-black/10 transform rotate-45 -mt-1 mx-auto" />
-        </div>
-      )}
+          <span className="avatar-message-tail" aria-hidden="true" />
+        </div>}
 
       {/* 3D Canvas Mount (Anchored flush to screen bottom) */}
       <div
         onClick={handleAvatarClick}
         style={{ width: `${width}px`, height: `${height}px` }}
-        className="relative w-full h-full pointer-events-auto cursor-pointer flex items-end justify-center overflow-hidden"
-        title="Click me!"
+        className={`relative w-full h-full pointer-events-auto cursor-pointer flex items-end justify-center overflow-hidden ${isCircular ? 'overflow-hidden rounded-full border-[3px] border-[#2860E8] bg-[#F7F7F3] shadow-[0_12px_40px_rgba(0,0,0,.28)]' : ''}`}
+        title={isDocked ? 'Chat with Deepak’s avatar (coming soon)' : 'Meet the portfolio avatar'}
+        aria-label={isDocked ? 'Chat with Deepak’s avatar, coming soon' : 'Interactive portfolio avatar'}
       >
         <div ref={mountRef} className="w-full h-full flex items-end justify-center" />
       </div>
