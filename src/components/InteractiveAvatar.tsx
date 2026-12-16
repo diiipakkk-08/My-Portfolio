@@ -16,6 +16,11 @@ type SectionKey =
   | 'all-work'
   | 'connect';
 
+interface BubbleWord {
+  text: string;
+  accent?: boolean;
+}
+
 interface AvatarConfig {
   key: SectionKey;
   src: string;
@@ -23,10 +28,9 @@ interface AvatarConfig {
   mode: AvatarMode;
   side: 'left' | 'right';
   isCircular: boolean;
-  label: string;
-  speech: string;
-  accent: string;
-  darkBubble: boolean;
+  accentColor: string;
+  tiltDeg: number;
+  words: BubbleWord[];
 }
 
 const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
@@ -37,10 +41,15 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'waving',
     side: 'right',
     isCircular: false,
-    label: 'INTRO',
-    speech: 'Hey! Scroll for the tour',
-    accent: '#0047FF',
-    darkBubble: false,
+    accentColor: '#2261e9',
+    tiltDeg: 1.5,
+    words: [
+      { text: 'Oh' },
+      { text: 'hi!' },
+      { text: 'Want' },
+      { text: 'the' },
+      { text: 'tour?', accent: true },
+    ],
   },
   intro: {
     key: 'intro',
@@ -49,10 +58,15 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'pointing-right',
     side: 'left',
     isCircular: false,
-    label: 'FOCUS',
-    speech: 'What I build & care about',
-    accent: '#0047FF',
-    darkBubble: true,
+    accentColor: '#2261e9',
+    tiltDeg: -1.8,
+    words: [
+      { text: "Here's" },
+      { text: 'what' },
+      { text: 'I' },
+      { text: 'love' },
+      { text: 'building.', accent: true },
+    ],
   },
   kavach: {
     key: 'kavach',
@@ -61,10 +75,14 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'pointing-left',
     side: 'right',
     isCircular: false,
-    label: '01 · SECURITY',
-    speech: 'On-device privacy guardian',
-    accent: '#38BDF8',
-    darkBubble: false,
+    accentColor: '#0e6a9b',
+    tiltDeg: 1.6,
+    words: [
+      { text: 'Kavach' },
+      { text: '2.0:' },
+      { text: 'on-device', accent: true },
+      { text: 'privacy.', accent: true },
+    ],
   },
   campus: {
     key: 'campus',
@@ -73,10 +91,14 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'pointing-right',
     side: 'left',
     isCircular: false,
-    label: '02 · COMMERCE',
-    speech: 'Built for campus life',
-    accent: '#A78BFA',
-    darkBubble: false,
+    accentColor: '#762ed2',
+    tiltDeg: -1.6,
+    words: [
+      { text: 'Built' },
+      { text: 'for' },
+      { text: 'student', accent: true },
+      { text: 'commerce.', accent: true },
+    ],
   },
   learnopia: {
     key: 'learnopia',
@@ -85,10 +107,13 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'pointing-left',
     side: 'right',
     isCircular: false,
-    label: '03 · EDTECH',
-    speech: 'Distraction-free learning',
-    accent: '#0F172A',
-    darkBubble: true,
+    accentColor: '#90661f',
+    tiltDeg: 1.5,
+    words: [
+      { text: 'Focused,' },
+      { text: 'distraction-free', accent: true },
+      { text: 'LMS.' },
+    ],
   },
   'all-work': {
     key: 'all-work',
@@ -97,10 +122,9 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'idle',
     side: 'left',
     isCircular: true,
-    label: '',
-    speech: '',
-    accent: '#0047FF',
-    darkBubble: false,
+    accentColor: '#2261e9',
+    tiltDeg: 0,
+    words: [],
   },
   connect: {
     key: 'connect',
@@ -109,14 +133,23 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     mode: 'waving',
     side: 'right',
     isCircular: false,
-    label: 'AVAILABLE',
-    speech: "Got an idea? Let's build it",
-    accent: '#22C55E',
-    darkBubble: false,
+    accentColor: '#2261e9',
+    tiltDeg: 1.5,
+    words: [
+      { text: 'Got' },
+      { text: 'a' },
+      { text: 'project?' },
+      { text: "Let's" },
+      { text: 'talk.', accent: true },
+    ],
   },
 };
 
 const ALL_CONFIGS = Object.values(AVATAR_CONFIGS);
+
+// Exact sebg.ch 4x4 checkerboard dither halftone pattern
+const DITHER_BG =
+  'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(Math.max(v, min), max);
@@ -126,13 +159,8 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   activeSection,
   heroScrollProgress = 0,
 }) => {
-  const [bubbleState, setBubbleState] = useState({
-    label: AVATAR_CONFIGS.about.label,
-    speech: AVATAR_CONFIGS.about.speech,
-    accent: AVATAR_CONFIGS.about.accent,
-    darkBubble: AVATAR_CONFIGS.about.darkBubble,
-    visible: true,
-  });
+  const [bubbleConfig, setBubbleConfig] = useState<AvatarConfig>(AVATAR_CONFIGS.about);
+  const [bubbleShown, setBubbleShown] = useState(true);
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [viewport, setViewport] = useState(() => ({
     w: typeof window === 'undefined' ? 1440 : window.innerWidth,
@@ -145,9 +173,9 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   const safeSection: SectionKey =
     activeSection in AVATAR_CONFIGS ? (activeSection as SectionKey) : 'about';
 
-  // Switch smoothly from waving -> pointing-right halfway through hero scroll
+  // Switch seamlessly from waving -> pointing-right halfway through the hero scroll
   const activeKey: SectionKey = useMemo(() => {
-    if (isHero && p > 0.5) return 'intro';
+    if (isHero && p > 0.48) return 'intro';
     return safeSection;
   }, [isHero, p, safeSection]);
 
@@ -172,92 +200,86 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     return () => window.removeEventListener('mousemove', onMove);
   }, []);
 
-  // Update speech bubble smoothly for EVERY section (bug fix: heroScrollProgress stays 1 below hero)
+  // Re-trigger staggered word-by-word bubble animation on every section change
   useEffect(() => {
     const next = AVATAR_CONFIGS[safeSection];
-    if (!next.speech || isCircular) {
-      setBubbleState((prev) => ({ ...prev, visible: false }));
+    if (next.words.length === 0 || isCircular) {
+      setBubbleShown(false);
       return;
     }
 
-    setBubbleState((prev) => ({ ...prev, visible: false }));
+    setBubbleShown(false);
     const timer = window.setTimeout(() => {
-      setBubbleState({
-        label: next.label,
-        speech: next.speech,
-        accent: next.accent,
-        darkBubble: next.darkBubble,
-        visible: true,
-      });
-    }, 160);
+      setBubbleConfig(next);
+      setBubbleShown(true);
+    }, 180);
 
     return () => window.clearTimeout(timer);
   }, [safeSection, isCircular]);
 
-  // Balanced responsive sizing per section
+  // Distinct sebg.ch-inspired size ratios across sections
   const vw = viewport.w;
   const vh = viewport.h;
-  const sideMargin = Math.max(20, Math.min(vw * 0.03, 44));
+  const sideMargin = clamp(vw * 0.032, 20, 48);
 
-  const heroW = clamp(vw * 0.41, 360, 560);
-  const heroH = clamp(vh * 0.64, 340, 560);
+  const heroW = clamp(vw * 0.43, 380, 620);
+  const heroH = clamp(vh * 0.67, 360, 630);
 
-  const introW = clamp(vw * 0.28, 300, 420);
-  const introH = clamp(vh * 0.49, 310, 450);
+  const introW = clamp(vw * 0.29, 300, 430);
+  const introH = clamp(vh * 0.52, 320, 480);
 
-  const projW = clamp(vw * 0.25, 270, 380);
-  const projH = clamp(vh * 0.44, 280, 410);
+  const projW = clamp(vw * 0.255, 270, 380);
+  const projH = clamp(vh * 0.45, 285, 420);
 
-  const connectW = clamp(vw * 0.27, 290, 390);
-  const connectH = clamp(vh * 0.46, 290, 410);
+  const connectW = clamp(vw * 0.285, 290, 410);
+  const connectH = clamp(vh * 0.49, 310, 450);
 
-  const badgeSize = clamp(Math.min(vw, vh) * 0.145, 112, 136);
+  const badgeSize = clamp(Math.min(vw, vh) * 0.145, 112, 132);
+
+  // Lower white edge of every waist-up cutout is ALWAYS hidden beneath the viewport bottom
+  const HIDDEN_BOTTOM_OFFSET = -22;
 
   let width = projW;
   let height = projH;
   let targetX = sideMargin;
-  let targetY = 0; // negative moves UP from viewport bottom
+  let bottomOffset = HIDDEN_BOTTOM_OFFSET;
 
   if (isHero) {
-    // Interpolate smoothly with GPU transform along the entire hero scroll
     const startX = vw - heroW - Math.max(sideMargin, vw * 0.035);
     const endX = sideMargin;
-    width = heroW + (introW - heroW) * p;
-    height = heroH + (introH - heroH) * p;
-    // Ease progress slightly for a fluid S-curve glide
     const ease = p * p * (3 - 2 * p);
+    width = heroW + (introW - heroW) * ease;
+    height = heroH + (introH - heroH) * ease;
     targetX = startX + (endX - startX) * ease;
-    targetY = 0;
+    bottomOffset = HIDDEN_BOTTOM_OFFSET;
   } else if (safeSection === 'intro') {
     width = introW;
     height = introH;
     targetX = sideMargin;
-    targetY = 0;
+    bottomOffset = HIDDEN_BOTTOM_OFFSET;
   } else if (isCircular) {
     width = badgeSize;
     height = badgeSize;
     targetX = Math.max(24, sideMargin);
-    targetY = -28;
+    bottomOffset = 28;
   } else if (isConnect) {
     width = connectW;
     height = connectH;
     targetX = vw - connectW - Math.max(sideMargin, vw * 0.035);
-    // Keep clear of the bottom footer bar & "BACK TO TOP ↑" link
-    targetY = -72;
+    bottomOffset = HIDDEN_BOTTOM_OFFSET;
   } else if (config.side === 'right') {
     targetX = vw - width - sideMargin;
-    targetY = 0;
+    bottomOffset = HIDDEN_BOTTOM_OFFSET;
   } else {
     targetX = sideMargin;
-    targetY = 0;
+    bottomOffset = HIDDEN_BOTTOM_OFFSET;
   }
 
   const isScrubbingHero = isHero && p > 0 && p < 1;
 
-  // Hide bubble only during the hero handoff window, NOT permanently below hero
   const showBubble =
-    bubbleState.visible &&
-    Boolean(bubbleState.speech) &&
+    bubbleShown &&
+    bubbleConfig.words.length > 0 &&
     !isCircular &&
     (!isHero || p < 0.72);
 
@@ -267,12 +289,13 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     bottom: 0,
     width: `${width}px`,
     height: `${height}px`,
-    transform: `translate3d(${targetX}px, ${targetY}px, 0)`,
+    // Pure GPU translate3d: X glides smoothly, Y pushes bottom edge beneath viewport
+    transform: `translate3d(${targetX}px, ${-bottomOffset}px, 0)`,
     zIndex: 40,
     borderRadius: isCircular ? '9999px' : '0px',
     transition: isScrubbingHero
       ? 'border-radius 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease'
-      : 'transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), width 0.62s cubic-bezier(0.22, 1, 0.36, 1), height 0.62s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, box-shadow 0.45s ease',
+      : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), width 0.66s cubic-bezier(0.22, 1, 0.36, 1), height 0.66s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, box-shadow 0.45s ease',
     willChange: 'transform, width, height',
   };
 
@@ -280,12 +303,13 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     transform: isCircular
       ? 'none'
       : `translate3d(${parallax.x * 6}px, ${parallax.y * 4}px, 0)`,
-    transition: 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+    transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
-  // Keep bubble centered & slightly inside viewport edges
-  const bubbleTailAlign =
-    config.side === 'right' ? 'right-1/2 translate-x-1/2' : 'left-1/2 -translate-x-1/2';
+  // Tail points naturally toward the avatar's head from either side
+  const isRightSide = config.side === 'right';
+  const tailLeft = isRightSide ? '68%' : '32%';
+  const bubbleOrigin = isRightSide ? '68% 100%' : '32% 100%';
 
   return (
     <div
@@ -294,48 +318,96 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         isCircular ? 'border-[3px] border-white bg-[#0047FF] shadow-2xl overflow-hidden' : ''
       }`}
     >
-      {/* Editorial status/callout bubble tucked neatly above the head */}
+      {/* sebg.ch-style warm paper speech bubble with 4x4 dithered offset shadow & word-by-word reveal */}
       <div
-        className={`absolute bottom-[calc(100%+6px)] left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 ease-out ${
-          showBubble
-            ? 'opacity-100 translate-y-0 scale-100'
-            : 'opacity-0 translate-y-2 scale-95'
-        }`}
+        aria-live="polite"
+        style={{
+          transformOrigin: bubbleOrigin,
+          transform: showBubble
+            ? `translate(-50%, 0) rotate(${bubbleConfig.tiltDeg}deg) scale(1)`
+            : `translate(-50%, 10px) rotate(${bubbleConfig.tiltDeg * 1.8}deg) scale(0.86)`,
+          opacity: showBubble ? 1 : 0,
+          transition:
+            'transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease',
+        }}
+        className="absolute bottom-[calc(100%+12px)] left-1/2 z-50 pointer-events-none"
       >
-        <div
-          className={`relative flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 backdrop-blur-md shadow-[0_10px_28px_rgba(0,0,0,0.18)] border ${
-            bubbleState.darkBubble
-              ? 'bg-neutral-950/92 text-white border-white/15'
-              : 'bg-white/95 text-neutral-950 border-black/10'
-          }`}
-        >
-          <span
-            className="h-2 w-2 shrink-0 rounded-full"
-            style={{ backgroundColor: bubbleState.accent }}
+        <div className="relative isolate">
+          {/* Offset dithered halftone shadow (body) */}
+          <div
+            aria-hidden="true"
+            style={{
+              background: DITHER_BG,
+              transform: 'translate(6px, 6px)',
+            }}
+            className="absolute inset-0 -z-20 rounded-[24px]"
           />
-          <div className="flex flex-col leading-tight">
-            <span
-              className={`text-[9px] font-bold tracking-[0.14em] uppercase ${
-                bubbleState.darkBubble ? 'text-white/55' : 'text-neutral-500'
-              }`}
-            >
-              {bubbleState.label}
-            </span>
-            <span className="text-[13px] font-semibold tracking-tight">
-              {bubbleState.speech}
-            </span>
+
+          {/* Warm paper fill (body) */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 rounded-[24px] bg-[#fbfbf8]"
+          />
+
+          {/* Word-by-word staggered text */}
+          <div
+            style={{
+              padding: '14px 20px 15px',
+              fontSize: 'clamp(1rem, 1.4vw, 1.32rem)',
+              lineHeight: 1.12,
+              letterSpacing: '-0.02em',
+            }}
+            className="flex flex-wrap items-baseline justify-center gap-x-[0.28em] max-w-[270px] sm:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
+          >
+            {bubbleConfig.words.map((word, idx) => (
+              <span
+                key={`${bubbleConfig.key}-${idx}-${word.text}`}
+                style={{
+                  color: word.accent ? bubbleConfig.accentColor : '#0b0b0c',
+                  opacity: showBubble ? 1 : 0,
+                  transform: showBubble ? 'translateY(0px)' : 'translateY(8px)',
+                  transition: `opacity 0.28s ease ${showBubble ? idx * 55 : 0}ms, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${showBubble ? idx * 55 : 0}ms`,
+                }}
+                className="inline-block whitespace-nowrap"
+              >
+                {word.text}
+              </span>
+            ))}
           </div>
+
+          {/* Offset dithered halftone shadow (tail) */}
           <span
-            className={`absolute -bottom-1.5 ${bubbleTailAlign} h-3 w-3 rotate-45 border-r border-b ${
-              bubbleState.darkBubble
-                ? 'bg-neutral-950/92 border-white/15'
-                : 'bg-white/95 border-black/10'
-            }`}
+            aria-hidden="true"
+            style={{
+              left: tailLeft,
+              top: 'calc(100% - 2px)',
+              width: '24px',
+              height: '16px',
+              background: DITHER_BG,
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              transform: 'translate(calc(-50% + 6px), 6px)',
+            }}
+            className="absolute -z-20 pointer-events-none"
+          />
+
+          {/* Warm paper triangle tail */}
+          <span
+            aria-hidden="true"
+            style={{
+              left: tailLeft,
+              top: 'calc(100% - 2px)',
+              width: '24px',
+              height: '16px',
+              backgroundColor: '#fbfbf8',
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              transform: 'translateX(-50%)',
+            }}
+            className="absolute -z-10 pointer-events-none"
           />
         </div>
       </div>
 
-      {/* Stacked preloaded trimmed cutouts for crisp, ghost-free crossfades */}
+      {/* Stacked preloaded bottom-trimmed cutouts for crisp crossfades */}
       <div className="relative h-full w-full" style={parallaxStyle}>
         {ALL_CONFIGS.map((item) => {
           const isActive = item.key === activeKey;
@@ -351,14 +423,14 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
                 opacity: isActive ? 1 : 0,
                 transform: isActive
                   ? 'translate3d(0, 0, 0) scale(1)'
-                  : 'translate3d(0, 10px, 0) scale(0.96)',
+                  : 'translate3d(0, 12px, 0) scale(0.96)',
                 transition:
                   'opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
                 willChange: 'opacity, transform',
               }}
               className={`absolute inset-0 h-full w-full select-none ${
                 isCircular
-                  ? 'object-cover object-top scale-115'
+                  ? 'object-cover object-top scale-110'
                   : 'object-contain object-bottom'
               }`}
             />
