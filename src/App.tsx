@@ -2,13 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
+import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
+import { AsciiArt } from './components/ui/ascii-art';
 import { ExternalLink, ArrowRight, Mail } from 'lucide-react';
 
 export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
+  const [viewportWidth, setViewportWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1280);
   const [introProgress, setIntroProgress] = useState(0);
   const introTrackRef = useRef<HTMLDivElement>(null);
 
@@ -69,6 +72,12 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', updateViewportWidth, { passive: true });
+    return () => window.removeEventListener('resize', updateViewportWidth);
+  }, []);
+
   return (
     <div className="relative w-full font-sans antialiased selection:bg-[#FFE600] selection:text-black">
       {/* Dynamic Header */}
@@ -83,6 +92,20 @@ export const App: React.FC = () => {
         id="about"
         className="snap-section relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 px-6 md:px-16"
       >
+        <div className="pointer-events-none absolute bottom-0 right-0 z-[1] w-[min(44vw,240px)] opacity-70 md:bottom-auto md:right-[1vw] md:top-1/2 md:w-[min(46vw,640px)] md:-translate-y-1/2 md:opacity-100" aria-hidden="true">
+          <AsciiArt
+            src="/avatar-ascii-source.png"
+            resolution={viewportWidth < 768 ? 48 : 100}
+            charset="dense"
+            color="#FFDE3D"
+            backgroundColor="transparent"
+            inverted
+            animationStyle="fade"
+            animationDuration={1.5}
+            animateOnView={false}
+            className="aspect-square w-full"
+          />
+        </div>
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-center py-12 md:pr-8 z-10">
@@ -137,216 +160,65 @@ export const App: React.FC = () => {
         </div>
       </section>
 
-      {/* =========================================================================
-          SECTION 03: PROJECT 1 - KAVACH 2.0 (Deep Navy #0D1E30)
-          - Left (70%): Project Title, Button & Mockup Image
-          - Right (30%): Avatar docked + Floating Thought Bubbles sliding upwards
-          ========================================================================= */}
-      <section
+      <ProjectShowcaseSection
         id="kavach"
-        className="snap-section relative min-h-screen w-full bg-[#0D1E30] text-white flex items-center px-6 md:px-16 py-24"
-      >
-        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {/* Left Project Showcase (70%) */}
-          <div className="md:col-span-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <Reveal variant="fade-left" delay={100}>
-                <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-[#FFE600]">
-                    PRIVACY · LOCAL AI
-                  </span>
-                  <h3 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight">
-                    Kavach 2.0
-                  </h3>
-                </div>
-              </Reveal>
-              <Reveal variant="fade-right" delay={150}>
-                <a
-                  href="https://github.com/diiipakkk-08/Kavach"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-neutral-950 font-bold text-xs tracking-wider uppercase hover:bg-[#FFE600] transition-colors shadow-lg"
-                >
-                  <span>View Project</span>
-                  <ArrowRight size={14} />
-                </a>
-              </Reveal>
-            </div>
+        bgClass="bg-[#0D1E30]"
+        textClass="text-white"
+        eyebrow="PRIVACY · LOCAL AI"
+        eyebrowClass="text-[#FFE600]"
+        title="Kavach 2.0"
+        href="https://github.com/diiipakkk-08/Kavach"
+        buttonClass="bg-white text-neutral-950 hover:bg-[#FFE600]"
+        mockupSrc="/projects/kavach.svg"
+        mockupAlt="Kavach 2.0 Project Mockup"
+        mockupFrameClass="border border-white/10 bg-neutral-950/60"
+        side="right"
+        accentColor="#0e6a9b"
+        bubbles={[
+          { eyebrow: 'Architecture', text: 'Strips GPS location metadata and inspects files before they leave your device.', highlight: 'GPS metadata' },
+          { eyebrow: 'On-Device AI', text: 'Local Ollama vision checks prevent accidental sensitive data leaks with zero cloud latency.', highlight: 'Ollama zero cloud' },
+        ]}
+      />
 
-            {/* Visual Mockup Preview */}
-            <Reveal variant="blur-in" delay={250}>
-              <div className="rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-neutral-950/60 aspect-[16/10]">
-                <img
-                  src="/projects/kavach.svg"
-                  alt="Kavach 2.0 Project Mockup"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Right space: Thought Bubbles sliding upwards above docked Avatar (30%) */}
-          <div className="md:col-span-4 flex flex-col justify-end space-y-3 pb-32 pl-4 z-20">
-            <Reveal variant="fade-up" delay={200}>
-              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-[#FFE600] uppercase block mb-1">Architecture</span>
-                <p className="text-xs sm:text-sm font-semibold text-white/95 leading-snug">
-                  Strips GPS location metadata and inspects files before they leave your device.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal variant="fade-up" delay={350}>
-              <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-[#FFE600] uppercase block mb-1">On-Device AI</span>
-                <p className="text-xs sm:text-sm font-semibold text-white/95 leading-snug">
-                  Local Ollama vision checks prevent accidental sensitive data leaks with zero cloud latency.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 04: PROJECT 2 - CAMPUS MARKETPLACE (Modern Purple #6C5CE7)
-          - Left (30%): Avatar docked + Floating Thought Bubbles sliding upwards
-          - Right (70%): Project Title, Button & Mockup Image
-          ========================================================================= */}
-      <section
+      <ProjectShowcaseSection
         id="campus"
-        className="snap-section relative min-h-screen w-full bg-[#6C5CE7] text-white flex items-center px-6 md:px-16 py-24"
-      >
-        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {/* Left space: Thought Bubbles sliding upwards above docked Avatar (30%) */}
-          <div className="md:col-span-4 flex flex-col justify-end space-y-3 pb-32 pr-4 z-20 order-2 md:order-1">
-            <Reveal variant="fade-up" delay={200}>
-              <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-white/80 uppercase block mb-1">Hyperlocal Commerce</span>
-                <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
-                  Built specifically for university students to buy, sell, and trade safely within campus.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal variant="fade-up" delay={350}>
-              <div className="bg-white/15 backdrop-blur-md border border-white/20 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-white/80 uppercase block mb-1">Trust & Auth</span>
-                <p className="text-xs sm:text-sm font-semibold text-white leading-snug">
-                  Institutional email verification + direct peer-to-peer real-time communication.
-                </p>
-              </div>
-            </Reveal>
-          </div>
+        bgClass="bg-[#6C5CE7]"
+        textClass="text-white"
+        eyebrow="CAMPUS COMMERCE · ACTIVE"
+        eyebrowClass="text-white/75"
+        title="Campus Marketplace"
+        href="https://github.com/diiipakkk-08"
+        buttonClass="bg-white text-neutral-950 hover:bg-neutral-100"
+        mockupSrc="/projects/campus.svg"
+        mockupAlt="Campus Marketplace Mockup"
+        mockupFrameClass="border border-white/20 bg-neutral-950/60"
+        side="left"
+        accentColor="#762ed2"
+        bubbles={[
+          { eyebrow: 'Hyperlocal Commerce', text: 'Built specifically for university students to buy, sell, and trade safely within campus.', highlight: 'university students safely' },
+          { eyebrow: 'Trust & Auth', text: 'Institutional email verification + direct peer-to-peer real-time communication.', highlight: 'verification real-time' },
+        ]}
+      />
 
-          {/* Right Project Showcase (70%) */}
-          <div className="md:col-span-8 space-y-6 order-1 md:order-2">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <Reveal variant="fade-left" delay={100}>
-                <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-white/70">
-                    CAMPUS COMMERCE · ACTIVE
-                  </span>
-                  <h3 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight">
-                    Campus Marketplace
-                  </h3>
-                </div>
-              </Reveal>
-              <Reveal variant="fade-right" delay={150}>
-                <a
-                  href="https://github.com/diiipakkk-08"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-neutral-950 font-bold text-xs tracking-wider uppercase hover:bg-neutral-100 transition-colors shadow-lg"
-                >
-                  <span>View Project</span>
-                  <ArrowRight size={14} />
-                </a>
-              </Reveal>
-            </div>
-
-            {/* Visual Mockup Preview */}
-            <Reveal variant="blur-in" delay={250}>
-              <div className="rounded-2xl overflow-hidden border border-white/20 shadow-2xl bg-neutral-950/60 aspect-[16/10]">
-                <img
-                  src="/projects/campus.svg"
-                  alt="Campus Marketplace Mockup"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 05: PROJECT 3 - LEARNOPIA (Bold Yellow #FFE600)
-          - Left (70%): Project Title, Button & Mockup Image
-          - Right (30%): Avatar docked + Floating Thought Bubbles sliding upwards
-          ========================================================================= */}
-      <section
+      <ProjectShowcaseSection
         id="learnopia"
-        className="snap-section relative min-h-screen w-full bg-[#FFE600] text-neutral-950 flex items-center px-6 md:px-16 py-24"
-      >
-        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {/* Left Project Showcase (70%) */}
-          <div className="md:col-span-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <Reveal variant="fade-left" delay={100}>
-                <div>
-                  <span className="font-mono text-xs uppercase tracking-widest text-neutral-700">
-                    EDUCATION · ANDROID SYNC
-                  </span>
-                  <h3 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight text-neutral-950">
-                    LearnOpia
-                  </h3>
-                </div>
-              </Reveal>
-              <Reveal variant="fade-right" delay={150}>
-                <a
-                  href="https://github.com/diiipakkk-08"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-neutral-950 text-white font-bold text-xs tracking-wider uppercase hover:bg-neutral-800 transition-colors shadow-lg"
-                >
-                  <span>View Project</span>
-                  <ArrowRight size={14} />
-                </a>
-              </Reveal>
-            </div>
-
-            {/* Visual Mockup Preview */}
-            <Reveal variant="blur-in" delay={250}>
-              <div className="rounded-2xl overflow-hidden border border-black/10 shadow-2xl bg-white aspect-[16/10]">
-                <img
-                  src="/projects/learnopia.svg"
-                  alt="LearnOpia Mockup"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </Reveal>
-          </div>
-
-          {/* Right space: Thought Bubbles sliding upwards above docked Avatar (30%) */}
-          <div className="md:col-span-4 flex flex-col justify-end space-y-3 pb-32 pl-4 z-20">
-            <Reveal variant="fade-up" delay={200}>
-              <div className="bg-black/10 backdrop-blur-md border border-black/15 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-neutral-800 uppercase block mb-1">Focus Learning</span>
-                <p className="text-xs sm:text-sm font-semibold text-neutral-950 leading-snug">
-                  Distraction-free learning management bringing focused coursework into one platform.
-                </p>
-              </div>
-            </Reveal>
-            <Reveal variant="fade-up" delay={350}>
-              <div className="bg-black/10 backdrop-blur-md border border-black/15 rounded-2xl p-4 shadow-xl text-left max-w-sm">
-                <span className="text-[10px] font-mono tracking-widest text-neutral-800 uppercase block mb-1">Cross-Platform Sync</span>
-                <p className="text-xs sm:text-sm font-semibold text-neutral-950 leading-snug">
-                  Native Android sync with React 19 + Capacitor for continuous offline learning.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
+        bgClass="bg-[#FFE600]"
+        textClass="text-neutral-950"
+        eyebrow="EDUCATION · ANDROID SYNC"
+        eyebrowClass="text-neutral-700"
+        title="LearnOpia"
+        href="https://github.com/diiipakkk-08"
+        buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
+        mockupSrc="/projects/learnopia.svg"
+        mockupAlt="LearnOpia Mockup"
+        mockupFrameClass="border border-black/10 bg-white"
+        side="right"
+        accentColor="#90661f"
+        bubbles={[
+          { eyebrow: 'Focus Learning', text: 'Distraction-free learning management bringing focused coursework into one platform.', highlight: 'Distraction-free focused' },
+          { eyebrow: 'Cross-Platform Sync', text: 'Native Android sync with React 19 + Capacitor for continuous offline learning.', highlight: 'Android Capacitor offline' },
+        ]}
+      />
       {/* =========================================================================
           SECTION 06: ALL WORK GALLERY (Light Gray #F5F5F7)
           - 3-Column Card Grid with Visual Previews & Metadata

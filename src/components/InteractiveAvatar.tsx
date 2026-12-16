@@ -68,6 +68,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
       { text: 'building.', accent: true },
     ],
   },
+  // Project sections render their own scroll-linked sebg.ch TourBubbles above the docked avatar
   kavach: {
     key: 'kavach',
     src: '/avatars/kavach.png',
@@ -76,13 +77,8 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     side: 'right',
     isCircular: false,
     accentColor: '#0e6a9b',
-    tiltDeg: 1.6,
-    words: [
-      { text: 'Kavach' },
-      { text: '2.0:' },
-      { text: 'on-device', accent: true },
-      { text: 'privacy.', accent: true },
-    ],
+    tiltDeg: 1.5,
+    words: [],
   },
   campus: {
     key: 'campus',
@@ -92,13 +88,8 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     side: 'left',
     isCircular: false,
     accentColor: '#762ed2',
-    tiltDeg: -1.6,
-    words: [
-      { text: 'Built' },
-      { text: 'for' },
-      { text: 'student', accent: true },
-      { text: 'commerce.', accent: true },
-    ],
+    tiltDeg: -1.5,
+    words: [],
   },
   learnopia: {
     key: 'learnopia',
@@ -109,16 +100,12 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     isCircular: false,
     accentColor: '#90661f',
     tiltDeg: 1.5,
-    words: [
-      { text: 'Focused,' },
-      { text: 'distraction-free', accent: true },
-      { text: 'LMS.' },
-    ],
+    words: [],
   },
   'all-work': {
     key: 'all-work',
     src: '/avatars/all-work.png',
-    alt: 'Deepak portrait badge',
+    alt: 'Deepak video-call badge',
     mode: 'idle',
     side: 'left',
     isCircular: true,
@@ -147,7 +134,6 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
 
 const ALL_CONFIGS = Object.values(AVATAR_CONFIGS);
 
-// Exact sebg.ch 4x4 checkerboard dither halftone pattern
 const DITHER_BG =
   'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
 
@@ -173,7 +159,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   const safeSection: SectionKey =
     activeSection in AVATAR_CONFIGS ? (activeSection as SectionKey) : 'about';
 
-  // Switch seamlessly from waving -> pointing-right halfway through the hero scroll
   const activeKey: SectionKey = useMemo(() => {
     if (isHero && p > 0.48) return 'intro';
     return safeSection;
@@ -200,7 +185,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     return () => window.removeEventListener('mousemove', onMove);
   }, []);
 
-  // Re-trigger staggered word-by-word bubble animation on every section change
   useEffect(() => {
     const next = AVATAR_CONFIGS[safeSection];
     if (next.words.length === 0 || isCircular) {
@@ -217,7 +201,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     return () => window.clearTimeout(timer);
   }, [safeSection, isCircular]);
 
-  // Distinct sebg.ch-inspired size ratios across sections
   const vw = viewport.w;
   const vh = viewport.h;
   const sideMargin = clamp(vw * 0.032, 20, 48);
@@ -234,9 +217,10 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   const connectW = clamp(vw * 0.285, 290, 410);
   const connectH = clamp(vh * 0.49, 310, 450);
 
-  const badgeSize = clamp(Math.min(vw, vh) * 0.145, 112, 132);
+  // Larger video-call / live-stream circular bubble in All Work
+  const badgeSize = clamp(Math.min(vw, vh) * 0.22, 168, 212);
 
-  // Lower white edge of every waist-up cutout is ALWAYS hidden beneath the viewport bottom
+  // Lower edge of every waist-up cutout stays hidden beneath the screen edge
   const HIDDEN_BOTTOM_OFFSET = -22;
 
   let width = projW;
@@ -260,7 +244,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
   } else if (isCircular) {
     width = badgeSize;
     height = badgeSize;
-    targetX = Math.max(24, sideMargin);
+    targetX = Math.max(28, sideMargin);
     bottomOffset = 28;
   } else if (isConnect) {
     width = connectW;
@@ -289,7 +273,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     bottom: 0,
     width: `${width}px`,
     height: `${height}px`,
-    // Pure GPU translate3d: X glides smoothly, Y pushes bottom edge beneath viewport
     transform: `translate3d(${targetX}px, ${-bottomOffset}px, 0)`,
     zIndex: 40,
     borderRadius: isCircular ? '9999px' : '0px',
@@ -301,12 +284,11 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
 
   const parallaxStyle: React.CSSProperties = {
     transform: isCircular
-      ? 'none'
+      ? `translate3d(${parallax.x * 3}px, ${parallax.y * 2}px, 0)`
       : `translate3d(${parallax.x * 6}px, ${parallax.y * 4}px, 0)`,
     transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
-  // Tail points naturally toward the avatar's head from either side
   const isRightSide = config.side === 'right';
   const tailLeft = isRightSide ? '68%' : '32%';
   const bubbleOrigin = isRightSide ? '68% 100%' : '32% 100%';
@@ -315,10 +297,22 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     <div
       style={outerStyle}
       className={`select-none touch-none pointer-events-none ${
-        isCircular ? 'border-[3px] border-white bg-[#0047FF] shadow-2xl overflow-hidden' : ''
+        isCircular
+          ? 'border-[4px] border-white bg-gradient-to-b from-[#0f172a] via-[#1e293b] to-[#0047FF] shadow-[0_20px_50px_rgba(0,0,0,0.32)] ring-4 ring-[#0047FF]/25'
+          : ''
       }`}
     >
-      {/* sebg.ch-style warm paper speech bubble with 4x4 dithered offset shadow & word-by-word reveal */}
+      {/* Live webcam indicator dot on the big video-call circle */}
+      {isCircular && (
+        <span
+          aria-hidden="true"
+          className="absolute right-3.5 bottom-3.5 z-50 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md"
+        >
+          <span className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse" />
+        </span>
+      )}
+
+      {/* sebg.ch-style warm paper speech bubble with dithered shadow & word-by-word reveal */}
       <div
         aria-live="polite"
         style={{
@@ -333,23 +327,15 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         className="absolute bottom-[calc(100%+12px)] left-1/2 z-50 pointer-events-none"
       >
         <div className="relative isolate">
-          {/* Offset dithered halftone shadow (body) */}
           <div
             aria-hidden="true"
-            style={{
-              background: DITHER_BG,
-              transform: 'translate(6px, 6px)',
-            }}
+            style={{ background: DITHER_BG, transform: 'translate(6px, 6px)' }}
             className="absolute inset-0 -z-20 rounded-[24px]"
           />
-
-          {/* Warm paper fill (body) */}
           <div
             aria-hidden="true"
             className="absolute inset-0 -z-10 rounded-[24px] bg-[#fbfbf8]"
           />
-
-          {/* Word-by-word staggered text */}
           <div
             style={{
               padding: '14px 20px 15px',
@@ -374,8 +360,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
               </span>
             ))}
           </div>
-
-          {/* Offset dithered halftone shadow (tail) */}
           <span
             aria-hidden="true"
             style={{
@@ -389,8 +373,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
             }}
             className="absolute -z-20 pointer-events-none"
           />
-
-          {/* Warm paper triangle tail */}
           <span
             aria-hidden="true"
             style={{
@@ -407,8 +389,11 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
         </div>
       </div>
 
-      {/* Stacked preloaded bottom-trimmed cutouts for crisp crossfades */}
-      <div className="relative h-full w-full" style={parallaxStyle}>
+      {/* Stacked preloaded cutouts */}
+      <div
+        className={`relative h-full w-full ${isCircular ? 'overflow-hidden rounded-full' : ''}`}
+        style={parallaxStyle}
+      >
         {ALL_CONFIGS.map((item) => {
           const isActive = item.key === activeKey;
           return (
@@ -430,7 +415,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
               }}
               className={`absolute inset-0 h-full w-full select-none ${
                 isCircular
-                  ? 'object-cover object-top scale-110'
+                  ? 'object-cover object-top scale-[1.06]'
                   : 'object-contain object-bottom'
               }`}
             />
