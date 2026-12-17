@@ -388,7 +388,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         </div>
 
         {/* Scrolling side-tailed speech bubbles beside the bottom-corner avatar */}
-        <div className="relative -mt-[100svh] pt-[66svh] pb-[26svh] pointer-events-none z-30 px-4">
+        <div className="relative -mt-[100svh] pt-[58svh] pb-[16svh] pointer-events-none z-30 px-4">
           <div className="w-full max-w-lg mx-auto">
             {bubbles.map((bubble, idx) => (
               <div
@@ -396,8 +396,8 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 ref={(el) => {
                   bubbleRefs.current[idx] = el;
                 }}
-                className={`min-h-[34svh] flex items-center ${
-                  mobileAvatarSide === 'left' ? 'pl-[35%] pr-1' : 'pr-[35%] pl-1'
+                className={`min-h-[24svh] flex items-center ${
+                  mobileAvatarSide === 'left' ? 'pl-[37%] pr-1' : 'pr-[37%] pl-1'
                 }`}
               >
                 {renderBubble(bubble, idx, true)}

@@ -69,7 +69,6 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     tiltDeg: -1.6,
     words: [],
   },
-  // Project chapters render their own side-tailed scrolling TourBubbles beside the avatar
   kavach: {
     key: 'kavach',
     src: '/avatars/kavach.png',
@@ -148,47 +147,49 @@ function smoothstep(t: number) {
 
 interface PoseLayout {
   x: number;
-  bottomOffset: number; // negative hides lower edge beneath screen bottom
+  bottomOffset: number;
   width: number;
   height: number;
-  circleFactor: number; // 0 = real waist-up cutout, 1 = circular badge (only All Work)
+  circleFactor: number;
 }
 
 function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayout {
   const isMobile = vw < 768;
   const isTablet = vw >= 768 && vw < 1024;
-  const sideMargin = isMobile ? 12 : clamp(vw * 0.032, 20, 48);
+  const sideMargin = isMobile ? 10 : clamp(vw * 0.032, 20, 48);
 
-  // Mobile (< 768px): Exact sebg.ch mobile framing!
-  // Real waist-up cutouts in EVERY section except All Work (which uses the circular badge).
   if (isMobile) {
-    const heroW = clamp(vw * 0.68, 240, 310);
-    const heroH = clamp(vh * 0.36, 250, 330);
+    // Bigger, bolder hero cutout filling lower half cleanly beneath the high-up punchline
+    const heroW = clamp(vw * 0.78, 285, 355);
+    const heroH = clamp(vh * 0.42, 300, 390);
 
-    const introW = clamp(vw * 0.44, 155, 205);
-    const introH = clamp(vh * 0.25, 175, 230);
+    // Bigger pointing cutout in the shorter white Intro section
+    const introW = clamp(vw * 0.56, 200, 255);
+    const introH = clamp(vh * 0.30, 215, 275);
 
-    // Compact bottom-corner narrator cutout leaving ~62% horizontal room for side-tailed speech bubbles!
-    const projW = clamp(vw * 0.34, 122, 154);
-    const projH = clamp(vh * 0.22, 150, 195);
+    // Slightly larger narrator cutout in project chapters
+    const projW = clamp(vw * 0.38, 138, 172);
+    const projH = clamp(vh * 0.25, 170, 220);
 
-    const connectW = clamp(vw * 0.60, 215, 275);
-    const connectH = clamp(vh * 0.32, 225, 290);
+    // Bigger circular video-call cam view under the bento grid
+    const workBadge = clamp(vw * 0.32, 124, 148);
 
-    const workBadge = clamp(vw * 0.23, 86, 102);
+    // Connect: waving cutout on the RIGHT side with bubble tucked to its LEFT
+    const connectW = clamp(vw * 0.48, 175, 220);
+    const connectH = clamp(vh * 0.29, 205, 265);
 
     switch (key) {
       case 'about':
         return {
           x: (vw - heroW) / 2,
-          bottomOffset: -16,
+          bottomOffset: -18,
           width: heroW,
           height: heroH,
           circleFactor: 0,
         };
       case 'intro':
         return {
-          x: 8,
+          x: 6,
           bottomOffset: -16,
           width: introW,
           height: introH,
@@ -196,18 +197,16 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'kavach':
       case 'learnopia':
-        // Avatar sits bottom-LEFT, bubbles scroll beside it on the RIGHT (tail points left!)
         return {
-          x: 4,
+          x: 2,
           bottomOffset: -12,
           width: projW,
           height: projH,
           circleFactor: 0,
         };
       case 'campus':
-        // Avatar sits bottom-RIGHT, bubbles scroll beside it on the LEFT (tail points right!)
         return {
-          x: vw - projW - 4,
+          x: vw - projW - 2,
           bottomOffset: -12,
           width: projW,
           height: projH,
@@ -215,15 +214,15 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'all-work':
         return {
-          x: 16,
-          bottomOffset: 20,
+          x: 18,
+          bottomOffset: 22,
           width: workBadge,
           height: workBadge,
           circleFactor: 1,
         };
       case 'connect':
         return {
-          x: 12,
+          x: vw - connectW - 6,
           bottomOffset: -16,
           width: connectW,
           height: connectH,
@@ -243,8 +242,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
   const connectW = isTablet ? clamp(vw * 0.26, 220, 290) : clamp(vw * 0.28, 285, 400);
   const connectH = isTablet ? clamp(vh * 0.40, 260, 360) : clamp(vh * 0.48, 300, 440);
   const badgeSize = isTablet
-    ? clamp(Math.min(vw, vh) * 0.16, 118, 148)
-    : clamp(Math.min(vw, vh) * 0.21, 158, 206);
+    ? clamp(Math.min(vw, vh) * 0.17, 126, 156)
+    : clamp(Math.min(vw, vh) * 0.22, 168, 214);
 
   switch (key) {
     case 'about':
@@ -468,14 +467,19 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
   const circleFactor = layout.circleFactor;
   const isCircular = circleFactor > 0.5;
 
-  const isRightSide = isMobile && dominant === 'connect' ? false : activeConfig.side === 'right';
+  const isConnectSideBubble = isMobile && dominant === 'connect';
+  const isRightSide = activeConfig.side === 'right';
   const tailLeft = isMobile && dominant === 'about' ? '50%' : isRightSide ? '68%' : '32%';
-  const bubbleOrigin = isMobile && dominant === 'about' ? '50% 100%' : isRightSide ? '68% 100%' : '32% 100%';
+  const bubbleOrigin = isConnectSideBubble
+    ? '100% 70%'
+    : isMobile && dominant === 'about'
+      ? '50% 100%'
+      : isRightSide
+        ? '68% 100%'
+        : '32% 100%';
   const borderRadiusPx = circleFactor > 0.01 ? `${Math.round(circleFactor * 50)}%` : '0px';
 
-  // Speech bubble above head on Hero (all screens) & Connect (all screens)
-  const showSpeechBubble =
-    activeConfig.words.length > 0 && circleFactor < 0.25;
+  const showSpeechBubble = activeConfig.words.length > 0 && circleFactor < 0.25;
 
   const outerStyle: React.CSSProperties = {
     position: 'fixed',
@@ -517,17 +521,17 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         <span
           aria-hidden="true"
           style={{ opacity: clamp((circleFactor - 0.35) / 0.65, 0, 1) }}
-          className="absolute right-1 bottom-1 md:right-3 md:bottom-3 z-50 flex h-4 w-4 md:h-5 md:w-5 items-center justify-center rounded-full bg-white shadow-md"
+          className="absolute right-1.5 bottom-1.5 md:right-3 md:bottom-3 z-50 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md"
         >
           <span
-            className={`h-2.5 w-2.5 md:h-3 md:w-3 rounded-full bg-emerald-500 ${
+            className={`h-3 w-3 rounded-full bg-emerald-500 ${
               prefersReducedMotion ? '' : 'animate-pulse'
             }`}
           />
         </span>
       )}
 
-      {/* sebg.ch warm-paper speech bubble above head (Hero & Connect) */}
+      {/* sebg.ch warm-paper speech bubble: above head on Hero/desktop, LEFT side-tailed on mobile Connect */}
       {showSpeechBubble && (
         <div
           aria-live="polite"
@@ -538,12 +542,21 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
               !prefersReducedMotion && bubbleVisibility < 0.98
                 ? `blur(${((1 - bubbleVisibility) * 5).toFixed(2)}px)`
                 : 'none',
-            transform: `translate(-50%, ${((1 - bubbleVisibility) * 12).toFixed(1)}px) rotate(${(
-              (isMobile ? 0 : activeConfig.tiltDeg) * (0.6 + bubbleVisibility * 0.4)
-            ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
+            transform: isConnectSideBubble
+              ? `translate3d(${((1 - bubbleVisibility) * 10).toFixed(1)}px, 0, 0) scale(${(
+                  0.92 +
+                  bubbleVisibility * 0.08
+                ).toFixed(3)})`
+              : `translate(-50%, ${((1 - bubbleVisibility) * 12).toFixed(1)}px) rotate(${(
+                  (isMobile ? 0 : activeConfig.tiltDeg) * (0.6 + bubbleVisibility * 0.4)
+                ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
             willChange: prefersReducedMotion ? 'auto' : 'opacity, transform, filter',
           }}
-          className="absolute bottom-[calc(100%+10px)] left-1/2 z-50 pointer-events-none"
+          className={
+            isConnectSideBubble
+              ? 'absolute right-[calc(100%+8px)] bottom-[38%] z-50 pointer-events-none'
+              : 'absolute bottom-[calc(100%+10px)] left-1/2 z-50 pointer-events-none'
+          }
         >
           <div className="relative isolate">
             <div
@@ -557,12 +570,14 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
             />
             <div
               style={{
-                padding: isMobile ? '10px 15px 11px' : '14px 20px 15px',
+                padding: isMobile ? '10px 14px 11px' : '14px 20px 15px',
                 fontSize: isMobile ? '0.92rem' : 'clamp(1rem, 1.4vw, 1.32rem)',
                 lineHeight: 1.15,
                 letterSpacing: '-0.02em',
               }}
-              className="flex flex-wrap items-baseline justify-center gap-x-[0.26em] max-w-[230px] sm:max-w-[280px] md:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
+              className={`flex flex-wrap items-baseline justify-center gap-x-[0.26em] font-semibold text-[#0b0b0c] text-center ${
+                isConnectSideBubble ? 'w-[164px]' : 'max-w-[230px] sm:max-w-[280px] md:max-w-[310px]'
+              }`}
             >
               {activeConfig.words.map((word, idx) => (
                 <span
@@ -574,32 +589,65 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
                 </span>
               ))}
             </div>
-            <span
-              aria-hidden="true"
-              style={{
-                left: tailLeft,
-                top: 'calc(100% - 2px)',
-                width: isMobile ? '18px' : '24px',
-                height: isMobile ? '12px' : '16px',
-                background: DITHER_BG,
-                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                transform: 'translate(calc(-50% + 5px), 5px)',
-              }}
-              className="absolute -z-20 pointer-events-none"
-            />
-            <span
-              aria-hidden="true"
-              style={{
-                left: tailLeft,
-                top: 'calc(100% - 2px)',
-                width: isMobile ? '18px' : '24px',
-                height: isMobile ? '12px' : '16px',
-                backgroundColor: '#fbfbf8',
-                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                transform: 'translateX(-50%)',
-              }}
-              className="absolute -z-10 pointer-events-none"
-            />
+
+            {isConnectSideBubble ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    right: '-11px',
+                    bottom: '18px',
+                    width: '14px',
+                    height: '18px',
+                    background: DITHER_BG,
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                    transform: 'translate(5px, 5px)',
+                  }}
+                  className="absolute -z-20 pointer-events-none"
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    right: '-11px',
+                    bottom: '18px',
+                    width: '14px',
+                    height: '18px',
+                    backgroundColor: '#fbfbf8',
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                  }}
+                  className="absolute -z-10 pointer-events-none"
+                />
+              </>
+            ) : (
+              <>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    left: tailLeft,
+                    top: 'calc(100% - 2px)',
+                    width: isMobile ? '18px' : '24px',
+                    height: isMobile ? '12px' : '16px',
+                    background: DITHER_BG,
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    transform: 'translate(calc(-50% + 5px), 5px)',
+                  }}
+                  className="absolute -z-20 pointer-events-none"
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    left: tailLeft,
+                    top: 'calc(100% - 2px)',
+                    width: isMobile ? '18px' : '24px',
+                    height: isMobile ? '12px' : '16px',
+                    backgroundColor: '#fbfbf8',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    transform: 'translateX(-50%)',
+                  }}
+                  className="absolute -z-10 pointer-events-none"
+                />
+              </>
+            )}
           </div>
         </div>
       )}
