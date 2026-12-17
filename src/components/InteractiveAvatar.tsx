@@ -71,8 +71,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
       { text: "Here's" },
       { text: 'what' },
       { text: 'I' },
-      { text: 'love' },
-      { text: 'building.', accent: true },
+      { text: 'build.', accent: true },
     ],
   },
   kavach: {
@@ -153,69 +152,87 @@ function smoothstep(t: number) {
 
 interface PoseLayout {
   x: number;
-  bottomOffset: number; // negative tucks lower cutout edge beneath viewport
+  bottomOffset: number; // negative hides lower edge beneath viewport bottom
   width: number;
   height: number;
-  circleFactor: number; // 0 = waist-up cutout, 1 = circular video-call badge
+  circleFactor: number; // 0 = real waist-up cutout, 1 = video-call circle
 }
 
 function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayout {
   const isMobile = vw < 768;
   const isTablet = vw >= 768 && vw < 1024;
-  const sideMargin = isMobile ? 16 : clamp(vw * 0.032, 20, 48);
-  const HIDDEN_BOTTOM = isMobile ? -10 : -24;
+  const sideMargin = isMobile ? 12 : clamp(vw * 0.032, 20, 48);
 
-  // On mobile phones (< 768px):
-  // - Hero shows a compact waist-up cutout pinned cleanly bottom-right (never covering headline/CTA)
-  // - All inner sections morph smoothly into a sleek 72px corner video-call badge so ZERO text/buttons are hidden
+  // Mobile (< 768px): Use the real waist-up cutout in open bottom space on Hero, Intro & Connect!
+  // Only switch to a compact 64px corner badge in Projects & All Work so cards stay clean.
   if (isMobile) {
-    const mobileHeroW = clamp(vw * 0.56, 195, 250);
-    const mobileHeroH = clamp(vh * 0.34, 210, 290);
-    const miniBadge = clamp(vw * 0.18, 68, 80);
+    const mobileCutoutW = clamp(vw * 0.56, 200, 255);
+    const mobileCutoutH = clamp(vh * 0.31, 210, 275);
+    const introCutoutW = clamp(vw * 0.50, 175, 225);
+    const introCutoutH = clamp(vh * 0.28, 190, 250);
+    const connectCutoutW = clamp(vw * 0.48, 170, 215);
+    const connectCutoutH = clamp(vh * 0.27, 185, 240);
+    const miniBadge = 64;
 
     if (key === 'about') {
       return {
-        x: vw - mobileHeroW - 8,
-        bottomOffset: HIDDEN_BOTTOM,
-        width: mobileHeroW,
-        height: mobileHeroH,
+        x: vw - mobileCutoutW - 8,
+        bottomOffset: -14,
+        width: mobileCutoutW,
+        height: mobileCutoutH,
+        circleFactor: 0,
+      };
+    }
+
+    if (key === 'intro') {
+      return {
+        x: vw - introCutoutW - 10,
+        bottomOffset: -14,
+        width: introCutoutW,
+        height: introCutoutH,
+        circleFactor: 0,
+      };
+    }
+
+    if (key === 'connect') {
+      return {
+        x: vw - connectCutoutW - 8,
+        bottomOffset: -14,
+        width: connectCutoutW,
+        height: connectCutoutH,
         circleFactor: 0,
       };
     }
 
     if (key === 'all-work') {
-      const workBadge = clamp(vw * 0.24, 88, 108);
       return {
-        x: 16,
-        bottomOffset: 20,
-        width: workBadge,
-        height: workBadge,
+        x: vw - 76 - 14,
+        bottomOffset: 16,
+        width: 76,
+        height: 76,
         circleFactor: 1,
       };
     }
 
     return {
       x: vw - miniBadge - 14,
-      bottomOffset: 16,
+      bottomOffset: 14,
       width: miniBadge,
       height: miniBadge,
       circleFactor: 1,
     };
   }
 
-  // Tablet (768–1023px) & Desktop (>= 1024px)
+  // Tablet & Desktop
+  const HIDDEN_BOTTOM = -24;
   const heroW = isTablet ? clamp(vw * 0.42, 300, 420) : clamp(vw * 0.43, 400, 610);
   const heroH = isTablet ? clamp(vh * 0.52, 340, 480) : clamp(vh * 0.66, 380, 620);
-
   const introW = isTablet ? clamp(vw * 0.28, 220, 300) : clamp(vw * 0.29, 290, 420);
   const introH = isTablet ? clamp(vh * 0.40, 260, 380) : clamp(vh * 0.51, 310, 470);
-
   const projW = isTablet ? clamp(vw * 0.24, 200, 270) : clamp(vw * 0.25, 260, 365);
   const projH = isTablet ? clamp(vh * 0.36, 240, 340) : clamp(vh * 0.43, 275, 405);
-
   const connectW = isTablet ? clamp(vw * 0.26, 220, 290) : clamp(vw * 0.28, 285, 400);
   const connectH = isTablet ? clamp(vh * 0.40, 260, 360) : clamp(vh * 0.48, 300, 440);
-
   const badgeSize = isTablet
     ? clamp(Math.min(vw, vh) * 0.16, 118, 148)
     : clamp(Math.min(vw, vh) * 0.21, 158, 206);
@@ -324,7 +341,6 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
   for (let i = 0; i < rects.length - 1; i++) {
     const curr = rects[i];
     const next = rects[i + 1];
-
     const startEdge = curr.id === 'about' ? vh * 0.98 : vh * 0.92;
     const endEdge = curr.id === 'about' ? vh * 0.08 : vh * 0.16;
 
@@ -443,22 +459,16 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
   const circleFactor = layout.circleFactor;
   const isCircular = circleFactor > 0.5;
 
-  const isRightSide = activeConfig.side === 'right';
+  const isRightSide = isMobile ? true : activeConfig.side === 'right';
   const tailLeft = isRightSide ? '68%' : '32%';
   const bubbleOrigin = isRightSide ? '68% 100%' : '32% 100%';
-
-  // Keep speech bubble safely inside mobile screen edges without clipping
-  const bubbleHorizontalClass = isMobile
-    ? isRightSide
-      ? 'right-1'
-      : 'left-1'
-    : 'left-1/2 -translate-x-1/2';
-
   const borderRadiusPx = circleFactor > 0.01 ? `${Math.round(circleFactor * 50)}%` : '0px';
 
-  // Show speech bubble on desktop/tablet when configured; on mobile, show only on Hero
+  // Show speech bubbles on Hero, Intro & Connect (even on mobile — plenty of open room above cutout!)
   const showSpeechBubble =
-    activeConfig.words.length > 0 && (!isMobile || dominant === 'about');
+    activeConfig.words.length > 0 &&
+    circleFactor < 0.25 &&
+    (!isMobile || dominant === 'about' || dominant === 'intro' || dominant === 'connect');
 
   const outerStyle: React.CSSProperties = {
     position: 'fixed',
@@ -495,13 +505,13 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
 
   return (
     <div style={outerStyle} className="select-none touch-none pointer-events-none">
-      {/* Live webcam indicator dot when in circular video-call mode */}
+      {/* Live webcam dot only in circular video-call mode */}
       {circleFactor > 0.3 && (
         <span
           aria-hidden="true"
           style={{ opacity: clamp((circleFactor - 0.3) / 0.7, 0, 1) }}
           className={`absolute z-50 flex items-center justify-center rounded-full bg-white shadow-md ${
-            isMobile ? 'right-0.5 bottom-0.5 h-4 w-4' : 'right-3.5 bottom-3.5 h-5 w-5'
+            isMobile ? 'right-0 bottom-0 h-4 w-4' : 'right-3.5 bottom-3.5 h-5 w-5'
           }`}
         >
           <span
@@ -512,7 +522,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         </span>
       )}
 
-      {/* sebg.ch warm paper speech bubble — kept safely inside mobile viewport */}
+      {/* sebg.ch warm paper dithered speech bubble */}
       {showSpeechBubble && (
         <div
           aria-live="polite"
@@ -533,26 +543,28 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
                 ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
             willChange: prefersReducedMotion ? 'auto' : 'opacity, transform, filter',
           }}
-          className={`absolute bottom-[calc(100%+10px)] ${bubbleHorizontalClass} z-50 pointer-events-none`}
+          className={`absolute bottom-[calc(100%+8px)] z-50 pointer-events-none ${
+            isMobile ? 'right-1' : 'left-1/2 -translate-x-1/2'
+          }`}
         >
           <div className="relative isolate">
             <div
               aria-hidden="true"
               style={{ background: DITHER_BG, transform: 'translate(5px, 5px)' }}
-              className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
+              className="absolute inset-0 -z-20 rounded-[18px] md:rounded-[24px]"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
+              className="absolute inset-0 -z-10 rounded-[18px] md:rounded-[24px] bg-[#fbfbf8]"
             />
             <div
               style={{
-                padding: isMobile ? '10px 14px 11px' : '14px 20px 15px',
-                fontSize: isMobile ? '0.92rem' : 'clamp(1rem, 1.4vw, 1.32rem)',
-                lineHeight: 1.15,
+                padding: isMobile ? '9px 14px 10px' : '14px 20px 15px',
+                fontSize: isMobile ? '0.88rem' : 'clamp(1rem, 1.4vw, 1.32rem)',
+                lineHeight: 1.14,
                 letterSpacing: '-0.02em',
               }}
-              className="flex flex-wrap items-baseline justify-center gap-x-[0.26em] max-w-[190px] sm:max-w-[270px] md:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
+              className="flex flex-wrap items-baseline justify-center gap-x-[0.26em] max-w-[180px] sm:max-w-[270px] md:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
             >
               {activeConfig.words.map((word, idx) => (
                 <span
@@ -569,8 +581,8 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
               style={{
                 left: tailLeft,
                 top: 'calc(100% - 2px)',
-                width: isMobile ? '18px' : '24px',
-                height: isMobile ? '12px' : '16px',
+                width: isMobile ? '16px' : '24px',
+                height: isMobile ? '11px' : '16px',
                 background: DITHER_BG,
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 transform: 'translate(calc(-50% + 5px), 5px)',
@@ -582,8 +594,8 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
               style={{
                 left: tailLeft,
                 top: 'calc(100% - 2px)',
-                width: isMobile ? '18px' : '24px',
-                height: isMobile ? '12px' : '16px',
+                width: isMobile ? '16px' : '24px',
+                height: isMobile ? '11px' : '16px',
                 backgroundColor: '#fbfbf8',
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 transform: 'translateX(-50%)',
@@ -594,7 +606,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         </div>
       )}
 
-      {/* Preloaded cutouts crossfaded smoothly; inactive imgs are aria-hidden for screen readers */}
+      {/* Preloaded cutouts crossfaded smoothly; inactive imgs aria-hidden */}
       <div
         className="relative h-full w-full"
         style={{
@@ -606,7 +618,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         {ALL_CONFIGS.map((item) => {
           const w = weights[item.key] ?? 0;
           const isDominant = item.key === dominant;
-          const useCircleCrop = isCircular || isMobile;
+          const useCircleCrop = isCircular;
           return (
             <img
               key={item.key}

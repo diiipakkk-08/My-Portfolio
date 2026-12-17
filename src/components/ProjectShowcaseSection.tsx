@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface TourBubbleItem {
   eyebrow: string;
@@ -32,11 +32,10 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * Responsive, accessible sebg.ch-style project showcase:
- * - Desktop / Tablet Landscape (>= 768px): Pinned full-viewport stage with overlapping
- *   vertical tour bubbles above the docked avatar (blur -> crisp -> blur, 100% reversible).
- * - Mobile (< 768px): Clean stacked layout so the project title, View Project button,
- *   mockup, and warm-paper tour cards NEVER collide with each other or the avatar badge.
+ * Space-optimized ProjectShowcaseSection:
+ * - Desktop (>= 768px): Pinned sebg.ch stage with overlapping blur -> crisp -> blur tour bubbles.
+ * - Mobile (< 768px): Compact single-screen layout that shows ONE warm-paper bubble at a time
+ *   with smooth step transitions + interactive dot/arrow controls (cuts section height by ~65%!).
  */
 export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   id,
@@ -63,6 +62,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     typeof window === 'undefined' ? true : window.innerWidth >= 768
   );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [activeMobileIdx, setActiveMobileIdx] = useState(0);
 
   const [bubbleStates, setBubbleStates] = useState(() =>
     bubbles.map(() => ({ opacity: 1, blur: 0, scale: 1, wordProgress: 1, tilt: 0 }))
@@ -83,6 +83,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, []);
 
+  // Desktop scroll-linked blur -> crisp -> blur bubbles
   useEffect(() => {
     if (!isDesktop || prefersReducedMotion) {
       setBubbleStates(
@@ -112,7 +113,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       const nextStates = bubbles.map((_, idx) => {
         const el = bubbleRefs.current[idx];
         if (!el) return { opacity: 0, blur: 8, scale: 0.94, wordProgress: 0, tilt: 0 };
-
         const rect = el.getBoundingClientRect();
         const centerRatio = (rect.top + rect.height * 0.5) / vh;
 
@@ -126,14 +126,13 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         }
 
         const smoothFocus = focus * focus * (3 - 2 * focus);
-        const opacity = clamp(smoothFocus, 0, 1);
-        const blur = (1 - smoothFocus) * 8;
-        const scale = 0.93 + smoothFocus * 0.07;
-        const wordProgress = clamp((0.6 - centerRatio) / 0.28, 0, 1);
-        const sideSign = side === 'left' ? -1 : 1;
-        const tilt = clampedTilt * sideSign;
-
-        return { opacity, blur, scale, wordProgress, tilt };
+        return {
+          opacity: clamp(smoothFocus, 0, 1),
+          blur: (1 - smoothFocus) * 8,
+          scale: 0.93 + smoothFocus * 0.07,
+          wordProgress: clamp((0.6 - centerRatio) / 0.28, 0, 1),
+          tilt: clampedTilt * (side === 'left' ? -1 : 1),
+        };
       });
 
       setBubbleStates(nextStates);
@@ -188,7 +187,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         }
         className="relative isolate w-full max-w-full md:max-w-sm"
       >
-        {/* sebg.ch 4x4 dithered offset shadow */}
         <div
           aria-hidden="true"
           style={{
@@ -197,21 +195,27 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           }}
           className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
         />
-        {/* Warm paper surface */}
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
         />
         <div className="px-5 py-4 sm:px-6 sm:py-5 text-left">
-          <span
-            style={{ color: accentColor }}
-            className="block text-[11px] font-bold tracking-[0.14em] uppercase mb-1.5"
-          >
-            {bubble.eyebrow}
-          </span>
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span
+              style={{ color: accentColor }}
+              className="text-[11px] font-bold tracking-[0.14em] uppercase"
+            >
+              {bubble.eyebrow}
+            </span>
+            {mobileMode && (
+              <span className="text-[11px] font-mono font-semibold text-neutral-400">
+                0{idx + 1} / 0{bubbles.length}
+              </span>
+            )}
+          </div>
           <p
             style={{
-              fontSize: mobileMode ? '1rem' : 'clamp(1.05rem, 1.45vw, 1.35rem)',
+              fontSize: mobileMode ? '0.98rem' : 'clamp(1.05rem, 1.45vw, 1.35rem)',
               lineHeight: 1.25,
               letterSpacing: '-0.015em',
             }}
@@ -243,7 +247,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             })}
           </p>
         </div>
-        {/* Pointer tail shown on desktop landscape above docked avatar */}
         {!mobileMode && (
           <>
             <span
@@ -278,24 +281,27 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     );
   };
 
-  // Mobile layout: clean, accessible, zero overlaps, generous bottom space for mini avatar badge
+  // Mobile layout: ONE bubble shown at a time with smooth swap & step controls (compact single screen!)
   if (!isDesktop) {
+    const prev = () => setActiveMobileIdx((i) => (i - 1 + bubbles.length) % bubbles.length);
+    const next = () => setActiveMobileIdx((i) => (i + 1) % bubbles.length);
+
     return (
       <section
         id={id}
         ref={sectionRef}
         aria-labelledby={`${id}-heading`}
-        className={`relative w-full ${bgClass} ${textClass} px-5 pt-20 pb-28`}
+        className={`relative w-full min-h-[100svh] flex items-center ${bgClass} ${textClass} px-5 pt-20 pb-24`}
       >
-        <div className="w-full max-w-xl mx-auto space-y-6">
-          <div className="space-y-4">
-            <div>
-              <span className={`font-mono text-xs uppercase tracking-widest ${eyebrowClass}`}>
+        <div className="w-full max-w-xl mx-auto space-y-5">
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <span className={`font-mono text-[11px] uppercase tracking-widest ${eyebrowClass}`}>
                 {eyebrow}
               </span>
               <h3
                 id={`${id}-heading`}
-                className="text-3xl sm:text-4xl font-black tracking-tight mt-1"
+                className="text-3xl font-black tracking-tight mt-0.5 leading-tight"
               >
                 {title}
               </h3>
@@ -304,10 +310,10 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
               href={href}
               target="_blank"
               rel="noopener noreferrer"
-              className={`inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase transition-colors shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonClass}`}
+              className={`shrink-0 inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-full font-bold text-[11px] tracking-wider uppercase shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonClass}`}
             >
-              <span>View Project</span>
-              <ArrowRight size={14} aria-hidden="true" />
+              <span>View</span>
+              <ArrowRight size={13} aria-hidden="true" />
             </a>
           </div>
 
@@ -315,19 +321,70 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover" />
           </div>
 
-          <div className="space-y-4 pt-2 pr-1">
-            {bubbles.map((bubble, idx) => (
-              <div key={`${id}-mobile-bubble-${idx}`}>
-                {renderBubbleCard(bubble, idx, true)}
-              </div>
-            ))}
+          {/* Single active bubble slot — smooth fade/lift between steps */}
+          <div className="relative min-h-[118px] pr-1">
+            {bubbles.map((bubble, idx) => {
+              const active = idx === activeMobileIdx;
+              return (
+                <div
+                  key={`${id}-mob-step-${idx}`}
+                  aria-hidden={!active}
+                  style={{
+                    opacity: active ? 1 : 0,
+                    transform: active ? 'translate3d(0, 0, 0)' : 'translate3d(0, 8px, 0)',
+                    transition: prefersReducedMotion
+                      ? 'none'
+                      : 'opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)',
+                    pointerEvents: active ? 'auto' : 'none',
+                  }}
+                  className={active ? 'relative' : 'absolute inset-0'}
+                >
+                  {renderBubbleCard(bubble, idx, true)}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Compact step controls leaving bottom-right clear for mini avatar badge */}
+          <div className="flex items-center gap-2 pr-20">
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous note"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-neutral-950 shadow-md active:scale-95 transition-transform focus:outline-none focus-visible:ring-2"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next note"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-neutral-950 shadow-md active:scale-95 transition-transform focus:outline-none focus-visible:ring-2"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <div className="flex items-center gap-1.5 ml-2" role="tablist" aria-label={`${title} highlights`}>
+              {bubbles.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeMobileIdx}
+                  aria-label={`Show note ${idx + 1}`}
+                  onClick={() => setActiveMobileIdx(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === activeMobileIdx ? 'w-6 bg-white shadow' : 'w-2 bg-white/45'
+                  }`}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </section>
     );
   }
 
-  // Desktop layout: pinned full-viewport stage + overlapping vertical tour bubbles
+  // Desktop layout: pinned stage + vertical scroll-scrubbed blur bubbles
   const showcaseColumn = (
     <div
       className={`md:col-span-8 space-y-6 ${

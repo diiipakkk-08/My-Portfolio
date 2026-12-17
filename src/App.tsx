@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar';
 import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
+import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ExternalLink } from 'lucide-react';
@@ -103,13 +104,13 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 pb-48 md:pb-0 px-6 md:px-16"
+        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-start md:items-center overflow-hidden pt-28 pb-72 md:pt-0 md:pb-0 px-6 md:px-16"
       >
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-center py-12 md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
-              <h1 className="text-5xl sm:text-7xl md:text-6xl lg:text-7xl xl:text-8xl 2xl:text-9xl font-black tracking-tight leading-[0.92] text-white uppercase break-words">
+              <h1 className="text-[2.6rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95] text-white uppercase break-words">
                 I solve<br />
                 real-world<br />
                 problems.
@@ -134,7 +135,7 @@ export const App: React.FC = () => {
         ref={introTrackRef}
         className="relative w-full h-[220vh] bg-white text-neutral-950"
       >
-        <div className="sticky top-0 h-screen w-full flex items-center px-6 pb-24 md:px-16 md:pb-0 overflow-hidden">
+        <div className="sticky top-0 h-screen w-full flex items-center px-6 pb-64 md:px-16 md:pb-0 overflow-hidden">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-4 h-full" />
@@ -144,7 +145,7 @@ export const App: React.FC = () => {
               <ScrollWordReveal
                 progress={introProgress}
                 text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
-                className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight leading-[1.15]"
+                className="text-[1.75rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.15]"
               />
               <div
                 className="transition-opacity duration-300"
@@ -211,100 +212,38 @@ export const App: React.FC = () => {
       />
       {/* =========================================================================
           SECTION 06: ALL WORK GALLERY (Light Gray #F5F5F7)
-          - 3-Column Card Grid with Visual Previews & Metadata
-          - Bottom-left: Circular Avatar Badge
           ========================================================================= */}
-      <section
-        id="all-work"
-        className="relative min-h-[140svh] w-full bg-[#F5F5F7] text-neutral-950 flex flex-col justify-center px-6 md:px-16 pt-28 pb-36 md:py-28"
-      >
-        <div className="w-full max-w-7xl mx-auto space-y-12">
-          <div className="flex items-baseline justify-between border-b border-neutral-300 pb-6">
-            <Reveal variant="fade-left" delay={100}>
-              <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-neutral-950">
-                All work
-              </h2>
-            </Reveal>
-            <span className="font-mono text-xs text-neutral-500 uppercase tracking-widest">
-              3 featured projects
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Kavach Card */}
-            <Reveal variant="fade-up" delay={200}>
-              <a
-                href="https://github.com/diiipakkk-08/Kavach"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block space-y-3"
-              >
-                <div className="rounded-2xl overflow-hidden border border-neutral-200 bg-white aspect-[16/10] shadow-sm group-hover:shadow-md transition-shadow">
-                  <img
-                    src="/projects/kavach.svg"
-                    alt="Kavach"
-                    className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                  />
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  <h3 className="font-bold text-lg text-neutral-950 group-hover:underline">
-                    Kavach 2.0
-                  </h3>
-                  <span className="font-mono text-xs text-neutral-500">2026</span>
-                </div>
-              </a>
-            </Reveal>
-
-            {/* Campus Marketplace Card */}
-            <Reveal variant="fade-up" delay={300}>
-              <a
-                href="https://github.com/diiipakkk-08"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block space-y-3"
-              >
-                <div className="rounded-2xl overflow-hidden border border-neutral-200 bg-white aspect-[16/10] shadow-sm group-hover:shadow-md transition-shadow">
-                  <img
-                    src="/projects/campus.svg"
-                    alt="Campus Marketplace"
-                    className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                  />
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  <h3 className="font-bold text-lg text-neutral-950 group-hover:underline">
-                    Campus Marketplace
-                  </h3>
-                  <span className="font-mono text-xs text-neutral-500">2025</span>
-                </div>
-              </a>
-            </Reveal>
-
-            {/* LearnOpia Card */}
-            <Reveal variant="fade-up" delay={400}>
-              <a
-                href="https://github.com/diiipakkk-08"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group block space-y-3"
-              >
-                <div className="rounded-2xl overflow-hidden border border-neutral-200 bg-white aspect-[16/10] shadow-sm group-hover:shadow-md transition-shadow">
-                  <img
-                    src="/projects/learnopia.svg"
-                    alt="LearnOpia"
-                    className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-300"
-                  />
-                </div>
-                <div className="flex items-center justify-between pt-1">
-                  <h3 className="font-bold text-lg text-neutral-950 group-hover:underline">
-                    LearnOpia
-                  </h3>
-                  <span className="font-mono text-xs text-neutral-500">2025</span>
-                </div>
-              </a>
-            </Reveal>
-          </div>
-        </div>
-      </section>
+      <AllWorkShowcase
+        projects={[
+          {
+            title: 'Kavach 2.0',
+            year: '2026',
+            tag: 'Privacy · Local AI',
+            description: 'Inspect sensitive files before they leave your device.',
+            href: 'https://github.com/diiipakkk-08/Kavach',
+            image: '/projects/kavach.svg',
+            imageAlt: 'Kavach',
+          },
+          {
+            title: 'Campus Marketplace',
+            year: '2025',
+            tag: 'Campus commerce',
+            description: 'A trusted student marketplace built for campus life.',
+            href: 'https://github.com/diiipakkk-08',
+            image: '/projects/campus.svg',
+            imageAlt: 'Campus Marketplace',
+          },
+          {
+            title: 'LearnOpia',
+            year: '2025',
+            tag: 'Education · Android sync',
+            description: 'Focused coursework that stays in sync, even offline.',
+            href: 'https://github.com/diiipakkk-08',
+            image: '/projects/learnopia.svg',
+            imageAlt: 'LearnOpia',
+          },
+        ]}
+      />
 
       {/* =========================================================================
           SECTION 07: CONNECT (Obsidian Black #0B0B0C)
@@ -313,13 +252,13 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-28 md:pb-12"
+        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-56 md:pb-12"
       >
         <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
-              <h2 className="text-5xl sm:text-7xl md:text-8xl font-black tracking-tight leading-none text-white">
+              <h2 className="text-[2.35rem] sm:text-6xl md:text-8xl font-black tracking-tight leading-none text-white">
                 Got a project?
               </h2>
             </Reveal>
