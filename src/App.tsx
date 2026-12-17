@@ -6,7 +6,7 @@ import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { AsciiArt } from './components/ui/ascii-art';
-import { ExternalLink, ArrowRight, Mail } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 const PROJECT_BUBBLES = {
   kavach: [
