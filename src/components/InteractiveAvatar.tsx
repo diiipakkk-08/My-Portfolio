@@ -129,16 +129,15 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
 
 const ALL_CONFIGS = SECTION_ORDER.map((k) => AVATAR_CONFIGS[k]);
 
-
-// High-contrast storytelling line color matched to each section background
+// High-contrast marker-pen trail color matched to each section background
 const STORY_LINE_COLOR: Record<SectionKey, string> = {
-  about: '#ffffff',      // on Electric Blue
-  intro: '#0b0b0c',      // on White
-  kavach: '#ffffff',     // on Deep Navy
-  campus: '#ffffff',     // on Purple
-  learnopia: '#0b0b0c',  // on Bold Yellow
-  'all-work': '#0b0b0c', // on Light Grey
-  connect: '#ffffff',    // on Obsidian Black
+  about: '#ffffff',      // White marker on Electric Blue
+  intro: '#0b0b0c',      // Black marker on White
+  kavach: '#ffffff',     // White marker on Deep Navy
+  campus: '#ffffff',     // White marker on Purple
+  learnopia: '#0b0b0c',  // Black marker on Bold Yellow
+  'all-work': '#0b0b0c', // Black marker on Light Grey
+  connect: '#ffffff',    // White marker on Obsidian Black
 };
 
 const DITHER_BG =
@@ -171,24 +170,24 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
   const sideMargin = isMobile ? 10 : clamp(vw * 0.032, 20, 48);
 
   if (isMobile) {
-    // Bigger, bolder hero cutout filling lower half cleanly beneath the high-up punchline
+    // Bold hero cutout filling lower half cleanly beneath the high-up punchline
     const heroW = clamp(vw * 0.78, 285, 355);
     const heroH = clamp(vh * 0.42, 300, 390);
 
-    // Enlarged pointing-UP cutout on the RIGHT side of the white Intro section
+    // Pointing-UP cutout on the RIGHT side of the white Intro section
     const introW = clamp(vw * 0.62, 225, 280);
     const introH = clamp(vh * 0.33, 235, 300);
 
-    // Enlarged narrator cutouts in project chapters
-    const projW = clamp(vw * 0.43, 155, 195);
-    const projH = clamp(vh * 0.28, 195, 245);
+    // Enlarged narrator cutouts in project chapters (#kavach, #campus, #learnopia)
+    const projW = clamp(vw * 0.52, 185, 235);
+    const projH = clamp(vh * 0.34, 240, 295);
 
-    // Bigger circular video-call cam view under the bento grid
-    const workBadge = clamp(vw * 0.34, 132, 156);
+    // Larger circular video-call cam view in #all-work
+    const workBadge = clamp(vw * 0.40, 152, 182);
 
-    // Enlarged waving cutout on the RIGHT side of Connect
-    const connectW = clamp(vw * 0.56, 200, 250);
-    const connectH = clamp(vh * 0.33, 230, 295);
+    // Larger waving cutout on the RIGHT side of #connect
+    const connectW = clamp(vw * 0.64, 230, 285);
+    const connectH = clamp(vh * 0.39, 275, 345);
 
     switch (key) {
       case 'about':
@@ -201,7 +200,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'intro':
         return {
-          x: vw - introW - 6,
+          x: vw - introW - 4,
           bottomOffset: -16,
           width: introW,
           height: introH,
@@ -210,32 +209,32 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       case 'kavach':
       case 'learnopia':
         return {
-          x: 2,
-          bottomOffset: -12,
+          x: -10,
+          bottomOffset: -14,
           width: projW,
           height: projH,
           circleFactor: 0,
         };
       case 'campus':
         return {
-          x: vw - projW - 2,
-          bottomOffset: -12,
+          x: vw - projW + 10,
+          bottomOffset: -14,
           width: projW,
           height: projH,
           circleFactor: 0,
         };
       case 'all-work':
         return {
-          x: 18,
-          bottomOffset: 22,
+          x: 14,
+          bottomOffset: 20,
           width: workBadge,
           height: workBadge,
           circleFactor: 1,
         };
       case 'connect':
         return {
-          x: vw - connectW - 6,
-          bottomOffset: -16,
+          x: vw - connectW - 2,
+          bottomOffset: -18,
           width: connectW,
           height: connectH,
           circleFactor: 0,
@@ -243,7 +242,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     }
   }
 
-  // Tablet & Desktop
+  // Tablet & Desktop (100% unchanged)
   const HIDDEN_BOTTOM = -24;
   const heroW = isTablet ? clamp(vw * 0.42, 300, 420) : clamp(vw * 0.43, 400, 610);
   const heroH = isTablet ? clamp(vh * 0.52, 340, 480) : clamp(vh * 0.66, 380, 620);
@@ -310,11 +309,85 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
   }
 }
 
+interface SectionBounds {
+  id: SectionKey;
+  top: number;
+  height: number;
+}
+
 interface ScrubState {
   layout: PoseLayout;
   weights: Record<SectionKey, number>;
   dominant: SectionKey;
   bubbleVisibility: number;
+  scrollY: number;
+  sectionBounds: SectionBounds[];
+}
+
+function buildSmoothCurvePath(pts: Array<{ x: number; y: number }>): string {
+  if (pts.length === 0) return '';
+  if (pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+
+    // Catmull-Rom to cubic Bezier conversion for fluid marker-pen curves
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function buildTrailPath(bounds: SectionBounds[], vw: number, vh: number): string {
+  if (bounds.length === 0) return '';
+  const pts: Array<{ x: number; y: number }> = [];
+
+  for (let i = 0; i < bounds.length; i++) {
+    const sec = bounds[i];
+    const pose = getLayoutForSection(sec.id, vw, vh);
+    const centerX = pose.x + pose.width * 0.5;
+    const avatarAnchorOffset = vh - pose.bottomOffset - pose.height * 0.44;
+    const sway = vw < 768 ? 26 : 58;
+    const swayDir = i % 2 === 0 ? -1 : 1;
+
+    if (i === 0) {
+      // Start smoothly near the top/middle of the Hero avatar
+      pts.push({ x: clamp(centerX, 24, vw - 24), y: sec.top + Math.min(sec.height * 0.58, avatarAnchorOffset) });
+    } else if (sec.height > vh * 1.15) {
+      // Taller pinned sections: add gentle organic curve waypoints so it reads like a hand-drawn marker trail
+      pts.push({
+        x: clamp(centerX + sway * swayDir * 0.65, 24, vw - 24),
+        y: sec.top + sec.height * 0.24,
+      });
+      pts.push({
+        x: clamp(centerX - sway * swayDir * 0.5, 24, vw - 24),
+        y: sec.top + sec.height * 0.56,
+      });
+      pts.push({
+        x: clamp(centerX, 24, vw - 24),
+        y: sec.top + sec.height * 0.84,
+      });
+    } else {
+      pts.push({
+        x: clamp(centerX + sway * swayDir * 0.4, 24, vw - 24),
+        y: sec.top + sec.height * 0.52,
+      });
+      pts.push({
+        x: clamp(centerX, 24, vw - 24),
+        y: sec.top + Math.min(sec.height * 0.86, sec.height - 20),
+      });
+    }
+  }
+
+  return buildSmoothCurvePath(pts);
 }
 
 function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey): ScrubState {
@@ -335,14 +408,24 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
       weights: zeroWeights,
       dominant: fallbackSection,
       bubbleVisibility: AVATAR_CONFIGS[fallbackSection].words.length > 0 ? 1 : 0,
+      scrollY: 0,
+      sectionBounds: [],
     };
   }
 
+  const scrollY = window.scrollY;
   const rects = SECTION_ORDER.map((id) => {
     const el = document.getElementById(id);
     if (!el) return null;
-    return { id, rect: el.getBoundingClientRect() };
+    const rect = el.getBoundingClientRect();
+    return { id, rect };
   }).filter((item): item is { id: SectionKey; rect: DOMRect } => item !== null);
+
+  const sectionBounds: SectionBounds[] = rects.map(({ id, rect }) => ({
+    id,
+    top: rect.top + scrollY,
+    height: rect.height,
+  }));
 
   if (rects.length === 0) {
     zeroWeights[fallbackSection] = 1;
@@ -351,6 +434,8 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
       weights: zeroWeights,
       dominant: fallbackSection,
       bubbleVisibility: AVATAR_CONFIGS[fallbackSection].words.length > 0 ? 1 : 0,
+      scrollY,
+      sectionBounds,
     };
   }
 
@@ -407,13 +492,14 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
     }
   }
 
-  return { layout, weights: zeroWeights, dominant, bubbleVisibility };
+  return { layout, weights: zeroWeights, dominant, bubbleVisibility, scrollY, sectionBounds };
 }
 
 export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSection }) => {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [vw, setVw] = useState(() => (typeof window === 'undefined' ? 1440 : window.innerWidth));
+  const [vh, setVh] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight));
   const [scrub, setScrub] = useState<ScrubState>(() =>
     computeScrubState(
       typeof window === 'undefined' ? 1440 : window.innerWidth,
@@ -438,6 +524,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
       const w = window.innerWidth;
       const h = window.innerHeight;
       setVw(w);
+      setVh(h);
       const safeKey = (
         activeSection in AVATAR_CONFIGS ? activeSection : 'about'
       ) as SectionKey;
@@ -474,7 +561,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     return () => window.removeEventListener('mousemove', onMove);
   }, [isMobile, prefersReducedMotion]);
 
-  const { layout, weights, dominant, bubbleVisibility } = scrub;
+  const { layout, weights, dominant, bubbleVisibility, scrollY, sectionBounds } = scrub;
   const activeConfig = AVATAR_CONFIGS[dominant];
   const circleFactor = layout.circleFactor;
   const isCircular = circleFactor > 0.5;
@@ -526,237 +613,245 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
-  // Live scroll-linked storytelling path trailing from top edge into the avatar's center X
-  const lineColor = STORY_LINE_COLOR[dominant];
-  const avatarCenterX = layout.x + layout.width * 0.5;
-  const avatarTopY =
-    (typeof window === 'undefined' ? 900 : window.innerHeight) -
-    layout.height +
-    layout.bottomOffset +
-    (isCircular ? 0 : 28);
-  const clampedLineEndY = Math.max(24, avatarTopY);
+  // Document-space curved marker-pen trail clipped live behind the moving avatar
+  const trailPath = buildTrailPath(sectionBounds, vw, vh);
+  const revealDocY = Math.max(
+    0,
+    scrollY + vh - layout.bottomOffset - layout.height * (isCircular ? 0.5 : 0.44)
+  );
+  const maxDocHeight =
+    sectionBounds.length > 0
+      ? sectionBounds[sectionBounds.length - 1].top +
+        sectionBounds[sectionBounds.length - 1].height
+      : vh;
 
   return (
     <>
-      {/* Continuous color-adapting storytelling line following the avatar across sections */}
-      <svg
-        aria-hidden="true"
-        className="fixed inset-0 h-[100svh] w-screen pointer-events-none"
-        style={{ zIndex: 25 }}
-      >
-        <line
-          x1={avatarCenterX}
-          y1={0}
-          x2={avatarCenterX}
-          y2={clampedLineEndY}
-          stroke={lineColor}
-          strokeOpacity={0.28}
-          strokeWidth={1.75}
-          strokeDasharray="6 6"
-          style={{
-            transition: 'stroke 0.45s ease',
-          }}
-        />
-        <circle
-          cx={avatarCenterX}
-          cy={clampedLineEndY}
-          r={4}
-          fill={lineColor}
-          fillOpacity={0.65}
-          style={{
-            transition: 'fill 0.45s ease',
-          }}
-        />
-      </svg>
+      {/* Continuous curved marker-pen trail switching cleanly between white & black per section */}
+      {trailPath && (
+        <svg
+          aria-hidden="true"
+          className="fixed inset-0 h-[100svh] w-screen pointer-events-none"
+          style={{ zIndex: 25, overflow: 'visible' }}
+        >
+          <defs>
+            <clipPath id="marker-trail-reveal">
+              <rect x={0} y={0} width={vw} height={Math.min(revealDocY, maxDocHeight)} />
+            </clipPath>
+            {sectionBounds.map((sec) => (
+              <clipPath key={`clip-${sec.id}`} id={`marker-sec-${sec.id}`}>
+                <rect x={0} y={sec.top} width={vw} height={sec.height + 1} />
+              </clipPath>
+            ))}
+          </defs>
+          <g transform={`translate(0, ${(-scrollY).toFixed(1)})`}>
+            <g clipPath="url(#marker-trail-reveal)">
+              {sectionBounds.map((sec) => (
+                <path
+                  key={`trail-${sec.id}`}
+                  d={trailPath}
+                  clipPath={`url(#marker-sec-${sec.id})`}
+                  fill="none"
+                  stroke={STORY_LINE_COLOR[sec.id]}
+                  strokeWidth={isMobile ? 4 : 5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity={0.82}
+                />
+              ))}
+            </g>
+          </g>
+        </svg>
+      )}
 
       <div style={outerStyle} className="select-none touch-none pointer-events-none">
-      {/* Live webcam dot strictly in All Work circular badge */}
-      {circleFactor > 0.35 && (
-        <span
-          aria-hidden="true"
-          style={{ opacity: clamp((circleFactor - 0.35) / 0.65, 0, 1) }}
-          className="absolute right-1.5 bottom-1.5 md:right-3 md:bottom-3 z-50 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md"
-        >
+        {/* Live webcam dot strictly in All Work circular badge */}
+        {circleFactor > 0.35 && (
           <span
-            className={`h-3 w-3 rounded-full bg-emerald-500 ${
-              prefersReducedMotion ? '' : 'animate-pulse'
-            }`}
-          />
-        </span>
-      )}
-
-      {/* sebg.ch warm-paper speech bubble: above head on Hero/desktop, LEFT side-tailed on mobile Connect */}
-      {showSpeechBubble && (
-        <div
-          aria-live="polite"
-          style={{
-            transformOrigin: bubbleOrigin,
-            opacity: bubbleVisibility,
-            filter:
-              !prefersReducedMotion && bubbleVisibility < 0.98
-                ? `blur(${((1 - bubbleVisibility) * 5).toFixed(2)}px)`
-                : 'none',
-            transform: isConnectSideBubble
-              ? `translate3d(${((1 - bubbleVisibility) * 10).toFixed(1)}px, 0, 0) scale(${(
-                  0.92 +
-                  bubbleVisibility * 0.08
-                ).toFixed(3)})`
-              : `translate(-50%, ${((1 - bubbleVisibility) * 12).toFixed(1)}px) rotate(${(
-                  (isMobile ? 0 : activeConfig.tiltDeg) * (0.6 + bubbleVisibility * 0.4)
-                ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
-            willChange: prefersReducedMotion ? 'auto' : 'opacity, transform, filter',
-          }}
-          className={
-            isConnectSideBubble
-              ? 'absolute right-[calc(100%+8px)] bottom-[38%] z-50 pointer-events-none'
-              : 'absolute bottom-[calc(100%+10px)] left-1/2 z-50 pointer-events-none'
-          }
-        >
-          <div className="relative isolate">
-            <div
-              aria-hidden="true"
-              style={{ background: DITHER_BG, transform: 'translate(5px, 5px)' }}
-              className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
-            />
-            <div
-              style={{
-                padding: isMobile ? '10px 14px 11px' : '14px 20px 15px',
-                fontSize: isMobile ? '0.92rem' : 'clamp(1rem, 1.4vw, 1.32rem)',
-                lineHeight: 1.15,
-                letterSpacing: '-0.02em',
-              }}
-              className={`flex flex-wrap items-baseline justify-center gap-x-[0.26em] font-semibold text-[#0b0b0c] text-center ${
-                isConnectSideBubble ? 'w-[164px]' : 'max-w-[230px] sm:max-w-[280px] md:max-w-[310px]'
+            aria-hidden="true"
+            style={{ opacity: clamp((circleFactor - 0.35) / 0.65, 0, 1) }}
+            className="absolute right-1.5 bottom-1.5 md:right-3 md:bottom-3 z-50 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md"
+          >
+            <span
+              className={`h-3 w-3 rounded-full bg-emerald-500 ${
+                prefersReducedMotion ? '' : 'animate-pulse'
               }`}
-            >
-              {activeConfig.words.map((word, idx) => (
-                <span
-                  key={`${activeConfig.key}-${idx}-${word.text}`}
-                  style={{ color: word.accent ? activeConfig.accentColor : '#0b0b0c' }}
-                  className="inline-block whitespace-nowrap"
-                >
-                  {word.text}
-                </span>
-              ))}
+            />
+          </span>
+        )}
+
+        {/* sebg.ch warm-paper speech bubble: above head on Hero/desktop, LEFT side-tailed on mobile Connect */}
+        {showSpeechBubble && (
+          <div
+            aria-live="polite"
+            style={{
+              transformOrigin: bubbleOrigin,
+              opacity: bubbleVisibility,
+              filter:
+                !prefersReducedMotion && bubbleVisibility < 0.98
+                  ? `blur(${((1 - bubbleVisibility) * 5).toFixed(2)}px)`
+                  : 'none',
+              transform: isConnectSideBubble
+                ? `translate3d(${((1 - bubbleVisibility) * 10).toFixed(1)}px, 0, 0) scale(${(
+                    0.92 +
+                    bubbleVisibility * 0.08
+                  ).toFixed(3)})`
+                : `translate(-50%, ${((1 - bubbleVisibility) * 12).toFixed(1)}px) rotate(${(
+                    (isMobile ? 0 : activeConfig.tiltDeg) * (0.6 + bubbleVisibility * 0.4)
+                  ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
+              willChange: prefersReducedMotion ? 'auto' : 'opacity, transform, filter',
+            }}
+            className={
+              isConnectSideBubble
+                ? 'absolute right-[calc(100%+6px)] bottom-[38%] z-50 pointer-events-none'
+                : 'absolute bottom-[calc(100%+10px)] left-1/2 z-50 pointer-events-none'
+            }
+          >
+            <div className="relative isolate">
+              <div
+                aria-hidden="true"
+                style={{ background: DITHER_BG, transform: 'translate(5px, 5px)' }}
+                className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
+              />
+              <div
+                style={{
+                  padding: isMobile ? '9px 12px 10px' : '14px 20px 15px',
+                  fontSize: isMobile ? '0.88rem' : 'clamp(1rem, 1.4vw, 1.32rem)',
+                  lineHeight: 1.15,
+                  letterSpacing: '-0.02em',
+                }}
+                className={`flex flex-wrap items-baseline justify-center gap-x-[0.26em] font-semibold text-[#0b0b0c] text-center ${
+                  isConnectSideBubble ? 'w-[140px]' : 'max-w-[230px] sm:max-w-[280px] md:max-w-[310px]'
+                }`}
+              >
+                {activeConfig.words.map((word, idx) => (
+                  <span
+                    key={`${activeConfig.key}-${idx}-${word.text}`}
+                    style={{ color: word.accent ? activeConfig.accentColor : '#0b0b0c' }}
+                    className="inline-block whitespace-nowrap"
+                  >
+                    {word.text}
+                  </span>
+                ))}
+              </div>
+
+              {isConnectSideBubble ? (
+                <>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      right: '-11px',
+                      bottom: '18px',
+                      width: '14px',
+                      height: '18px',
+                      background: DITHER_BG,
+                      clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                      transform: 'translate(5px, 5px)',
+                    }}
+                    className="absolute -z-20 pointer-events-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      right: '-11px',
+                      bottom: '18px',
+                      width: '14px',
+                      height: '18px',
+                      backgroundColor: '#fbfbf8',
+                      clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                    }}
+                    className="absolute -z-10 pointer-events-none"
+                  />
+                </>
+              ) : (
+                <>
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      left: tailLeft,
+                      top: 'calc(100% - 2px)',
+                      width: isMobile ? '18px' : '24px',
+                      height: isMobile ? '12px' : '16px',
+                      background: DITHER_BG,
+                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                      transform: 'translate(calc(-50% + 5px), 5px)',
+                    }}
+                    className="absolute -z-20 pointer-events-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      left: tailLeft,
+                      top: 'calc(100% - 2px)',
+                      width: isMobile ? '18px' : '24px',
+                      height: isMobile ? '12px' : '16px',
+                      backgroundColor: '#fbfbf8',
+                      clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                      transform: 'translateX(-50%)',
+                    }}
+                    className="absolute -z-10 pointer-events-none"
+                  />
+                </>
+              )}
             </div>
-
-            {isConnectSideBubble ? (
-              <>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    right: '-11px',
-                    bottom: '18px',
-                    width: '14px',
-                    height: '18px',
-                    background: DITHER_BG,
-                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                    transform: 'translate(5px, 5px)',
-                  }}
-                  className="absolute -z-20 pointer-events-none"
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    right: '-11px',
-                    bottom: '18px',
-                    width: '14px',
-                    height: '18px',
-                    backgroundColor: '#fbfbf8',
-                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                  }}
-                  className="absolute -z-10 pointer-events-none"
-                />
-              </>
-            ) : (
-              <>
-                <span
-                  aria-hidden="true"
-                  style={{
-                    left: tailLeft,
-                    top: 'calc(100% - 2px)',
-                    width: isMobile ? '18px' : '24px',
-                    height: isMobile ? '12px' : '16px',
-                    background: DITHER_BG,
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                    transform: 'translate(calc(-50% + 5px), 5px)',
-                  }}
-                  className="absolute -z-20 pointer-events-none"
-                />
-                <span
-                  aria-hidden="true"
-                  style={{
-                    left: tailLeft,
-                    top: 'calc(100% - 2px)',
-                    width: isMobile ? '18px' : '24px',
-                    height: isMobile ? '12px' : '16px',
-                    backgroundColor: '#fbfbf8',
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                    transform: 'translateX(-50%)',
-                  }}
-                  className="absolute -z-10 pointer-events-none"
-                />
-              </>
-            )}
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Preloaded cutouts crossfaded continuously (forward & reverse) */}
-      <div
-        className="relative h-full w-full"
-        style={{
-          ...parallaxStyle,
-          overflow: circleFactor > 0.15 ? 'hidden' : 'visible',
-          borderRadius: borderRadiusPx,
-        }}
-      >
-        {ALL_CONFIGS.map((item) => {
-          const w = weights[item.key] ?? 0;
-          const isDominant = item.key === dominant;
-          // Mobile-only tweaks (desktop stays 100% unchanged):
-          // - Intro uses the new pointing-UP cutout
-          // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
-          const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up.png' : item.src;
-          const flipX =
-            isMobile && (item.key === 'kavach' || item.key === 'campus' || item.key === 'learnopia')
-              ? -1
-              : 1;
-          const imgScale = 0.96 + w * 0.04;
-          return (
-            <img
-              key={item.key}
-              src={imgSrc}
-              alt={isDominant ? item.alt : ''}
-              aria-hidden={!isDominant}
-              loading="eager"
-              decoding="async"
-              draggable={false}
-              style={{
-                opacity: w,
-                transform: prefersReducedMotion
-                  ? flipX === -1
-                    ? 'scaleX(-1)'
-                    : 'none'
-                  : `translate3d(0, ${((1 - w) * 8).toFixed(1)}px, 0) scale(${(
-                      imgScale * flipX
-                    ).toFixed(3)}, ${imgScale.toFixed(3)})`,
-                willChange: prefersReducedMotion ? 'auto' : 'opacity, transform',
-              }}
-              className={`absolute inset-0 h-full w-full select-none ${
-                item.isCircular && isCircular
-                  ? 'object-cover object-top scale-[1.06]'
-                  : 'object-contain object-bottom'
-              }`}
-            />
-          );
-        })}
+        {/* Preloaded cutouts crossfaded continuously (forward & reverse) */}
+        <div
+          className="relative h-full w-full"
+          style={{
+            ...parallaxStyle,
+            overflow: circleFactor > 0.15 ? 'hidden' : 'visible',
+            borderRadius: borderRadiusPx,
+          }}
+        >
+          {ALL_CONFIGS.map((item) => {
+            const w = weights[item.key] ?? 0;
+            const isDominant = item.key === dominant;
+            // Mobile-only tweaks (desktop stays 100% unchanged):
+            // - Intro uses the pointing-UP cutout
+            // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
+            const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up.png' : item.src;
+            const flipX =
+              isMobile && (item.key === 'kavach' || item.key === 'campus' || item.key === 'learnopia')
+                ? -1
+                : 1;
+            const imgScale = 0.96 + w * 0.04;
+            return (
+              <img
+                key={item.key}
+                src={imgSrc}
+                alt={isDominant ? item.alt : ''}
+                aria-hidden={!isDominant}
+                loading="eager"
+                decoding="async"
+                draggable={false}
+                style={{
+                  opacity: w,
+                  transform: prefersReducedMotion
+                    ? flipX === -1
+                      ? 'scaleX(-1)'
+                      : 'none'
+                    : `translate3d(0, ${((1 - w) * 8).toFixed(1)}px, 0) scale(${(
+                        imgScale * flipX
+                      ).toFixed(3)}, ${imgScale.toFixed(3)})`,
+                  willChange: prefersReducedMotion ? 'auto' : 'opacity, transform',
+                }}
+                className={`absolute inset-0 h-full w-full select-none ${
+                  item.isCircular && isCircular
+                    ? 'object-cover object-top scale-[1.06]'
+                    : 'object-contain object-bottom'
+                }`}
+              />
+            );
+          })}
+        </div>
       </div>
-    </div>
     </>
   );
 };

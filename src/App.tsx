@@ -325,7 +325,6 @@ export const App: React.FC = () => {
         </div>
 
         <footer className="w-full max-w-7xl mx-auto flex items-center justify-between pt-8 font-mono text-xs text-neutral-500">
-          <div>© 2026 DEEPAK SHAW</div>
           <button
             onClick={() => scrollToSection('about')}
             className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
