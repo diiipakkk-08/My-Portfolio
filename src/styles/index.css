@@ -3,6 +3,7 @@
 html {
   scroll-behavior: auto;
   scroll-padding-top: 5rem;
+  overflow-x: clip;
 }
 
 body {
@@ -14,6 +15,18 @@ body {
   overflow-x: clip;
 }
 
+a[href],
+button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+a[href]:focus-visible,
+button:focus-visible {
+  outline: 3px solid #FFE600;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #10131c;
+}
 ::-webkit-scrollbar {
   width: 6px;
 }

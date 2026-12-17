@@ -103,7 +103,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 px-6 md:px-16"
+        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 pb-48 md:pb-0 px-6 md:px-16"
       >
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
           {/* Left Column (50%): Massive Tagline */}
@@ -134,7 +134,7 @@ export const App: React.FC = () => {
         ref={introTrackRef}
         className="relative w-full h-[220vh] bg-white text-neutral-950"
       >
-        <div className="sticky top-0 h-screen w-full flex items-center px-6 md:px-16 overflow-hidden">
+        <div className="sticky top-0 h-screen w-full flex items-center px-6 pb-24 md:px-16 md:pb-0 overflow-hidden">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-4 h-full" />
@@ -216,7 +216,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="all-work"
-        className="relative min-h-[140svh] w-full bg-[#F5F5F7] text-neutral-950 flex flex-col justify-center px-6 md:px-16 py-28"
+        className="relative min-h-[140svh] w-full bg-[#F5F5F7] text-neutral-950 flex flex-col justify-center px-6 md:px-16 pt-28 pb-36 md:py-28"
       >
         <div className="w-full max-w-7xl mx-auto space-y-12">
           <div className="flex items-baseline justify-between border-b border-neutral-300 pb-6">
@@ -313,7 +313,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 py-24"
+        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-28 md:pb-12"
       >
         <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left Content */}
