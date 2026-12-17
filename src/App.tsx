@@ -5,7 +5,6 @@ import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
-import { AsciiArt } from './components/ui/ascii-art';
 import { ExternalLink } from 'lucide-react';
 
 const PROJECT_BUBBLES = {
@@ -32,7 +31,6 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
-  const [viewportWidth, setViewportWidth] = useState(() => typeof window !== 'undefined' ? window.innerWidth : 1280);
   const [introProgress, setIntroProgress] = useState(0);
   const introTrackRef = useRef<HTMLDivElement>(null);
 
@@ -93,12 +91,6 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const updateViewportWidth = () => setViewportWidth(window.innerWidth);
-    window.addEventListener('resize', updateViewportWidth, { passive: true });
-    return () => window.removeEventListener('resize', updateViewportWidth);
-  }, []);
-
   return (
     <div className="relative w-full font-sans antialiased selection:bg-[#FFE600] selection:text-black">
       {/* Dynamic Header */}
@@ -107,26 +99,12 @@ export const App: React.FC = () => {
       {/* =========================================================================
           SECTION 01: HERO LANDING (Electric Blue #0047FF)
           - Left: Massive Heading "I solve real-world problems."
-          - Right: Large Lego Avatar (62vh) waving hello!
+          - Right: Large photo cutout waving hello
           ========================================================================= */}
       <section
         id="about"
         className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 px-6 md:px-16"
       >
-        <div className="pointer-events-none absolute bottom-0 right-0 z-[1] w-[min(44vw,240px)] opacity-70 md:bottom-auto md:right-[1vw] md:top-1/2 md:w-[min(46vw,640px)] md:-translate-y-1/2 md:opacity-100" aria-hidden="true">
-          <AsciiArt
-            src="/avatar-ascii-source.png"
-            resolution={viewportWidth < 768 ? 48 : 100}
-            charset="dense"
-            color="#FFDE3D"
-            backgroundColor="transparent"
-            inverted
-            animationStyle="fade"
-            animationDuration={1.5}
-            animateOnView={false}
-            className="aspect-square w-full"
-          />
-        </div>
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-center py-12 md:pr-8 z-10">
