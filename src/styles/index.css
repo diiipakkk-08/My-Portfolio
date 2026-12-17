@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 html {
-  scroll-behavior: smooth;
-  scroll-snap-type: y proximity;
+  scroll-behavior: auto;
   scroll-padding-top: 5rem;
 }
 
@@ -13,11 +12,6 @@ body {
   color: #ffffff;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: clip;
-}
-
-.snap-section {
-  scroll-snap-align: start;
-  scroll-snap-stop: normal;
 }
 
 ::-webkit-scrollbar {

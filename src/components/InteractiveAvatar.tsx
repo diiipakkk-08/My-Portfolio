@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 export type AvatarMode = 'waving' | 'pointing-right' | 'pointing-left' | 'idle';
 
@@ -25,7 +25,6 @@ interface AvatarConfig {
   key: SectionKey;
   src: string;
   alt: string;
-  mode: AvatarMode;
   side: 'left' | 'right';
   isCircular: boolean;
   accentColor: string;
@@ -33,12 +32,21 @@ interface AvatarConfig {
   words: BubbleWord[];
 }
 
+const SECTION_ORDER: SectionKey[] = [
+  'about',
+  'intro',
+  'kavach',
+  'campus',
+  'learnopia',
+  'all-work',
+  'connect',
+];
+
 const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   about: {
     key: 'about',
     src: '/avatars/about.png',
     alt: 'Deepak waving hello',
-    mode: 'waving',
     side: 'right',
     isCircular: false,
     accentColor: '#2261e9',
@@ -55,7 +63,6 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'intro',
     src: '/avatars/intro.png',
     alt: 'Deepak pointing right toward intro statement',
-    mode: 'pointing-right',
     side: 'left',
     isCircular: false,
     accentColor: '#2261e9',
@@ -68,45 +75,41 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
       { text: 'building.', accent: true },
     ],
   },
-  // Project sections render their own scroll-linked sebg.ch TourBubbles above the docked avatar
+  // Project chapters display their scroll-linked blur->crisp->blur TourBubbles right above the avatar
   kavach: {
     key: 'kavach',
     src: '/avatars/kavach.png',
     alt: 'Deepak pointing left toward Kavach 2.0',
-    mode: 'pointing-left',
     side: 'right',
     isCircular: false,
     accentColor: '#0e6a9b',
-    tiltDeg: 1.5,
+    tiltDeg: 1.4,
     words: [],
   },
   campus: {
     key: 'campus',
     src: '/avatars/campus.png',
     alt: 'Deepak pointing right toward Campus Marketplace',
-    mode: 'pointing-right',
     side: 'left',
     isCircular: false,
     accentColor: '#762ed2',
-    tiltDeg: -1.5,
+    tiltDeg: -1.4,
     words: [],
   },
   learnopia: {
     key: 'learnopia',
     src: '/avatars/learnopia.png',
     alt: 'Deepak presenting LearnOpia on the left',
-    mode: 'pointing-left',
     side: 'right',
     isCircular: false,
     accentColor: '#90661f',
-    tiltDeg: 1.5,
+    tiltDeg: 1.4,
     words: [],
   },
   'all-work': {
     key: 'all-work',
     src: '/avatars/all-work.png',
     alt: 'Deepak video-call badge',
-    mode: 'idle',
     side: 'left',
     isCircular: true,
     accentColor: '#2261e9',
@@ -117,7 +120,6 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'connect',
     src: '/avatars/connect.png',
     alt: 'Deepak waving enthusiastically in Connect section',
-    mode: 'waving',
     side: 'right',
     isCircular: false,
     accentColor: '#2261e9',
@@ -132,7 +134,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
 };
 
-const ALL_CONFIGS = Object.values(AVATAR_CONFIGS);
+const ALL_CONFIGS = SECTION_ORDER.map((k) => AVATAR_CONFIGS[k]);
 
 const DITHER_BG =
   'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
@@ -141,38 +143,241 @@ function clamp(v: number, min: number, max: number) {
   return Math.min(Math.max(v, min), max);
 }
 
-export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
-  activeSection,
-  heroScrollProgress = 0,
-}) => {
-  const [bubbleConfig, setBubbleConfig] = useState<AvatarConfig>(AVATAR_CONFIGS.about);
-  const [bubbleShown, setBubbleShown] = useState(true);
+function lerp(a: number, b: number, t: number) {
+  return a + (b - a) * t;
+}
+
+function smoothstep(t: number) {
+  const c = clamp(t, 0, 1);
+  return c * c * (3 - 2 * c);
+}
+
+interface PoseLayout {
+  x: number;
+  bottomOffset: number; // negative hides lower cutout edge beneath viewport
+  width: number;
+  height: number;
+  circleFactor: number; // 0 = waist-up cutout, 1 = big video-call circle
+}
+
+function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayout {
+  const sideMargin = clamp(vw * 0.032, 20, 48);
+  const HIDDEN_BOTTOM = -24;
+
+  const heroW = clamp(vw * 0.43, 360, 610);
+  const heroH = clamp(vh * 0.66, 350, 620);
+
+  const introW = clamp(vw * 0.29, 290, 420);
+  const introH = clamp(vh * 0.51, 310, 470);
+
+  const projW = clamp(vw * 0.25, 260, 365);
+  const projH = clamp(vh * 0.43, 275, 405);
+
+  const connectW = clamp(vw * 0.28, 285, 400);
+  const connectH = clamp(vh * 0.48, 300, 440);
+
+  const badgeSize = clamp(Math.min(vw, vh) * 0.22, 168, 212);
+
+  switch (key) {
+    case 'about':
+      return {
+        x: vw - heroW - Math.max(sideMargin, vw * 0.035),
+        bottomOffset: HIDDEN_BOTTOM,
+        width: heroW,
+        height: heroH,
+        circleFactor: 0,
+      };
+    case 'intro':
+      return {
+        x: sideMargin,
+        bottomOffset: HIDDEN_BOTTOM,
+        width: introW,
+        height: introH,
+        circleFactor: 0,
+      };
+    case 'kavach':
+    case 'learnopia':
+      return {
+        x: vw - projW - sideMargin,
+        bottomOffset: HIDDEN_BOTTOM,
+        width: projW,
+        height: projH,
+        circleFactor: 0,
+      };
+    case 'campus':
+      return {
+        x: sideMargin,
+        bottomOffset: HIDDEN_BOTTOM,
+        width: projW,
+        height: projH,
+        circleFactor: 0,
+      };
+    case 'all-work':
+      return {
+        x: Math.max(28, sideMargin),
+        bottomOffset: 28,
+        width: badgeSize,
+        height: badgeSize,
+        circleFactor: 1,
+      };
+    case 'connect':
+      return {
+        x: vw - connectW - Math.max(sideMargin, vw * 0.035),
+        bottomOffset: HIDDEN_BOTTOM,
+        width: connectW,
+        height: connectH,
+        circleFactor: 0,
+      };
+  }
+}
+
+interface ScrubState {
+  layout: PoseLayout;
+  weights: Record<SectionKey, number>;
+  dominant: SectionKey;
+  bubbleVisibility: number; // 0..1 continuous reversible visibility
+}
+
+/**
+ * Computes exact scroll-scrubbed state between every adjacent section boundary,
+ * so EVERY movement, scale, circle morph, pose crossfade, and speech bubble
+ * plays smoothly forward on scroll down AND in exact reverse on scroll up.
+ */
+function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey): ScrubState {
+  const zeroWeights: Record<SectionKey, number> = {
+    about: 0,
+    intro: 0,
+    kavach: 0,
+    campus: 0,
+    learnopia: 0,
+    'all-work': 0,
+    connect: 0,
+  };
+
+  if (typeof window === 'undefined' || typeof document === 'undefined') {
+    zeroWeights[fallbackSection] = 1;
+    return {
+      layout: getLayoutForSection(fallbackSection, vw, vh),
+      weights: zeroWeights,
+      dominant: fallbackSection,
+      bubbleVisibility: AVATAR_CONFIGS[fallbackSection].words.length > 0 ? 1 : 0,
+    };
+  }
+
+  const rects = SECTION_ORDER.map((id) => {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    return { id, rect: el.getBoundingClientRect() };
+  }).filter((item): item is { id: SectionKey; rect: DOMRect } => item !== null);
+
+  if (rects.length === 0) {
+    zeroWeights[fallbackSection] = 1;
+    return {
+      layout: getLayoutForSection(fallbackSection, vw, vh),
+      weights: zeroWeights,
+      dominant: fallbackSection,
+      bubbleVisibility: AVATAR_CONFIGS[fallbackSection].words.length > 0 ? 1 : 0,
+    };
+  }
+
+  // Find which boundary transition zone (if any) is currently crossing the viewport.
+  // A boundary between section[i] and section[i+1] transitions smoothly while
+  // nextRect.top moves from 0.92 * vh (entering at bottom) to 0.14 * vh (settled).
+  let fromKey: SectionKey = rects[0].id;
+  let toKey: SectionKey = rects[0].id;
+  let t = 0;
+
+  for (let i = 0; i < rects.length - 1; i++) {
+    const curr = rects[i];
+    const next = rects[i + 1];
+
+    // Special extended hero -> intro glide across the full hero scroll
+    const startEdge = curr.id === 'about' ? vh * 0.98 : vh * 0.92;
+    const endEdge = curr.id === 'about' ? vh * 0.08 : vh * 0.16;
+
+    if (next.rect.top <= startEdge && next.rect.top >= endEdge) {
+      fromKey = curr.id;
+      toKey = next.id;
+      t = smoothstep((startEdge - next.rect.top) / (startEdge - endEdge));
+      break;
+    } else if (next.rect.top < endEdge) {
+      fromKey = next.id;
+      toKey = next.id;
+      t = 0;
+    }
+  }
+
+  const fromLayout = getLayoutForSection(fromKey, vw, vh);
+  const toLayout = getLayoutForSection(toKey, vw, vh);
+
+  const layout: PoseLayout = {
+    x: lerp(fromLayout.x, toLayout.x, t),
+    bottomOffset: lerp(fromLayout.bottomOffset, toLayout.bottomOffset, t),
+    width: lerp(fromLayout.width, toLayout.width, t),
+    height: lerp(fromLayout.height, toLayout.height, t),
+    circleFactor: lerp(fromLayout.circleFactor, toLayout.circleFactor, t),
+  };
+
+  if (fromKey === toKey) {
+    zeroWeights[fromKey] = 1;
+  } else {
+    // Crisp crossfade centered around the midpoint of the glide
+    const fade = smoothstep((t - 0.18) / 0.64);
+    zeroWeights[fromKey] = 1 - fade;
+    zeroWeights[toKey] = fade;
+  }
+
+  const dominant: SectionKey = t > 0.5 ? toKey : fromKey;
+
+  // Speech bubble smoothly fades out during section transitions and fades right back in (reversible!)
+  const hasWords = AVATAR_CONFIGS[dominant].words.length > 0;
+  let bubbleVisibility = 0;
+  if (hasWords) {
+    if (fromKey === toKey) {
+      bubbleVisibility = 1;
+    } else {
+      // Fade out as we leave `fromKey`, fade in as we arrive at `toKey`
+      const distFromEdge = dominant === fromKey ? 1 - t * 2.2 : (t - 0.55) * 2.2;
+      bubbleVisibility = smoothstep(distFromEdge);
+    }
+  }
+
+  return { layout, weights: zeroWeights, dominant, bubbleVisibility };
+}
+
+export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSection }) => {
   const [parallax, setParallax] = useState({ x: 0, y: 0 });
-  const [viewport, setViewport] = useState(() => ({
-    w: typeof window === 'undefined' ? 1440 : window.innerWidth,
-    h: typeof window === 'undefined' ? 900 : window.innerHeight,
-  }));
-
-  const isHero = activeSection === 'about';
-  const p = clamp(heroScrollProgress, 0, 1);
-
-  const safeSection: SectionKey =
-    activeSection in AVATAR_CONFIGS ? (activeSection as SectionKey) : 'about';
-
-  const activeKey: SectionKey = useMemo(() => {
-    if (isHero && p > 0.48) return 'intro';
-    return safeSection;
-  }, [isHero, p, safeSection]);
-
-  const config = AVATAR_CONFIGS[activeKey];
-  const isCircular = safeSection === 'all-work';
-  const isConnect = safeSection === 'connect';
+  const [scrub, setScrub] = useState<ScrubState>(() =>
+    computeScrubState(
+      typeof window === 'undefined' ? 1440 : window.innerWidth,
+      typeof window === 'undefined' ? 900 : window.innerHeight,
+      (activeSection in AVATAR_CONFIGS ? activeSection : 'about') as SectionKey
+    )
+  );
 
   useEffect(() => {
-    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener('resize', onResize, { passive: true });
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+    let rafId = 0;
+    const update = () => {
+      const safeKey = (
+        activeSection in AVATAR_CONFIGS ? activeSection : 'about'
+      ) as SectionKey;
+      setScrub(computeScrubState(window.innerWidth, window.innerHeight, safeKey));
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [activeSection]);
 
   useEffect(() => {
     const onMove = (e: MouseEvent) => {
@@ -185,217 +390,144 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
     return () => window.removeEventListener('mousemove', onMove);
   }, []);
 
-  useEffect(() => {
-    const next = AVATAR_CONFIGS[safeSection];
-    if (next.words.length === 0 || isCircular) {
-      setBubbleShown(false);
-      return;
-    }
+  const { layout, weights, dominant, bubbleVisibility } = scrub;
+  const activeConfig = AVATAR_CONFIGS[dominant];
+  const circleFactor = layout.circleFactor;
+  const isCircular = circleFactor > 0.5;
 
-    setBubbleShown(false);
-    const timer = window.setTimeout(() => {
-      setBubbleConfig(next);
-      setBubbleShown(true);
-    }, 180);
+  const isRightSide = activeConfig.side === 'right';
+  const tailLeft = isRightSide ? '68%' : '32%';
+  const bubbleOrigin = isRightSide ? '68% 100%' : '32% 100%';
 
-    return () => window.clearTimeout(timer);
-  }, [safeSection, isCircular]);
-
-  const vw = viewport.w;
-  const vh = viewport.h;
-  const sideMargin = clamp(vw * 0.032, 20, 48);
-
-  const heroW = clamp(vw * 0.43, 380, 620);
-  const heroH = clamp(vh * 0.67, 360, 630);
-
-  const introW = clamp(vw * 0.29, 300, 430);
-  const introH = clamp(vh * 0.52, 320, 480);
-
-  const projW = clamp(vw * 0.255, 270, 380);
-  const projH = clamp(vh * 0.45, 285, 420);
-
-  const connectW = clamp(vw * 0.285, 290, 410);
-  const connectH = clamp(vh * 0.49, 310, 450);
-
-  // Larger video-call / live-stream circular bubble in All Work
-  const badgeSize = clamp(Math.min(vw, vh) * 0.22, 168, 212);
-
-  // Lower edge of every waist-up cutout stays hidden beneath the screen edge
-  const HIDDEN_BOTTOM_OFFSET = -22;
-
-  let width = projW;
-  let height = projH;
-  let targetX = sideMargin;
-  let bottomOffset = HIDDEN_BOTTOM_OFFSET;
-
-  if (isHero) {
-    const startX = vw - heroW - Math.max(sideMargin, vw * 0.035);
-    const endX = sideMargin;
-    const ease = p * p * (3 - 2 * p);
-    width = heroW + (introW - heroW) * ease;
-    height = heroH + (introH - heroH) * ease;
-    targetX = startX + (endX - startX) * ease;
-    bottomOffset = HIDDEN_BOTTOM_OFFSET;
-  } else if (safeSection === 'intro') {
-    width = introW;
-    height = introH;
-    targetX = sideMargin;
-    bottomOffset = HIDDEN_BOTTOM_OFFSET;
-  } else if (isCircular) {
-    width = badgeSize;
-    height = badgeSize;
-    targetX = Math.max(28, sideMargin);
-    bottomOffset = 28;
-  } else if (isConnect) {
-    width = connectW;
-    height = connectH;
-    targetX = vw - connectW - Math.max(sideMargin, vw * 0.035);
-    bottomOffset = HIDDEN_BOTTOM_OFFSET;
-  } else if (config.side === 'right') {
-    targetX = vw - width - sideMargin;
-    bottomOffset = HIDDEN_BOTTOM_OFFSET;
-  } else {
-    targetX = sideMargin;
-    bottomOffset = HIDDEN_BOTTOM_OFFSET;
-  }
-
-  const isScrubbingHero = isHero && p > 0 && p < 1;
-
-  const showBubble =
-    bubbleShown &&
-    bubbleConfig.words.length > 0 &&
-    !isCircular &&
-    (!isHero || p < 0.72);
+  // Border-radius smoothly morphs 0% -> 50% as circleFactor moves 0 -> 1 (forward & reverse)
+  const borderRadiusPx = circleFactor > 0.01 ? `${Math.round(circleFactor * 50)}%` : '0px';
 
   const outerStyle: React.CSSProperties = {
     position: 'fixed',
     left: 0,
     bottom: 0,
-    width: `${width}px`,
-    height: `${height}px`,
-    transform: `translate3d(${targetX}px, ${-bottomOffset}px, 0)`,
+    width: `${layout.width.toFixed(1)}px`,
+    height: `${layout.height.toFixed(1)}px`,
+    transform: `translate3d(${layout.x.toFixed(1)}px, ${(-layout.bottomOffset).toFixed(1)}px, 0)`,
     zIndex: 40,
-    borderRadius: isCircular ? '9999px' : '0px',
-    transition: isScrubbingHero
-      ? 'border-radius 0.4s ease, background-color 0.4s ease, box-shadow 0.4s ease'
-      : 'transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), width 0.66s cubic-bezier(0.22, 1, 0.36, 1), height 0.66s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.5s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.45s ease, box-shadow 0.45s ease',
+    borderRadius: borderRadiusPx,
+    border: circleFactor > 0.05 ? `4px solid rgba(255, 255, 255, ${circleFactor.toFixed(2)})` : 'none',
+    background:
+      circleFactor > 0.05
+        ? `linear-gradient(180deg, rgba(15,23,42,${circleFactor.toFixed(2)}) 0%, rgba(30,41,59,${circleFactor.toFixed(2)}) 50%, rgba(0,71,255,${circleFactor.toFixed(2)}) 100%)`
+        : 'transparent',
+    boxShadow:
+      circleFactor > 0.05
+        ? `0 20px 50px rgba(0, 0, 0, ${(0.32 * circleFactor).toFixed(2)}), 0 0 0 4px rgba(0, 71, 255, ${(0.25 * circleFactor).toFixed(2)})`
+        : 'none',
     willChange: 'transform, width, height',
   };
 
   const parallaxStyle: React.CSSProperties = {
-    transform: isCircular
-      ? `translate3d(${parallax.x * 3}px, ${parallax.y * 2}px, 0)`
-      : `translate3d(${parallax.x * 6}px, ${parallax.y * 4}px, 0)`,
-    transition: 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)',
+    transform: `translate3d(${(parallax.x * lerp(6, 3, circleFactor)).toFixed(1)}px, ${(
+      parallax.y * lerp(4, 2, circleFactor)
+    ).toFixed(1)}px, 0)`,
+    transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
-  const isRightSide = config.side === 'right';
-  const tailLeft = isRightSide ? '68%' : '32%';
-  const bubbleOrigin = isRightSide ? '68% 100%' : '32% 100%';
-
   return (
-    <div
-      style={outerStyle}
-      className={`select-none touch-none pointer-events-none ${
-        isCircular
-          ? 'border-[4px] border-white bg-gradient-to-b from-[#0f172a] via-[#1e293b] to-[#0047FF] shadow-[0_20px_50px_rgba(0,0,0,0.32)] ring-4 ring-[#0047FF]/25'
-          : ''
-      }`}
-    >
+    <div style={outerStyle} className="select-none touch-none pointer-events-none">
       {/* Live webcam indicator dot on the big video-call circle */}
-      {isCircular && (
+      {circleFactor > 0.3 && (
         <span
           aria-hidden="true"
+          style={{ opacity: clamp((circleFactor - 0.3) / 0.7, 0, 1) }}
           className="absolute right-3.5 bottom-3.5 z-50 flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-md"
         >
           <span className="h-3 w-3 rounded-full bg-emerald-500 animate-pulse" />
         </span>
       )}
 
-      {/* sebg.ch-style warm paper speech bubble with dithered shadow & word-by-word reveal */}
-      <div
-        aria-live="polite"
-        style={{
-          transformOrigin: bubbleOrigin,
-          transform: showBubble
-            ? `translate(-50%, 0) rotate(${bubbleConfig.tiltDeg}deg) scale(1)`
-            : `translate(-50%, 10px) rotate(${bubbleConfig.tiltDeg * 1.8}deg) scale(0.86)`,
-          opacity: showBubble ? 1 : 0,
-          transition:
-            'transform 0.48s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.28s ease',
-        }}
-        className="absolute bottom-[calc(100%+12px)] left-1/2 z-50 pointer-events-none"
-      >
-        <div className="relative isolate">
-          <div
-            aria-hidden="true"
-            style={{ background: DITHER_BG, transform: 'translate(6px, 6px)' }}
-            className="absolute inset-0 -z-20 rounded-[24px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-[24px] bg-[#fbfbf8]"
-          />
-          <div
-            style={{
-              padding: '14px 20px 15px',
-              fontSize: 'clamp(1rem, 1.4vw, 1.32rem)',
-              lineHeight: 1.12,
-              letterSpacing: '-0.02em',
-            }}
-            className="flex flex-wrap items-baseline justify-center gap-x-[0.28em] max-w-[270px] sm:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
-          >
-            {bubbleConfig.words.map((word, idx) => (
-              <span
-                key={`${bubbleConfig.key}-${idx}-${word.text}`}
-                style={{
-                  color: word.accent ? bubbleConfig.accentColor : '#0b0b0c',
-                  opacity: showBubble ? 1 : 0,
-                  transform: showBubble ? 'translateY(0px)' : 'translateY(8px)',
-                  transition: `opacity 0.28s ease ${showBubble ? idx * 55 : 0}ms, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) ${showBubble ? idx * 55 : 0}ms`,
-                }}
-                className="inline-block whitespace-nowrap"
-              >
-                {word.text}
-              </span>
-            ))}
+      {/* sebg.ch warm paper dithered speech bubble for Hero, Intro, and Connect (100% scroll-reversible) */}
+      {activeConfig.words.length > 0 && (
+        <div
+          aria-live="polite"
+          style={{
+            transformOrigin: bubbleOrigin,
+            opacity: bubbleVisibility,
+            filter: bubbleVisibility < 0.98 ? `blur(${((1 - bubbleVisibility) * 6).toFixed(2)}px)` : 'none',
+            transform: `translate(-50%, ${((1 - bubbleVisibility) * 14).toFixed(1)}px) rotate(${(
+              activeConfig.tiltDeg * (0.6 + bubbleVisibility * 0.4)
+            ).toFixed(2)}deg) scale(${(0.9 + bubbleVisibility * 0.1).toFixed(3)})`,
+            willChange: 'opacity, transform, filter',
+          }}
+          className="absolute bottom-[calc(100%+12px)] left-1/2 z-50 pointer-events-none"
+        >
+          <div className="relative isolate">
+            <div
+              aria-hidden="true"
+              style={{ background: DITHER_BG, transform: 'translate(6px, 6px)' }}
+              className="absolute inset-0 -z-20 rounded-[24px]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 rounded-[24px] bg-[#fbfbf8]"
+            />
+            <div
+              style={{
+                padding: '14px 20px 15px',
+                fontSize: 'clamp(1rem, 1.4vw, 1.32rem)',
+                lineHeight: 1.12,
+                letterSpacing: '-0.02em',
+              }}
+              className="flex flex-wrap items-baseline justify-center gap-x-[0.28em] max-w-[270px] sm:max-w-[310px] font-semibold text-[#0b0b0c] text-center"
+            >
+              {activeConfig.words.map((word, idx) => (
+                <span
+                  key={`${activeConfig.key}-${idx}-${word.text}`}
+                  style={{ color: word.accent ? activeConfig.accentColor : '#0b0b0c' }}
+                  className="inline-block whitespace-nowrap"
+                >
+                  {word.text}
+                </span>
+              ))}
+            </div>
+            <span
+              aria-hidden="true"
+              style={{
+                left: tailLeft,
+                top: 'calc(100% - 2px)',
+                width: '24px',
+                height: '16px',
+                background: DITHER_BG,
+                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                transform: 'translate(calc(-50% + 6px), 6px)',
+              }}
+              className="absolute -z-20 pointer-events-none"
+            />
+            <span
+              aria-hidden="true"
+              style={{
+                left: tailLeft,
+                top: 'calc(100% - 2px)',
+                width: '24px',
+                height: '16px',
+                backgroundColor: '#fbfbf8',
+                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                transform: 'translateX(-50%)',
+              }}
+              className="absolute -z-10 pointer-events-none"
+            />
           </div>
-          <span
-            aria-hidden="true"
-            style={{
-              left: tailLeft,
-              top: 'calc(100% - 2px)',
-              width: '24px',
-              height: '16px',
-              background: DITHER_BG,
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              transform: 'translate(calc(-50% + 6px), 6px)',
-            }}
-            className="absolute -z-20 pointer-events-none"
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              left: tailLeft,
-              top: 'calc(100% - 2px)',
-              width: '24px',
-              height: '16px',
-              backgroundColor: '#fbfbf8',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              transform: 'translateX(-50%)',
-            }}
-            className="absolute -z-10 pointer-events-none"
-          />
         </div>
-      </div>
+      )}
 
-      {/* Stacked preloaded cutouts */}
+      {/* Preloaded cutouts crossfaded continuously by scroll weight (forward & reverse) */}
       <div
-        className={`relative h-full w-full ${isCircular ? 'overflow-hidden rounded-full' : ''}`}
-        style={parallaxStyle}
+        className="relative h-full w-full"
+        style={{
+          ...parallaxStyle,
+          overflow: circleFactor > 0.15 ? 'hidden' : 'visible',
+          borderRadius: borderRadiusPx,
+        }}
       >
         {ALL_CONFIGS.map((item) => {
-          const isActive = item.key === activeKey;
+          const w = weights[item.key] ?? 0;
           return (
             <img
               key={item.key}
@@ -405,16 +537,15 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({
               decoding="async"
               draggable={false}
               style={{
-                opacity: isActive ? 1 : 0,
-                transform: isActive
-                  ? 'translate3d(0, 0, 0) scale(1)'
-                  : 'translate3d(0, 12px, 0) scale(0.96)',
-                transition:
-                  'opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1)',
+                opacity: w,
+                transform: `translate3d(0, ${((1 - w) * 10).toFixed(1)}px, 0) scale(${(
+                  0.96 +
+                  w * 0.04
+                ).toFixed(3)})`,
                 willChange: 'opacity, transform',
               }}
               className={`absolute inset-0 h-full w-full select-none ${
-                isCircular
+                item.isCircular && isCircular
                   ? 'object-cover object-top scale-[1.06]'
                   : 'object-contain object-bottom'
               }`}

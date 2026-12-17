@@ -4,10 +4,31 @@ import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { AsciiArt } from './components/ui/ascii-art';
 import { ExternalLink, ArrowRight, Mail } from 'lucide-react';
 
+const PROJECT_BUBBLES = {
+  kavach: [
+    { eyebrow: 'The Problem', text: 'Photos and files silently leak GPS coordinates and hidden metadata.', highlight: 'GPS metadata' },
+    { eyebrow: 'Architecture', text: 'Strips EXIF location tags and inspects every file before it leaves your device.', highlight: 'EXIF before device' },
+    { eyebrow: 'On-Device AI', text: 'Local Ollama vision checks catch sensitive leaks with zero cloud latency.', highlight: 'Ollama zero cloud' },
+  ],
+  campus: [
+    { eyebrow: 'Hyperlocal Commerce', text: 'Built for university students to buy, sell, and trade safely within campus.', highlight: 'university students safely' },
+    { eyebrow: 'Trust & Auth', text: 'Institutional email verification keeps every listing strictly student-only.', highlight: 'verification student-only' },
+    { eyebrow: 'Real-Time Flow', text: 'Direct peer-to-peer chat lets buyers and sellers close deals in minutes.', highlight: 'peer-to-peer minutes' },
+  ],
+  learnopia: [
+    { eyebrow: 'Focus Learning', text: 'Distraction-free LMS bringing focused coursework into one calm workspace.', highlight: 'Distraction-free calm' },
+    { eyebrow: 'Cross-Platform Sync', text: 'React 19 + Capacitor delivers smooth native Android sync out of the box.', highlight: 'React Capacitor Android' },
+    { eyebrow: 'Offline Ready', text: 'Designed for continuous study sessions even on spotty campus connections.', highlight: 'continuous offline' },
+  ],
+};
+
 export const App: React.FC = () => {
+  useSmoothScroll(true);
+
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
@@ -90,7 +111,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="snap-section relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 px-6 md:px-16"
+        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-center overflow-hidden pt-20 px-6 md:px-16"
       >
         <div className="pointer-events-none absolute bottom-0 right-0 z-[1] w-[min(44vw,240px)] opacity-70 md:bottom-auto md:right-[1vw] md:top-1/2 md:w-[min(46vw,640px)] md:-translate-y-1/2 md:opacity-100" aria-hidden="true">
           <AsciiArt
@@ -174,10 +195,7 @@ export const App: React.FC = () => {
         mockupFrameClass="border border-white/10 bg-neutral-950/60"
         side="right"
         accentColor="#0e6a9b"
-        bubbles={[
-          { eyebrow: 'Architecture', text: 'Strips GPS location metadata and inspects files before they leave your device.', highlight: 'GPS metadata' },
-          { eyebrow: 'On-Device AI', text: 'Local Ollama vision checks prevent accidental sensitive data leaks with zero cloud latency.', highlight: 'Ollama zero cloud' },
-        ]}
+        bubbles={PROJECT_BUBBLES.kavach}
       />
 
       <ProjectShowcaseSection
@@ -194,10 +212,7 @@ export const App: React.FC = () => {
         mockupFrameClass="border border-white/20 bg-neutral-950/60"
         side="left"
         accentColor="#762ed2"
-        bubbles={[
-          { eyebrow: 'Hyperlocal Commerce', text: 'Built specifically for university students to buy, sell, and trade safely within campus.', highlight: 'university students safely' },
-          { eyebrow: 'Trust & Auth', text: 'Institutional email verification + direct peer-to-peer real-time communication.', highlight: 'verification real-time' },
-        ]}
+        bubbles={PROJECT_BUBBLES.campus}
       />
 
       <ProjectShowcaseSection
@@ -214,10 +229,7 @@ export const App: React.FC = () => {
         mockupFrameClass="border border-black/10 bg-white"
         side="right"
         accentColor="#90661f"
-        bubbles={[
-          { eyebrow: 'Focus Learning', text: 'Distraction-free learning management bringing focused coursework into one platform.', highlight: 'Distraction-free focused' },
-          { eyebrow: 'Cross-Platform Sync', text: 'Native Android sync with React 19 + Capacitor for continuous offline learning.', highlight: 'Android Capacitor offline' },
-        ]}
+        bubbles={PROJECT_BUBBLES.learnopia}
       />
       {/* =========================================================================
           SECTION 06: ALL WORK GALLERY (Light Gray #F5F5F7)
@@ -226,7 +238,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="all-work"
-        className="snap-section relative min-h-screen w-full bg-[#F5F5F7] text-neutral-950 flex flex-col justify-center px-6 md:px-16 py-24"
+        className="relative min-h-[140svh] w-full bg-[#F5F5F7] text-neutral-950 flex flex-col justify-center px-6 md:px-16 py-28"
       >
         <div className="w-full max-w-7xl mx-auto space-y-12">
           <div className="flex items-baseline justify-between border-b border-neutral-300 pb-6">
@@ -323,7 +335,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="snap-section relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 py-24"
+        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 py-24"
       >
         <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left Content */}
