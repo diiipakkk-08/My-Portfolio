@@ -24,7 +24,7 @@ export function useSmoothScroll(enabled = true) {
     const tick = () => {
       const diff = targetY - currentY;
       // Smooth damped lerp: deliberate, unhurried sebg.ch pacing
-      currentY += diff * 0.085;
+      currentY += diff * 0.072;
 
       if (Math.abs(diff) < 0.35) {
         currentY = targetY;
@@ -53,7 +53,7 @@ export function useSmoothScroll(enabled = true) {
       // Normalize wheel delta (mice vs trackpads) and dampen speed slightly for deliberate reading
       const delta =
         e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
-      const dampened = delta * 0.72;
+      const dampened = delta * 0.54;
 
       if (!isRunning) {
         currentY = window.scrollY;

@@ -664,10 +664,19 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         {ALL_CONFIGS.map((item) => {
           const w = weights[item.key] ?? 0;
           const isDominant = item.key === dominant;
+          // Mobile-only tweaks (desktop stays 100% unchanged):
+          // - Intro uses the new pointing-UP cutout
+          // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
+          const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up.png' : item.src;
+          const flipX =
+            isMobile && (item.key === 'kavach' || item.key === 'campus' || item.key === 'learnopia')
+              ? -1
+              : 1;
+          const imgScale = 0.96 + w * 0.04;
           return (
             <img
               key={item.key}
-              src={item.src}
+              src={imgSrc}
               alt={isDominant ? item.alt : ''}
               aria-hidden={!isDominant}
               loading="eager"
@@ -676,11 +685,12 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
               style={{
                 opacity: w,
                 transform: prefersReducedMotion
-                  ? 'none'
+                  ? flipX === -1
+                    ? 'scaleX(-1)'
+                    : 'none'
                   : `translate3d(0, ${((1 - w) * 8).toFixed(1)}px, 0) scale(${(
-                      0.96 +
-                      w * 0.04
-                    ).toFixed(3)})`,
+                      imgScale * flipX
+                    ).toFixed(3)}, ${imgScale.toFixed(3)})`,
                 willChange: prefersReducedMotion ? 'auto' : 'opacity, transform',
               }}
               className={`absolute inset-0 h-full w-full select-none ${

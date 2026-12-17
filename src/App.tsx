@@ -104,11 +104,11 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex items-start pt-24 md:items-center md:pt-0 px-6 md:px-16"
+        className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 px-6 md:px-16"
       >
-        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
+        <div className="w-full max-w-7xl mx-auto min-h-[calc(100vh-5rem)] flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 md:grid md:grid-cols-2">
           {/* Left Column (50%): Massive Tagline */}
-          <div className="w-full flex flex-col justify-center py-12 md:pr-8 z-10">
+          <div className="w-full flex flex-col justify-start md:justify-center md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
               <h1 className="text-[3.1rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.94] text-white uppercase break-words">
                 I solve<br />
@@ -324,7 +324,7 @@ export const App: React.FC = () => {
           <div className="hidden md:block md:col-span-4 h-full" />
         </div>
 
-        <footer className="w-full max-w-7xl mx-auto flex items-center justify-between border-t border-neutral-800 pt-8 font-mono text-xs text-neutral-500">
+        <footer className="w-full max-w-7xl mx-auto flex items-center justify-between pt-8 font-mono text-xs text-neutral-500">
           <div>© 2026 DEEPAK SHAW</div>
           <button
             onClick={() => scrollToSection('about')}

@@ -124,9 +124,9 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         // Mobile: bottom speech zone [0.60 .. 0.82] directly beside the bottom-corner avatar
         // Desktop: upper-mid zone [0.22 .. 0.44] above the docked avatar
         const entryStart = isDesktop ? 0.66 : 0.98;
-        const peakStart = isDesktop ? 0.44 : 0.82;
-        const peakEnd = isDesktop ? 0.22 : 0.62;
-        const exitEnd = isDesktop ? 0.05 : 0.44;
+        const peakStart = isDesktop ? 0.44 : 0.84;
+        const peakEnd = isDesktop ? 0.22 : 0.72;
+        const exitEnd = isDesktop ? 0.05 : 0.58;
 
         let focus = 0;
         if (centerRatio >= peakStart && centerRatio <= entryStart) {
