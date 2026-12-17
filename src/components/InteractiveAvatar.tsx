@@ -129,6 +129,18 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
 
 const ALL_CONFIGS = SECTION_ORDER.map((k) => AVATAR_CONFIGS[k]);
 
+
+// High-contrast storytelling line color matched to each section background
+const STORY_LINE_COLOR: Record<SectionKey, string> = {
+  about: '#ffffff',      // on Electric Blue
+  intro: '#0b0b0c',      // on White
+  kavach: '#ffffff',     // on Deep Navy
+  campus: '#ffffff',     // on Purple
+  learnopia: '#0b0b0c',  // on Bold Yellow
+  'all-work': '#0b0b0c', // on Light Grey
+  connect: '#ffffff',    // on Obsidian Black
+};
+
 const DITHER_BG =
   'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
 
@@ -163,20 +175,20 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     const heroW = clamp(vw * 0.78, 285, 355);
     const heroH = clamp(vh * 0.42, 300, 390);
 
-    // Bigger pointing cutout in the shorter white Intro section
-    const introW = clamp(vw * 0.56, 200, 255);
-    const introH = clamp(vh * 0.30, 215, 275);
+    // Enlarged pointing-UP cutout on the RIGHT side of the white Intro section
+    const introW = clamp(vw * 0.62, 225, 280);
+    const introH = clamp(vh * 0.33, 235, 300);
 
-    // Slightly larger narrator cutout in project chapters
-    const projW = clamp(vw * 0.38, 138, 172);
-    const projH = clamp(vh * 0.25, 170, 220);
+    // Enlarged narrator cutouts in project chapters
+    const projW = clamp(vw * 0.43, 155, 195);
+    const projH = clamp(vh * 0.28, 195, 245);
 
     // Bigger circular video-call cam view under the bento grid
-    const workBadge = clamp(vw * 0.32, 124, 148);
+    const workBadge = clamp(vw * 0.34, 132, 156);
 
-    // Connect: waving cutout on the RIGHT side with bubble tucked to its LEFT
-    const connectW = clamp(vw * 0.48, 175, 220);
-    const connectH = clamp(vh * 0.29, 205, 265);
+    // Enlarged waving cutout on the RIGHT side of Connect
+    const connectW = clamp(vw * 0.56, 200, 250);
+    const connectH = clamp(vh * 0.33, 230, 295);
 
     switch (key) {
       case 'about':
@@ -189,7 +201,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'intro':
         return {
-          x: 6,
+          x: vw - introW - 6,
           bottomOffset: -16,
           width: introW,
           height: introH,
@@ -514,8 +526,50 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
+  // Live scroll-linked storytelling path trailing from top edge into the avatar's center X
+  const lineColor = STORY_LINE_COLOR[dominant];
+  const avatarCenterX = layout.x + layout.width * 0.5;
+  const avatarTopY =
+    (typeof window === 'undefined' ? 900 : window.innerHeight) -
+    layout.height +
+    layout.bottomOffset +
+    (isCircular ? 0 : 28);
+  const clampedLineEndY = Math.max(24, avatarTopY);
+
   return (
-    <div style={outerStyle} className="select-none touch-none pointer-events-none">
+    <>
+      {/* Continuous color-adapting storytelling line following the avatar across sections */}
+      <svg
+        aria-hidden="true"
+        className="fixed inset-0 h-[100svh] w-screen pointer-events-none"
+        style={{ zIndex: 25 }}
+      >
+        <line
+          x1={avatarCenterX}
+          y1={0}
+          x2={avatarCenterX}
+          y2={clampedLineEndY}
+          stroke={lineColor}
+          strokeOpacity={0.28}
+          strokeWidth={1.75}
+          strokeDasharray="6 6"
+          style={{
+            transition: 'stroke 0.45s ease',
+          }}
+        />
+        <circle
+          cx={avatarCenterX}
+          cy={clampedLineEndY}
+          r={4}
+          fill={lineColor}
+          fillOpacity={0.65}
+          style={{
+            transition: 'fill 0.45s ease',
+          }}
+        />
+      </svg>
+
+      <div style={outerStyle} className="select-none touch-none pointer-events-none">
       {/* Live webcam dot strictly in All Work circular badge */}
       {circleFactor > 0.35 && (
         <span
@@ -703,5 +757,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         })}
       </div>
     </div>
+    </>
   );
 };

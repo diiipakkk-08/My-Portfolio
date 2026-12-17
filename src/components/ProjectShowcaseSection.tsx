@@ -397,7 +397,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                   bubbleRefs.current[idx] = el;
                 }}
                 className={`min-h-[24svh] flex items-center ${
-                  mobileAvatarSide === 'left' ? 'pl-[37%] pr-1' : 'pr-[37%] pl-1'
+                  mobileAvatarSide === 'left' ? 'pl-[41%] pr-1' : 'pr-[41%] pl-1'
                 }`}
               >
                 {renderBubble(bubble, idx, true)}
