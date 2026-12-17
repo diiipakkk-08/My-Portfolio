@@ -104,13 +104,13 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-start md:items-center overflow-hidden pt-28 pb-72 md:pt-0 md:pb-0 px-6 md:px-16"
+        className="relative min-h-screen w-full bg-[#0047FF] text-white flex items-start md:items-center overflow-hidden pt-24 pb-72 md:pt-0 md:pb-0 px-6 md:px-16"
       >
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 items-center min-h-[calc(100vh-5rem)]">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-center py-12 md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
-              <h1 className="text-[2.6rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.95] text-white uppercase break-words">
+              <h1 className="text-[2.45rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.96] text-white uppercase break-words">
                 I solve<br />
                 real-world<br />
                 problems.
@@ -135,7 +135,7 @@ export const App: React.FC = () => {
         ref={introTrackRef}
         className="relative w-full h-[220vh] bg-white text-neutral-950"
       >
-        <div className="sticky top-0 h-screen w-full flex items-center px-6 pb-64 md:px-16 md:pb-0 overflow-hidden">
+        <div className="sticky top-0 h-screen w-full flex items-center px-6 pt-16 pb-64 md:px-16 md:py-0 overflow-hidden">
           <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-4 h-full" />
@@ -145,7 +145,7 @@ export const App: React.FC = () => {
               <ScrollWordReveal
                 progress={introProgress}
                 text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
-                className="text-[1.75rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.15]"
+                className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
               />
               <div
                 className="transition-opacity duration-300"
@@ -252,7 +252,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-24 pb-56 md:pb-12"
+        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-16 pb-72 md:py-0"
       >
         <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left Content */}

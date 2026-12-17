@@ -11,7 +11,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
   const subColor = isLightBg ? 'text-neutral-600' : 'text-white/70';
 
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-transparent pointer-events-none transition-colors duration-300">
+    <header className="absolute top-0 inset-x-0 z-50 bg-transparent pointer-events-none transition-colors duration-300">
       <div className="w-full px-6 md:px-12 h-20 flex items-center justify-between pointer-events-auto">
         {/* Left side: Deepak Shaw / Software Engineer */}
         <button
