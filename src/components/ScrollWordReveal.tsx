@@ -48,7 +48,7 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
     <h2 ref={containerRef} className={`${className} flex flex-wrap gap-x-3.5 gap-y-2 select-none`}>
       {words.map((word, i) => {
         const wordThreshold = i / words.length;
-        const isActive = p >= wordThreshold;
+        const isActive = p > wordThreshold;
         return (
           <span
             key={i}

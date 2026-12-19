@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
@@ -34,6 +34,8 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
+  const [introProgress, setIntroProgress] = useState(0);
+  const introTrackRef = useRef<HTMLElement>(null);
 
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
@@ -61,7 +63,15 @@ export const App: React.FC = () => {
       const hp = Math.min(Math.max(scrollY / winH, 0), 1);
       setHeroScrollProgress(hp);
 
-      // 2. Active Section ScrollSpy
+      // 2. Pinned Intro Reveal Progress: strictly 0 until white #intro covers 100% of screen (rect.top <= 0)
+      if (introTrackRef.current) {
+        const rect = introTrackRef.current.getBoundingClientRect();
+        const pinTrackHeight = Math.max(1, rect.height - winH);
+        const ip = rect.top > 0 ? 0 : Math.min(Math.max(-rect.top / pinTrackHeight, 0), 1);
+        setIntroProgress(ip);
+      }
+
+      // 3. Active Section ScrollSpy
       const scrollPos = scrollY + winH * 0.45;
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -115,29 +125,36 @@ export const App: React.FC = () => {
 
       {/* =========================================================================
           SECTION 02: INTRO STATEMENT (Clean White #FFFFFF)
-          - Crisp 100svh centered statement with scroll word reveal
-          - Zero dead white space before #kavach
+          - Sticky pinned 100svh screen (overflow-x-clip keeps sticky intact!)
+          - White screen fills 100% FIRST (progress === 0), then reveals word-by-word as you scroll
           ========================================================================= */}
       <section
         id="intro"
-        className="relative overflow-x-clip min-h-[100svh] w-full bg-white text-neutral-950 flex items-center px-6 pt-16 pb-60 md:px-16 md:py-24"
+        ref={introTrackRef}
+        className="relative overflow-x-clip w-full h-[185svh] md:h-[210svh] bg-white text-neutral-950"
       >
-        <BlueprintGridBg variant="light" />
-        <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {/* Left space reserved for the docked Avatar */}
-          <div className="hidden md:block md:col-span-4 h-full" />
+        <div className="sticky top-0 h-[100svh] w-full flex items-center px-6 pt-16 pb-60 md:px-16 md:py-0 overflow-hidden">
+          <BlueprintGridBg variant="light" />
+          <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            {/* Left space reserved for the docked Avatar */}
+            <div className="hidden md:block md:col-span-4 h-full" />
 
-          {/* Right Text with Scroll Word Reveal */}
-          <div className="md:col-span-8 space-y-6">
-            <ScrollWordReveal
-              text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
-              className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
-            />
-            <Reveal variant="fade-up" delay={120}>
-              <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
-                Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
-              </p>
-            </Reveal>
+            {/* Right Text with Scroll Word Reveal driven strictly by pinned progress */}
+            <div className="md:col-span-8 space-y-6">
+              <ScrollWordReveal
+                progress={introProgress}
+                text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
+                className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
+              />
+              <div
+                className="transition-opacity duration-200"
+                style={{ opacity: Math.min(1, Math.max(0, (introProgress - 0.6) / 0.3)) }}
+              >
+                <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
+                  Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </section>

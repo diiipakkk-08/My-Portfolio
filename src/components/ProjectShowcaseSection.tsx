@@ -83,6 +83,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     bubbles.map(() => ({ opacity: 1, blur: 0, scale: 1, wordProgress: 1, tilt: 0 }))
   );
   const [stageProgress, setStageProgress] = useState(0);
+  const [showDemoHint, setShowDemoHint] = useState(false);
 
   // Infer grid contrast automatically for LearnOpia (yellow) vs Kavach/Campus (dark)
   const resolvedGridVariant: 'dark' | 'light' =
@@ -188,6 +189,64 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, [bubbles, side, isDesktop, mobileAvatarSide, prefersReducedMotion]);
 
+  const renderMobilePlaceholder = (compact: boolean) => {
+    const palettes: Record<string, { bg: string; chipBg: string; chipText: string; bar: string; headline: string; sub: string; rows: string[] }> = {
+      kavach: {
+        bg: 'bg-[#F4F7F3] text-[#1E2924]',
+        chipBg: 'bg-[#35584B] text-white',
+        chipText: 'ON DEVICE',
+        bar: 'bg-[#35584B]',
+        headline: 'Inspect before sharing.',
+        sub: 'EXIF & local AI scan',
+        rows: ['GPS Metadata', 'Sensitive Text', 'Cloud Upload: Off'],
+      },
+      campus: {
+        bg: 'bg-[#FBF7F2] text-[#332A25]',
+        chipBg: 'bg-[#6C5CE7] text-white',
+        chipText: 'CAMPUS',
+        bar: 'bg-[#6C5CE7]',
+        headline: 'Student finds nearby.',
+        sub: 'Verified peer trade',
+        rows: ['Textbooks', 'Calculators', 'Lab Essentials'],
+      },
+      learnopia: {
+        bg: 'bg-[#F6F4FA] text-[#282430]',
+        chipBg: 'bg-[#10131C] text-[#FFE600]',
+        chipText: 'ANDROID',
+        bar: 'bg-[#6E5C8C]',
+        headline: 'Study offline in sync.',
+        sub: 'Calm course queue',
+        rows: ['DSA Notes', 'Web Systems', 'Quick Revision'],
+      },
+    };
+    const p = palettes[id] ?? palettes.kavach;
+
+    return (
+      <div className={`h-full w-full flex flex-col justify-between ${compact ? 'p-2 text-[6.5px] pt-4' : 'p-3.5 text-[9px] pt-5'} ${p.bg}`}>
+        <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
+          <div className="flex items-center justify-between">
+            <span className="font-bold opacity-60">9:41</span>
+            <span className={`px-1.5 py-0.5 rounded-full font-mono font-bold tracking-wider ${compact ? 'text-[5px]' : 'text-[6.5px]'} ${p.chipBg}`}>
+              {p.chipText}
+            </span>
+          </div>
+          <div className={`font-black leading-[1.08] tracking-tight pt-0.5 ${compact ? 'text-[9.5px]' : 'text-[14px]'}`}>
+            {p.headline}
+          </div>
+          <p className="opacity-65 leading-tight">{p.sub}</p>
+        </div>
+        <div className={compact ? 'space-y-1 pt-1' : 'space-y-1.5 pt-2'}>
+          {(compact ? p.rows.slice(0, 2) : p.rows).map((row) => (
+            <div key={row} className={`flex items-center gap-1 rounded-md bg-white/85 shadow-sm border border-black/5 ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5 rounded-lg gap-1.5'}`}>
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.bar}`} />
+              <span className="font-semibold truncate">{row}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
   const renderDeviceStage = (compact: boolean) => (
     <div
       className="relative w-full"
@@ -215,42 +274,43 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         </div>
       </div>
 
-      {/* Overlapping Real Mobile Phone Screenshot (bottom-right) */}
-      {mobileMockupSrc && (
-        <div
-          className={`absolute z-20 rounded-[1.35rem] bg-[#111214] p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] border border-white/20 ${
-            compact
-              ? 'right-2 -bottom-5 w-[24%] min-w-[78px] max-w-[104px]'
-              : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
-          }`}
-        >
-          <div className="overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
+      {/* Overlapping Mobile Phone Frame (bottom-right) — matches Option B */}
+      <div
+        className={`absolute z-20 rounded-[1.45rem] bg-[#111214] p-[5px] shadow-[0_22px_50px_rgba(0,0,0,0.42)] ring-1 ring-white/25 ${
+          compact
+            ? '-right-1 -bottom-6 w-[25%] min-w-[82px] max-w-[106px]'
+            : '-right-3 md:-right-5 -bottom-10 w-[21%] min-w-[126px] max-w-[172px]'
+        }`}
+      >
+        <div className="relative overflow-hidden rounded-[1.1rem] aspect-[9/19] bg-neutral-900">
+          <span
+            aria-hidden="true"
+            className={`absolute left-1/2 top-1.5 z-10 -translate-x-1/2 rounded-full bg-[#111214] ${compact ? 'h-2 w-8' : 'h-3 w-12'}`}
+          />
+          {mobileMockupSrc ? (
             <img
               src={mobileMockupSrc}
               alt={mobileMockupAlt ?? `${title} mobile view`}
               className="w-full h-full object-cover object-top"
             />
-          </div>
+          ) : (
+            renderMobilePlaceholder(compact)
+          )}
         </div>
-      )}
+      </div>
 
-      {/* Floating Clickable YouTube Walkthrough Thumbnail Card (bottom-left) */}
-      {videoUrl && (
+      {/* Floating YouTube Walkthrough Play Thumbnail Card (bottom-left) — matches Option B */}
+      {videoUrl ? (
         <a
           href={videoUrl}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Watch ${title} walkthrough video on YouTube`}
           className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF] rounded-xl ${
-            compact ? 'left-2 -bottom-4 w-[132px]' : 'left-4 md:left-6 -bottom-6 w-[184px] md:w-[208px]'
+            compact ? '-left-1 -bottom-5 w-[136px]' : '-left-2 md:-left-4 -bottom-8 w-[192px] md:w-[218px]'
           }`}
         >
-          <div
-            aria-hidden="true"
-            style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
-            className="absolute inset-0 -z-20 rounded-xl"
-          />
-          <div className="relative overflow-hidden rounded-xl border border-black/15 bg-neutral-900 aspect-video shadow-xl">
+          <div className="relative overflow-hidden rounded-xl border-2 border-white bg-neutral-900 aspect-video shadow-[0_14px_34px_rgba(0,0,0,0.38)]">
             <img
               src={videoThumbSrc ?? mockupSrc}
               alt=""
@@ -266,6 +326,38 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             </div>
           </div>
         </a>
+      ) : (
+        <div
+          className={`absolute z-20 ${
+            compact ? '-left-1 -bottom-5 w-[136px]' : '-left-2 md:-left-4 -bottom-8 w-[192px] md:w-[218px]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setShowDemoHint(true);
+              window.setTimeout(() => setShowDemoHint(false), 2600);
+            }}
+            aria-label={`${title} walkthrough video coming soon`}
+            className="group relative block w-full isolate rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE600]"
+          >
+            <div className="relative overflow-hidden rounded-xl border-2 border-white bg-neutral-900 aspect-video shadow-[0_14px_34px_rgba(0,0,0,0.38)]">
+              <img
+                src={videoThumbSrc ?? mockupSrc}
+                alt=""
+                className="w-full h-full object-cover opacity-75 transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/28 to-transparent flex flex-col items-center justify-center p-2">
+                <span className="inline-flex h-8 w-11 md:h-9 md:w-12 items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+                  <Play size={16} fill="currentColor" aria-hidden="true" />
+                </span>
+                <span className="mt-1.5 text-[10px] md:text-[11px] font-bold text-white tracking-tight">
+                  {showDemoHint ? 'Video link coming soon' : videoLabel}
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
       )}
     </div>
   );
