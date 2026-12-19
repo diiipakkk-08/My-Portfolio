@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Play } from 'lucide-react';
-import { BlueprintGridBg } from './BlueprintGridBg';
+import { ArrowUpRight } from 'lucide-react';
 
 export interface WorkProjectItem {
   title: string;
   year: string;
-  tag: string; // e.g. 'PROJECT', 'EXPERIENCE', 'LEADERSHIP'
+  tag?: string;
   description: string;
   href: string;
   image: string;
@@ -28,12 +27,25 @@ function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - c, 3);
 }
 
-const WorkCardMedia: React.FC<{
+// Deliberately uneven editorial sizing & vertical offsets (not a rigid symmetric card grid)
+const UNEVEN_CLASSES = [
+  'md:col-span-5 md:mt-0 aspect-[4/3]',
+  'md:col-span-4 md:mt-16 aspect-[3/4]',
+  'md:col-span-3 md:mt-6 aspect-[4/5]',
+  'md:col-span-4 md:mt-2 aspect-[16/10]',
+  'md:col-span-5 md:mt-10 aspect-[4/3]',
+  'md:col-span-3 md:mt-4 aspect-square',
+];
+
+const ImageOverlayCard: React.FC<{
   project: WorkProjectItem;
-  aspectClass: string;
+  idx: number;
+  style: React.CSSProperties;
   hovered: boolean;
-}> = ({ project, aspectClass, hovered }) => {
+  onHover: (active: boolean) => void;
+}> = ({ project, idx, style, hovered, onHover }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const shapeClass = UNEVEN_CLASSES[idx % UNEVEN_CLASSES.length];
 
   useEffect(() => {
     const v = videoRef.current;
@@ -47,49 +59,71 @@ const WorkCardMedia: React.FC<{
   }, [hovered, project.previewVideoSrc]);
 
   return (
-    <div
-      className={`relative ${aspectClass} overflow-hidden ${project.bgClass ?? 'bg-neutral-100'}`}
+    <a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      style={style}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+      onTouchStart={() => onHover(true)}
+      onTouchEnd={() => onHover(false)}
+      className={`group relative block overflow-hidden rounded-2xl bg-[#141416] shadow-[0_14px_34px_rgba(20,20,22,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] ${shapeClass}`}
     >
       <img
         src={project.image}
         alt={project.imageAlt}
-        className={`w-full h-full object-cover transition-all duration-500 ${
+        className={`h-full w-full object-cover transition-all duration-500 ${
           hovered && project.previewVideoSrc ? 'opacity-0 scale-105' : 'opacity-100 group-hover:scale-105'
         }`}
       />
       {project.previewVideoSrc && (
-        <>
-          <video
-            ref={videoRef}
-            src={project.previewVideoSrc}
-            muted
-            loop
-            playsInline
-            preload="none"
-            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
-              hovered ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
-          {!hovered && (
-            <span
-              aria-hidden="true"
-              className="absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm"
-            >
-              <Play size={10} fill="currentColor" />
-              Preview
-            </span>
-          )}
-        </>
+        <video
+          ref={videoRef}
+          src={project.previewVideoSrc}
+          muted
+          loop
+          playsInline
+          preload="none"
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${
+            hovered ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       )}
-    </div>
+
+      {/* Subtle bottom scrim so text sits cleanly right on the image — ZERO white box below */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
+      />
+
+      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-[#F7F5EE] flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-tight">
+            {project.title}
+          </h3>
+          {project.description && (
+            <p className="mt-1 text-xs sm:text-[13px] text-[#F7F5EE]/80 line-clamp-1">
+              {project.description}
+            </p>
+          )}
+        </div>
+        <ArrowUpRight
+          size={18}
+          className="shrink-0 text-[#F7F5EE]/90 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+          aria-hidden="true"
+        />
+      </div>
+    </a>
   );
 };
 
 /**
- * Pinned scroll-driven "All Work" showcase with consistent BlueprintGridBg:
- * - First locks the clean light grid canvas into view so it doesn't fly past after LearnOpia.
- * - As you keep scrolling, cards slide smoothly IN from RIGHT → LEFT one by one into position.
- * - Hovering any card with `previewVideoSrc` auto-plays a muted looping video preview.
+ * Uneven image-only "All work" showcase:
+ * - Only "All work" heading on the left + count on the right (no clutter subtitle).
+ * - Zero white boxes beneath images — text overlays directly on each image.
+ * - Pinned scroll-driven right-to-left reveal.
+ * - Supports hover-to-play muted preview videos via `previewVideoSrc`.
  */
 export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -136,20 +170,17 @@ export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) =>
     };
   }, [prefersReducedMotion]);
 
-  // Generous scroll height so cards arrive smoothly one-by-one without rushing
   const sectionHeightVh = Math.max(240, 150 + projects.length * 48);
 
   const getCardStyle = (idx: number): React.CSSProperties => {
     if (prefersReducedMotion) return { opacity: 1, transform: 'none' };
     const total = Math.max(projects.length, 1);
-    // Reserve the first 12% so the clean grid canvas settles before Card 1 enters
-    const start = 0.12 + (idx / total) * 0.64;
-    const end = Math.min(0.95, start + 0.24);
+    const start = 0.1 + (idx / total) * 0.62;
+    const end = Math.min(0.95, start + 0.25);
     const t = easeOutCubic((progress - start) / (end - start));
-    const offsetX = (1 - t) * 140; // slides in from right -> left
     return {
       opacity: t,
-      transform: `translate3d(${offsetX.toFixed(1)}px, 0, 0)`,
+      transform: `translate3d(${((1 - t) * 140).toFixed(1)}px, 0, 0)`,
       willChange: 'transform, opacity',
     };
   };
@@ -160,113 +191,52 @@ export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) =>
       ref={sectionRef}
       aria-labelledby="all-work-heading"
       style={{ minHeight: `${sectionHeightVh}svh` }}
-      className="relative w-full bg-[#F5F5F7] text-neutral-950"
+      className="relative w-full bg-[#F7F5EE] text-[#141416]"
     >
-      {/* Pinned light textured canvas */}
       <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-center px-5 md:px-16 overflow-hidden">
-        <BlueprintGridBg variant="light" />
-
-        <div className="relative z-10 w-full max-w-7xl mx-auto">
-          {/* Header + subtle progress bar */}
-          <div className="flex items-end justify-between gap-4 border-b border-black/10 pb-4 mb-6 md:mb-10">
-            <div>
-              <h2
-                id="all-work-heading"
-                className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"
-              >
-                All work
-              </h2>
-              <p className="mt-1.5 text-xs sm:text-sm text-neutral-500 font-medium">
-                Projects &amp; experience — keep scrolling to reveal
-              </p>
-            </div>
-            <div className="text-right shrink-0">
-              <span className="font-mono text-[11px] sm:text-xs tracking-[0.14em] text-neutral-500 uppercase">
-                {projects.length} items
-              </span>
-              <div className="mt-2 h-1 w-24 md:w-32 rounded-full bg-black/10 overflow-hidden ml-auto">
-                <div
-                  className="h-full bg-[#0047FF] transition-all duration-150 ease-out"
-                  style={{ width: `${Math.round(progress * 100)}%` }}
-                />
-              </div>
-            </div>
+        <div className="relative z-20 w-full max-w-7xl mx-auto">
+          {/* Minimal header: only "All work" + right-aligned count */}
+          <div className="flex items-end justify-between gap-4 border-b border-[#141416]/12 pb-4 mb-6 md:mb-10">
+            <h2
+              id="all-work-heading"
+              className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"
+            >
+              All work
+            </h2>
+            <span className="font-mono text-xs tracking-[0.14em] text-[#141416]/60 uppercase shrink-0">
+              {projects.length}
+            </span>
           </div>
 
-          {/* Mobile: Stacked horizontal slide-in cards */}
-          <div className="md:hidden space-y-4">
+          {/* Mobile: uneven staggered image tiles */}
+          <div className="md:hidden grid grid-cols-2 gap-3 pb-16">
             {projects.map((project, idx) => (
-              <a
+              <div
                 key={project.title}
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={getCardStyle(idx)}
-                onTouchStart={() => setHoveredIdx(idx)}
-                onTouchEnd={() => setHoveredIdx(null)}
-                className="group flex items-center gap-3.5 rounded-2xl bg-white border border-black/8 shadow-[0_8px_22px_rgba(0,0,0,0.06)] p-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF]"
+                className={idx === 0 ? 'col-span-2' : idx % 2 === 1 ? 'mt-0' : 'mt-5'}
               >
-                <div className="w-[40%] shrink-0 rounded-xl overflow-hidden">
-                  <WorkCardMedia
-                    project={project}
-                    aspectClass="aspect-[16/10]"
-                    hovered={hoveredIdx === idx}
-                  />
-                </div>
-                <div className="min-w-0 flex-1 pr-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[9px] tracking-[0.14em] uppercase text-[#0047FF] font-bold">
-                      {project.tag}
-                    </span>
-                    <span className="font-mono text-[10px] text-neutral-500">{project.year}</span>
-                  </div>
-                  <h3 className="text-base font-black tracking-tight text-neutral-950 truncate mt-0.5">
-                    {project.title}
-                  </h3>
-                  <p className="text-[11px] text-neutral-600 line-clamp-2 leading-snug mt-0.5">
-                    {project.description}
-                  </p>
-                </div>
-              </a>
+                <ImageOverlayCard
+                  project={project}
+                  idx={idx}
+                  style={getCardStyle(idx)}
+                  hovered={hoveredIdx === idx}
+                  onHover={(active) => setHoveredIdx(active ? idx : null)}
+                />
+              </div>
             ))}
           </div>
 
-          {/* Desktop: Crisp 3-column grid where cards slide in right -> left one by one */}
-          <div className="hidden md:grid md:grid-cols-3 gap-7 pb-28">
+          {/* Desktop: uneven editorial collage with zero white boxes below images */}
+          <div className="hidden md:grid md:grid-cols-12 md:items-start gap-6 pb-24">
             {projects.map((project, idx) => (
-              <a
+              <ImageOverlayCard
                 key={project.title}
-                href={project.href}
-                target="_blank"
-                rel="noopener noreferrer"
+                project={project}
+                idx={idx}
                 style={getCardStyle(idx)}
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-                className="group block rounded-3xl bg-white border border-black/8 shadow-[0_10px_28px_rgba(0,0,0,0.06)] overflow-hidden transition-shadow duration-300 hover:shadow-[0_18px_42px_rgba(0,0,0,0.12)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF]"
-              >
-                <WorkCardMedia
-                  project={project}
-                  aspectClass="aspect-[16/10]"
-                  hovered={hoveredIdx === idx}
-                />
-                <div className="p-6 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#0047FF] font-bold">
-                      {project.tag}
-                    </span>
-                    <span className="font-mono text-xs text-neutral-500">{project.year}</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-2xl font-black tracking-tight">{project.title}</h3>
-                    <ArrowUpRight
-                      size={18}
-                      className="text-neutral-500 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="text-sm text-neutral-600 leading-relaxed">{project.description}</p>
-                </div>
-              </a>
+                hovered={hoveredIdx === idx}
+                onHover={(active) => setHoveredIdx(active ? idx : null)}
+              />
             ))}
           </div>
         </div>

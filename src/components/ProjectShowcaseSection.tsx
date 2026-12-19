@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play } from 'lucide-react';
-import { BlueprintGridBg } from './BlueprintGridBg';
 
 export interface TourBubbleItem {
-  eyebrow: string;
+  eyebrow?: string;
   text: string;
   highlight?: string;
 }
@@ -12,19 +11,16 @@ export interface ProjectShowcaseSectionProps {
   id: string;
   bgClass: string;
   textClass?: string;
-  /** Controls grid contrast: 'dark' for navy/purple, 'light' for yellow/white */
-  gridVariant?: 'dark' | 'light';
-  eyebrow: string;
-  eyebrowClass: string;
+  /** Kept optional for backwards compatibility; no longer rendered to eliminate AI-slop labels */
+  eyebrow?: string;
+  eyebrowClass?: string;
   title: string;
   href: string;
   buttonClass: string;
   mockupSrc: string;
   mockupAlt: string;
-  /** Optional real mobile screenshot tucked over the bottom-right corner (Option B) */
   mobileMockupSrc?: string;
   mobileMockupAlt?: string;
-  /** Optional YouTube walkthrough video link + thumbnail floating bottom-left (Option B) */
   videoUrl?: string;
   videoThumbSrc?: string;
   videoLabel?: string;
@@ -35,25 +31,22 @@ export interface ProjectShowcaseSectionProps {
 }
 
 const DITHER_BG =
-  'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
+  'conic-gradient(#141416 25%, transparent 0 50%, #141416 0 75%, transparent 0) 0 0 / 4px 4px';
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(Math.max(v, min), max);
 }
 
 /**
- * Option B project showcase with consistent BlueprintGridBg across every section:
- * - Real desktop screenshot in crisp browser chrome
- * - Optional overlapping real mobile phone screenshot (bottom-right)
- * - Optional floating clickable YouTube walkthrough thumbnail card (bottom-left)
+ * Clean project showcase chapter:
+ * - Zero eyebrow labels (no "PRIVACY · LOCAL AI", no "CAMPUS · ACTIVE", no "EDUCATION · ANDROID SYNC").
+ * - Uses global continuous vertical column lines instead of per-section grids.
+ * - Supports optional overlapping real mobile screenshot + clickable YouTube walkthrough thumbnail.
  */
 export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   id,
   bgClass,
-  textClass = 'text-white',
-  gridVariant,
-  eyebrow,
-  eyebrowClass,
+  textClass = 'text-[#F7F5EE]',
   title,
   href,
   buttonClass,
@@ -63,7 +56,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   mobileMockupAlt,
   videoUrl,
   videoThumbSrc,
-  videoLabel = '2 min walkthrough',
+  videoLabel = 'Watch walkthrough',
   mockupFrameClass,
   side,
   accentColor,
@@ -83,11 +76,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     bubbles.map(() => ({ opacity: 1, blur: 0, scale: 1, wordProgress: 1, tilt: 0 }))
   );
   const [stageProgress, setStageProgress] = useState(0);
-  const [showDemoHint, setShowDemoHint] = useState(false);
-
-  // Infer grid contrast automatically for LearnOpia (yellow) vs Kavach/Campus (dark)
-  const resolvedGridVariant: 'dark' | 'light' =
-    gridVariant ?? (id === 'learnopia' ? 'light' : 'dark');
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -189,64 +177,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, [bubbles, side, isDesktop, mobileAvatarSide, prefersReducedMotion]);
 
-  const renderMobilePlaceholder = (compact: boolean) => {
-    const palettes: Record<string, { bg: string; chipBg: string; chipText: string; bar: string; headline: string; sub: string; rows: string[] }> = {
-      kavach: {
-        bg: 'bg-[#F4F7F3] text-[#1E2924]',
-        chipBg: 'bg-[#35584B] text-white',
-        chipText: 'ON DEVICE',
-        bar: 'bg-[#35584B]',
-        headline: 'Inspect before sharing.',
-        sub: 'EXIF & local AI scan',
-        rows: ['GPS Metadata', 'Sensitive Text', 'Cloud Upload: Off'],
-      },
-      campus: {
-        bg: 'bg-[#FBF7F2] text-[#332A25]',
-        chipBg: 'bg-[#6C5CE7] text-white',
-        chipText: 'CAMPUS',
-        bar: 'bg-[#6C5CE7]',
-        headline: 'Student finds nearby.',
-        sub: 'Verified peer trade',
-        rows: ['Textbooks', 'Calculators', 'Lab Essentials'],
-      },
-      learnopia: {
-        bg: 'bg-[#F6F4FA] text-[#282430]',
-        chipBg: 'bg-[#10131C] text-[#FFE600]',
-        chipText: 'ANDROID',
-        bar: 'bg-[#6E5C8C]',
-        headline: 'Study offline in sync.',
-        sub: 'Calm course queue',
-        rows: ['DSA Notes', 'Web Systems', 'Quick Revision'],
-      },
-    };
-    const p = palettes[id] ?? palettes.kavach;
-
-    return (
-      <div className={`h-full w-full flex flex-col justify-between ${compact ? 'p-2 text-[6.5px] pt-4' : 'p-3.5 text-[9px] pt-5'} ${p.bg}`}>
-        <div className={compact ? 'space-y-1' : 'space-y-1.5'}>
-          <div className="flex items-center justify-between">
-            <span className="font-bold opacity-60">9:41</span>
-            <span className={`px-1.5 py-0.5 rounded-full font-mono font-bold tracking-wider ${compact ? 'text-[5px]' : 'text-[6.5px]'} ${p.chipBg}`}>
-              {p.chipText}
-            </span>
-          </div>
-          <div className={`font-black leading-[1.08] tracking-tight pt-0.5 ${compact ? 'text-[9.5px]' : 'text-[14px]'}`}>
-            {p.headline}
-          </div>
-          <p className="opacity-65 leading-tight">{p.sub}</p>
-        </div>
-        <div className={compact ? 'space-y-1 pt-1' : 'space-y-1.5 pt-2'}>
-          {(compact ? p.rows.slice(0, 2) : p.rows).map((row) => (
-            <div key={row} className={`flex items-center gap-1 rounded-md bg-white/85 shadow-sm border border-black/5 ${compact ? 'px-1.5 py-1' : 'px-2 py-1.5 rounded-lg gap-1.5'}`}>
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${p.bar}`} />
-              <span className="font-semibold truncate">{row}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  };
-
   const renderDeviceStage = (compact: boolean) => (
     <div
       className="relative w-full"
@@ -259,58 +189,48 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           : undefined
       }
     >
-      {/* Real Desktop Screenshot in crisp browser frame */}
       <div
         className={`rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
       >
-        <div className="flex items-center gap-1.5 px-3 py-2 bg-neutral-900/95 border-b border-white/10">
-          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-300/90" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
-          <span className="ml-2 text-[10px] font-mono text-white/50 truncate">{title}</span>
-        </div>
         <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
           <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
         </div>
       </div>
 
-      {/* Overlapping Mobile Phone Frame (bottom-right) — matches Option B */}
-      <div
-        className={`absolute z-20 rounded-[1.45rem] bg-[#111214] p-[5px] shadow-[0_22px_50px_rgba(0,0,0,0.42)] ring-1 ring-white/25 ${
-          compact
-            ? '-right-1 -bottom-6 w-[25%] min-w-[82px] max-w-[106px]'
-            : '-right-3 md:-right-5 -bottom-10 w-[21%] min-w-[126px] max-w-[172px]'
-        }`}
-      >
-        <div className="relative overflow-hidden rounded-[1.1rem] aspect-[9/19] bg-neutral-900">
-          <span
-            aria-hidden="true"
-            className={`absolute left-1/2 top-1.5 z-10 -translate-x-1/2 rounded-full bg-[#111214] ${compact ? 'h-2 w-8' : 'h-3 w-12'}`}
-          />
-          {mobileMockupSrc ? (
+      {mobileMockupSrc && (
+        <div
+          className={`absolute z-20 rounded-[1.35rem] bg-[#141416] p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] border border-white/20 ${
+            compact
+              ? 'right-2 -bottom-5 w-[24%] min-w-[78px] max-w-[104px]'
+              : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
+          }`}
+        >
+          <div className="overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
             <img
               src={mobileMockupSrc}
               alt={mobileMockupAlt ?? `${title} mobile view`}
               className="w-full h-full object-cover object-top"
             />
-          ) : (
-            renderMobilePlaceholder(compact)
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Floating YouTube Walkthrough Play Thumbnail Card (bottom-left) — matches Option B */}
-      {videoUrl ? (
+      {videoUrl && (
         <a
           href={videoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Watch ${title} walkthrough video on YouTube`}
-          className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF] rounded-xl ${
-            compact ? '-left-1 -bottom-5 w-[136px]' : '-left-2 md:-left-4 -bottom-8 w-[192px] md:w-[218px]'
+          aria-label={`Watch ${title} walkthrough video`}
+          className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] rounded-xl ${
+            compact ? 'left-2 -bottom-4 w-[132px]' : 'left-4 md:left-6 -bottom-6 w-[184px] md:w-[208px]'
           }`}
         >
-          <div className="relative overflow-hidden rounded-xl border-2 border-white bg-neutral-900 aspect-video shadow-[0_14px_34px_rgba(0,0,0,0.38)]">
+          <div
+            aria-hidden="true"
+            style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
+            className="absolute inset-0 -z-20 rounded-xl"
+          />
+          <div className="relative overflow-hidden rounded-xl border border-black/15 bg-[#141416] aspect-video shadow-xl">
             <img
               src={videoThumbSrc ?? mockupSrc}
               alt=""
@@ -326,38 +246,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             </div>
           </div>
         </a>
-      ) : (
-        <div
-          className={`absolute z-20 ${
-            compact ? '-left-1 -bottom-5 w-[136px]' : '-left-2 md:-left-4 -bottom-8 w-[192px] md:w-[218px]'
-          }`}
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setShowDemoHint(true);
-              window.setTimeout(() => setShowDemoHint(false), 2600);
-            }}
-            aria-label={`${title} walkthrough video coming soon`}
-            className="group relative block w-full isolate rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FFE600]"
-          >
-            <div className="relative overflow-hidden rounded-xl border-2 border-white bg-neutral-900 aspect-video shadow-[0_14px_34px_rgba(0,0,0,0.38)]">
-              <img
-                src={videoThumbSrc ?? mockupSrc}
-                alt=""
-                className="w-full h-full object-cover opacity-75 transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/28 to-transparent flex flex-col items-center justify-center p-2">
-                <span className="inline-flex h-8 w-11 md:h-9 md:w-12 items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
-                  <Play size={16} fill="currentColor" aria-hidden="true" />
-                </span>
-                <span className="mt-1.5 text-[10px] md:text-[11px] font-bold text-white tracking-tight">
-                  {showDemoHint ? 'Video link coming soon' : videoLabel}
-                </span>
-              </div>
-            </div>
-          </button>
-        </div>
       )}
     </div>
   );
@@ -403,23 +291,17 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
+          className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#F7F5EE]"
         />
 
-        <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left space-y-1.5">
-          <span
-            style={{ color: accentColor }}
-            className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
-          >
-            {bubble.eyebrow}
-          </span>
+        <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
           <p
             style={{
-              fontSize: mobileMode ? '0.96rem' : 'clamp(1.02rem, 1.38vw, 1.3rem)',
-              lineHeight: 1.22,
+              fontSize: mobileMode ? '1rem' : 'clamp(1.05rem, 1.45vw, 1.35rem)',
+              lineHeight: 1.2,
               letterSpacing: '-0.02em',
             }}
-            className="font-semibold text-[#0b0b0c] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
+            className="font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
           >
             {words.map((word, wIdx) => {
               const threshold = wIdx / Math.max(words.length, 1);
@@ -434,7 +316,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 <span
                   key={wIdx}
                   style={{
-                    color: isHighlighted ? accentColor : '#0b0b0c',
+                    color: isHighlighted ? accentColor : '#141416',
                     opacity: wordAlpha,
                   }}
                   className="inline-block"
@@ -468,7 +350,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 bottom: '22px',
                 width: '14px',
                 height: '18px',
-                backgroundColor: '#fbfbf8',
+                backgroundColor: '#F7F5EE',
                 clipPath: 'polygon(100% 0, 0 50%, 100% 100%)',
               }}
               className="absolute -z-10 pointer-events-none"
@@ -498,7 +380,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 bottom: '22px',
                 width: '14px',
                 height: '18px',
-                backgroundColor: '#fbfbf8',
+                backgroundColor: '#F7F5EE',
                 clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
               }}
               className="absolute -z-10 pointer-events-none"
@@ -528,7 +410,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 top: 'calc(100% - 2px)',
                 width: '24px',
                 height: '16px',
-                backgroundColor: '#fbfbf8',
+                backgroundColor: '#F7F5EE',
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 transform: 'translateX(-50%)',
               }}
@@ -549,8 +431,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         className={`relative w-full ${bgClass} ${textClass}`}
       >
         <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
-          <BlueprintGridBg variant={resolvedGridVariant} />
-          <div className="relative z-10 w-full max-w-lg mx-auto space-y-4">
+          <div className="relative z-20 w-full max-w-lg mx-auto space-y-4">
             <div>
               <h3
                 id={`${id}-heading`}
@@ -602,25 +483,19 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       className={`relative w-full ${bgClass} ${textClass}`}
     >
       <div className="sticky top-0 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
-        <BlueprintGridBg variant={resolvedGridVariant} />
-        <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div
             className={`md:col-span-8 space-y-6 ${
               side === 'left' ? 'md:col-start-5' : 'md:col-start-1'
             }`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <span className={`font-mono text-xs uppercase tracking-widest ${eyebrowClass}`}>
-                  {eyebrow}
-                </span>
-                <h3
-                  id={`${id}-heading`}
-                  className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mt-1"
-                >
-                  {title}
-                </h3>
-              </div>
+              <h3
+                id={`${id}-heading`}
+                className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"
+              >
+                {title}
+              </h3>
               <a
                 href={href}
                 target="_blank"
@@ -637,7 +512,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         </div>
       </div>
 
-      <div className="relative -mt-[100svh] pt-[54svh] pb-[48svh] pointer-events-none z-30 px-6 md:px-16">
+      <div className="relative -mt-[100svh] pt-[56svh] pb-[52svh] pointer-events-none z-30 px-6 md:px-16">
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
           <div
             className={`md:col-span-4 flex flex-col ${
@@ -650,7 +525,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 ref={(el) => {
                   bubbleRefs.current[idx] = el;
                 }}
-                className="min-h-[40svh] flex items-center"
+                className="min-h-[44svh] flex items-center"
               >
                 {renderBubble(bubble, idx, false)}
               </div>
