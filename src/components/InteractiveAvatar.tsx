@@ -139,10 +139,6 @@ function clamp(v: number, min: number, max: number) {
   return Math.min(Math.max(v, min), max);
 }
 
-function getFooterClearance(vw: number) {
-  return clamp(vw * 0.12, 72, 150) + 20;
-}
-
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
@@ -230,7 +226,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       case 'connect':
         return {
           x: vw - saluteW - sideMargin,
-          bottomOffset: getFooterClearance(vw),
+          bottomOffset: 0,
           width: saluteW,
           height: saluteH,
           circleFactor: 0,
@@ -299,7 +295,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       const saluteH = isTablet ? clamp(vh * 0.48, 300, 460) : clamp(vh * 0.55, 340, 540);
       return {
         x: vw - saluteW - sideMargin,
-        bottomOffset: getFooterClearance(vw),
+        bottomOffset: 0,
         width: saluteW,
         height: saluteH,
         circleFactor: 0,
@@ -386,13 +382,6 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
     height: lerp(fromLayout.height, toLayout.height, t),
     circleFactor: lerp(fromLayout.circleFactor, toLayout.circleFactor, t),
   };
-
-  // Keep the salute above the footer as the footer enters the viewport.
-  if (toKey === 'connect') {
-    const footer = document.getElementById('portfolio-footer');
-    const clearance = footer ? Math.max(20, vh - footer.getBoundingClientRect().top + 12) : 20;
-    layout.bottomOffset = lerp(layout.bottomOffset, Math.max(20, clearance), fromKey === toKey ? 1 : t);
-  }
 
   if (fromKey === toKey) {
     zeroWeights[fromKey] = 1;

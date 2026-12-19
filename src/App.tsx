@@ -7,7 +7,8 @@ import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { GlobalColumnLines } from './components/GlobalColumnLines';
 import { HeroWordmark } from './components/HeroWordmark';
 import { JourneyLog } from './components/JourneyLog';
-import { EditorialFooter } from './components/EditorialFooter';
+import { DitherDivider } from './components/DitherDivider';
+import { SoundToggle } from './components/SoundToggle';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { CustomCursor } from './components/CustomCursor';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
@@ -127,6 +128,7 @@ export const App: React.FC = () => {
           - Sticky pinned 100svh screen (overflow-x-clip keeps sticky intact!)
           - White screen fills 100% FIRST (progress === 0), then reveals word-by-word as you scroll
           ========================================================================= */}
+      <DitherDivider topColor="#1B4FD8" bottomColor="#F7F5EE" />
       <section
         id="intro"
         ref={introRef}
@@ -164,6 +166,7 @@ export const App: React.FC = () => {
         </div>
       </section>
 
+      <DitherDivider topColor="#F7F5EE" bottomColor="#132E2B" />
       <ProjectShowcaseSection
         id="kavach"
         bgClass="bg-[#132E2B]"
@@ -179,21 +182,23 @@ export const App: React.FC = () => {
         bubbles={PROJECT_BUBBLES.kavach}
       />
 
+      <DitherDivider topColor="#132E2B" bottomColor="#F7F5EE" />
       <ProjectShowcaseSection
         id="campus"
-        bgClass="bg-[#6C5CE7]"
-        textClass="text-white"
+        bgClass="bg-[#F7F5EE]"
+        textClass="text-[#141416]"
         title="Campus Marketplace"
         href="https://github.com/diiipakkk-08"
-        buttonClass="bg-white text-neutral-950 hover:bg-neutral-100"
+        buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
         mockupSrc="/projects/campus.png"
         mockupAlt="Campus Marketplace Mockup"
-        mockupFrameClass="border border-white/20 bg-neutral-950/60"
+        mockupFrameClass="border border-black/10 bg-white"
         side="left"
         accentColor="#762ed2"
         bubbles={PROJECT_BUBBLES.campus}
       />
 
+      <DitherDivider topColor="#F7F5EE" bottomColor="#F4C430" />
       <ProjectShowcaseSection
         id="learnopia"
         bgClass="bg-[#F4C430]"
@@ -211,6 +216,7 @@ export const App: React.FC = () => {
       {/* =========================================================================
           SECTION 06: ALL WORK GALLERY (Light Gray #F5F5F7)
           ========================================================================= */}
+      <DitherDivider topColor="#F4C430" bottomColor="#F7F5EE" />
       <AllWorkShowcase
         projects={[
           {
@@ -243,7 +249,9 @@ export const App: React.FC = () => {
         ]}
       />
 
+      <DitherDivider topColor="#F7F5EE" bottomColor="#132E2B" />
       <JourneyLog />
+      <DitherDivider topColor="#132E2B" bottomColor="#141416" />
 
       {/* =========================================================================
           SECTION 07: CONNECT (Obsidian Black #0B0B0C)
@@ -341,9 +349,6 @@ export const App: React.FC = () => {
           </button>
           </div>
         </div>
-        <div id="portfolio-footer" className="relative z-40 w-full shrink-0">
-          <EditorialFooter />
-        </div>
       </section>
 
       {/* Interactive Guided Tour Avatar */}
@@ -351,6 +356,7 @@ export const App: React.FC = () => {
 
       {/* Custom Circle Cursor (fine-pointer devices only) */}
       <CustomCursor />
+      <SoundToggle />
     </div>
   );
 };

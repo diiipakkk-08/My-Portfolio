@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { playKeyTick } from '../lib/typingSound';
 
 export interface JourneyEntry {
   heading: string;
@@ -67,15 +68,16 @@ function clamp(v: number, min: number, max: number) {
 /**
  * LEFT-side scrolling Journey section:
  * - Cutout sits on the RIGHT (/avatars/journey.png).
- * - Dither-shadow thought box sits clearly to the LEFT of the cutout at z-40 (never behind it),
- *   with smooth scroll-driven appear/disappear + blur + word-reveal animation matching
- *   ProjectShowcaseSection.
+ * - Each milestone's dither-shadow thought box genuinely SCROLLS UPWARD from below,
+ *   pauses crisp at center-left of the cutout, and exits upward as the next bubble
+ *   enters from below! Triggers subtle typing sound ticks when new words reveal.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
   id = 'journey',
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const lastWordTickRef = useRef<string>('');
   const [progress, setProgress] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -122,21 +124,18 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   const span = Math.max(count - 1, 1);
   const exactIdx = progress * span;
   const activeIdx = clamp(Math.round(exactIdx), 0, count - 1);
-  const activeEntry = entries[activeIdx] ?? entries[0];
-  const highlightLower = (activeEntry.highlight ?? '').toLowerCase();
-  const words = activeEntry.bubble.split(/\s+/);
-
-  // Smooth appear/disappear envelope for each milestone bubble (matches ProjectShowcaseSection feel)
-  const localDist = Math.abs(exactIdx - activeIdx); // 0 = centered, 0.5 = handoff boundary
-  const bubbleFocus = prefersReducedMotion ? 1 : clamp(1 - localDist / 0.48, 0, 1);
-  const bubbleSmooth = bubbleFocus * bubbleFocus * (3 - 2 * bubbleFocus);
-  const bubbleOpacity = prefersReducedMotion ? 1 : clamp(bubbleSmooth * 1.12, 0, 1);
-  const bubbleBlur = prefersReducedMotion ? 0 : (1 - bubbleSmooth) * 5;
-  const bubbleTranslateY = prefersReducedMotion ? 0 : (exactIdx - activeIdx) * -28;
-  const bubbleScale = prefersReducedMotion ? 1 : 0.94 + bubbleSmooth * 0.06;
-  const wordProgress = prefersReducedMotion ? 1 : clamp(0.25 + bubbleSmooth * 0.95, 0, 1);
-
   const sectionHeightSv = Math.max(320, 150 + count * 50);
+
+  // Subtle typing sound tick as active words reveal on scroll
+  useEffect(() => {
+    const dist = Math.abs(exactIdx - activeIdx);
+    const revealBucket = Math.floor((1 - clamp(dist / 0.5, 0, 1)) * 5);
+    const key = `${activeIdx}:${revealBucket}`;
+    if (key !== lastWordTickRef.current && dist < 0.45 && progress > 0.01 && progress < 0.99) {
+      lastWordTickRef.current = key;
+      playKeyTick();
+    }
+  }, [activeIdx, exactIdx, progress]);
 
   return (
     <section
@@ -215,85 +214,106 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* Thought box positioned clearly to the LEFT of the RIGHT-side cutout (z-40 — NEVER behind character) */}
+        {/* Scrolling stack of thought boxes to the LEFT of the RIGHT-side cutout (z-40) */}
         <div
-          key={activeIdx}
-          aria-live="polite"
-          style={{
-            opacity: bubbleOpacity,
-            filter: bubbleBlur > 0.15 ? `blur(${bubbleBlur.toFixed(2)}px)` : 'none',
-            transform: `translate3d(0, ${bubbleTranslateY.toFixed(1)}px, 0) scale(${bubbleScale.toFixed(3)})`,
-            willChange: prefersReducedMotion ? 'auto' : 'opacity, filter, transform',
-          }}
-          className="pointer-events-none absolute left-4 sm:left-auto sm:right-[30%] md:right-[29%] lg:right-[27%] bottom-[38svh] sm:bottom-[50svh] z-40 w-[235px] sm:w-[270px] md:w-[310px] isolate"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-4 sm:left-auto sm:right-[30%] md:right-[29%] lg:right-[27%] inset-y-0 z-40 w-[235px] sm:w-[270px] md:w-[310px] overflow-hidden"
         >
-          <div
-            aria-hidden="true"
-            style={{
-              background: DITHER_BG,
-              transform: 'translate(6px, 6px)',
-            }}
-            className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#F7F5EE]"
-          />
-          <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
-            <p
-              style={{
-                fontSize: 'clamp(0.95rem, 1.3vw, 1.18rem)',
-                lineHeight: 1.22,
-                letterSpacing: '-0.02em',
-              }}
-              className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
-            >
-              {words.map((word, wIdx) => {
-                const threshold = wIdx / Math.max(words.length, 1);
-                const wordAlpha = clamp((wordProgress - threshold * 0.72) / 0.28, 0.22, 1);
-                const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
-                const isHl = clean.length > 2 && highlightLower.includes(clean);
-                return (
-                  <span
-                    key={wIdx}
+          {entries.map((entry, idx) => {
+            const delta = idx - exactIdx; // > 0 below, 0 active center, < 0 above
+            if (!prefersReducedMotion && Math.abs(delta) > 1.35) return null;
+            if (prefersReducedMotion && idx !== activeIdx) return null;
+
+            const focus = prefersReducedMotion ? 1 : clamp(1 - Math.abs(delta) / 0.92, 0, 1);
+            const smooth = focus * focus * (3 - 2 * focus);
+            const yOffsetPx = prefersReducedMotion ? 0 : delta * 175;
+            const blur = prefersReducedMotion ? 0 : (1 - smooth) * 4.5;
+            const scale = prefersReducedMotion ? 1 : 0.93 + smooth * 0.07;
+            const wordProgress = prefersReducedMotion ? 1 : clamp(0.25 + smooth * 0.95, 0, 1);
+            const highlightLower = (entry.highlight ?? '').toLowerCase();
+            const words = entry.bubble.split(/\s+/);
+
+            return (
+              <div
+                key={`b-${entry.heading}`}
+                style={{
+                  top: '50%',
+                  opacity: smooth,
+                  filter: blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none',
+                  transform: `translate3d(0, calc(-50% + ${yOffsetPx.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`,
+                  willChange: prefersReducedMotion ? 'auto' : 'opacity, filter, transform',
+                }}
+                className="absolute inset-x-0 isolate"
+              >
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: DITHER_BG,
+                    transform: 'translate(6px, 6px)',
+                  }}
+                  className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#F7F5EE]"
+                />
+                <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
+                  <p
                     style={{
-                      color: isHl ? '#1B4FD8' : '#141416',
-                      opacity: wordAlpha,
+                      fontSize: 'clamp(0.95rem, 1.3vw, 1.18rem)',
+                      lineHeight: 1.22,
+                      letterSpacing: '-0.02em',
                     }}
-                    className="inline-block"
+                    className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
                   >
-                    {word}
-                  </span>
-                );
-              })}
-            </p>
-          </div>
-          {/* Speech tail pointing right toward the RIGHT-side cutout */}
-          <span
-            aria-hidden="true"
-            style={{
-              right: '-11px',
-              bottom: '22px',
-              width: '14px',
-              height: '18px',
-              background: DITHER_BG,
-              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-              transform: 'translate(5px, 5px)',
-            }}
-            className="absolute -z-20 pointer-events-none"
-          />
-          <span
-            aria-hidden="true"
-            style={{
-              right: '-11px',
-              bottom: '22px',
-              width: '14px',
-              height: '18px',
-              backgroundColor: '#F7F5EE',
-              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-            }}
-            className="absolute -z-10 pointer-events-none"
-          />
+                    {words.map((word, wIdx) => {
+                      const threshold = wIdx / Math.max(words.length, 1);
+                      const wordAlpha = clamp((wordProgress - threshold * 0.72) / 0.28, 0.22, 1);
+                      const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
+                      const isHl = clean.length > 2 && highlightLower.includes(clean);
+                      return (
+                        <span
+                          key={wIdx}
+                          style={{
+                            color: isHl ? '#1B4FD8' : '#141416',
+                            opacity: wordAlpha,
+                          }}
+                          className="inline-block"
+                        >
+                          {word}
+                        </span>
+                      );
+                    })}
+                  </p>
+                </div>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    right: '-11px',
+                    bottom: '22px',
+                    width: '14px',
+                    height: '18px',
+                    background: DITHER_BG,
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                    transform: 'translate(5px, 5px)',
+                  }}
+                  className="absolute -z-20 pointer-events-none"
+                />
+                <span
+                  aria-hidden="true"
+                  style={{
+                    right: '-11px',
+                    bottom: '22px',
+                    width: '14px',
+                    height: '18px',
+                    backgroundColor: '#F7F5EE',
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                  }}
+                  className="absolute -z-10 pointer-events-none"
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
