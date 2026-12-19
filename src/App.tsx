@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Navbar } from './components/Navbar';
 import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
@@ -39,6 +39,8 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
+  const [introProgress, setIntroProgress] = useState(0);
+  const introRef = useRef<HTMLElement>(null);
 
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
@@ -65,6 +67,11 @@ export const App: React.FC = () => {
       // 1. Continuous Hero Scroll Progress (0 at top of page, 1 when section 2 reaches top)
       const hp = Math.min(Math.max(scrollY / winH, 0), 1);
       setHeroScrollProgress(hp);
+      if (introRef.current) {
+        const rect = introRef.current.getBoundingClientRect();
+        const track = Math.max(1, rect.height - winH);
+        setIntroProgress(Math.min(1, Math.max(0, -rect.top / track)));
+      }
 
       // 3. Active Section ScrollSpy
       const scrollPos = scrollY + winH * 0.45;
@@ -121,9 +128,10 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="intro"
-        className="relative overflow-x-clip w-full min-h-[100svh] flex items-center bg-[#F7F5EE] text-[#141416]"
+        ref={introRef}
+        className="relative overflow-x-clip w-full h-[170svh] md:h-[190svh] bg-[#F7F5EE] text-[#141416]"
       >
-        <div className="relative min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
+        <div className="sticky top-0 min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
           <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-4 h-full" />
@@ -131,13 +139,13 @@ export const App: React.FC = () => {
             {/* Right Text with Scroll Word Reveal driven strictly by pinned progress */}
             <div className="md:col-span-8 space-y-6">
               <ScrollWordReveal
-                progress={1}
+                progress={introProgress}
                 text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
                 className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
               />
               <div
                 className="transition-opacity duration-200"
-                style={{ opacity: 1 }}
+                style={{ opacity: Math.min(1, Math.max(0, (introProgress - 0.6) / 0.4)) }}
               >
                 <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
                   Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
@@ -158,7 +166,7 @@ export const App: React.FC = () => {
         mockupSrc="/projects/kavach.png"
         mockupAlt="Kavach 2.0 Project Mockup"
         mockupFrameClass="border border-white/10 bg-neutral-950/60"
-        side="right"
+        side="left"
         accentColor="#0e6a9b"
         bubbles={PROJECT_BUBBLES.kavach}
       />
@@ -188,7 +196,7 @@ export const App: React.FC = () => {
         mockupSrc="/projects/learnopia.png"
         mockupAlt="LearnOpia Mockup"
         mockupFrameClass="border border-black/10 bg-white"
-        side="right"
+        side="left"
         accentColor="#90661f"
         bubbles={PROJECT_BUBBLES.learnopia}
       />
@@ -242,7 +250,7 @@ export const App: React.FC = () => {
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
-              <h2 className="text-[2.35rem] sm:text-6xl md:text-8xl font-black tracking-tight leading-none text-white">
+              <h2 className="font-display text-[2.35rem] sm:text-6xl md:text-8xl font-black tracking-tight leading-none text-white">
                 Got a project?
               </h2>
             </Reveal>

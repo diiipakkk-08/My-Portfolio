@@ -18,7 +18,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           onClick={() => onNavigate('about')}
           className="text-left cursor-pointer group"
         >
-          <div className={`text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-tight transition-colors ${textColor}`}>
+          <div className={`font-display text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-tight transition-colors ${textColor}`}>
             Deepak Shaw
           </div>
           <div className={`text-xs sm:text-sm md:text-base font-medium tracking-wide transition-colors ${subColor}`}>

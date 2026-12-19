@@ -51,6 +51,10 @@ button:focus-visible {
   font-family: 'JetBrains Mono', monospace;
 }
 
+.font-body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+}
+
 .portfolio-grid {
   background-image: linear-gradient(to right, var(--grid-color, rgba(16, 19, 28, 0.07)) 1px, transparent 1px);
   background-size: 148px 100%;
@@ -85,7 +89,7 @@ button:focus-visible {
 
 .avatar-speech-text {
   margin: 0;
-  font-family: 'Space Grotesk', 'Inter', sans-serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
   font-size: 15px;
   font-weight: 700;
   line-height: 1.3;

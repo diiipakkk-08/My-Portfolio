@@ -14,6 +14,7 @@ type SectionKey =
   | 'campus'
   | 'learnopia'
   | 'all-work'
+  | 'journey'
   | 'connect';
 
 interface BubbleWord {
@@ -39,6 +40,7 @@ const SECTION_ORDER: SectionKey[] = [
   'campus',
   'learnopia',
   'all-work',
+  'journey',
   'connect',
 ];
 
@@ -73,7 +75,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'kavach',
     src: '/avatars/kavach.png',
     alt: 'Deepak talking about Kavach 2.0',
-    side: 'right',
+    side: 'left',
     isCircular: false,
     accentColor: '#0e6a9b',
     tiltDeg: 1.4,
@@ -93,7 +95,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'learnopia',
     src: '/avatars/learnopia.png',
     alt: 'Deepak talking about LearnOpia',
-    side: 'right',
+    side: 'left',
     isCircular: false,
     accentColor: '#90661f',
     tiltDeg: 1.4,
@@ -108,6 +110,10 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     accentColor: '#2261e9',
     tiltDeg: 0,
     words: [],
+  },
+  journey: {
+    key: 'journey', src: '/avatars/intro.png', alt: 'Deepak sharing his journey',
+    side: 'left', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
   },
   connect: {
     key: 'connect',
@@ -181,7 +187,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     switch (key) {
       case 'about':
         return {
-          x: (vw - heroW) / 2,
+          x: vw - heroW - sideMargin,
           bottomOffset: -18,
           width: heroW,
           height: heroH,
@@ -189,7 +195,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'intro':
         return {
-          x: vw - introW - 4,
+          x: 4,
           bottomOffset: -16,
           width: introW,
           height: introH,
@@ -197,16 +203,10 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'kavach':
       case 'learnopia':
-        return {
-          x: -10,
-          bottomOffset: -14,
-          width: projW,
-          height: projH,
-          circleFactor: 0,
-        };
+      case 'journey':
       case 'campus':
         return {
-          x: vw - projW + 10,
+          x: -10,
           bottomOffset: -14,
           width: projW,
           height: projH,
@@ -264,13 +264,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'kavach':
     case 'learnopia':
-      return {
-        x: vw - projW - sideMargin,
-        bottomOffset: HIDDEN_BOTTOM,
-        width: projW,
-        height: projH,
-        circleFactor: 0,
-      };
+    case 'journey':
     case 'campus':
       return {
         x: sideMargin,
@@ -313,6 +307,7 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
     campus: 0,
     learnopia: 0,
     'all-work': 0,
+    journey: 0,
     connect: 0,
   };
 
@@ -670,7 +665,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
             // Mobile-only tweaks (desktop stays 100% unchanged):
             // - Intro uses the pointing-UP cutout
             // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
-            const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up.png' : item.src;
+            const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up-left.png' : item.src;
             const flipX =
               isMobile && (item.key === 'kavach' || item.key === 'campus' || item.key === 'learnopia')
                 ? -1
