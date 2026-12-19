@@ -17,7 +17,7 @@ body {
   padding: 0;
   background-color: #0b0b0c;
   color: #ffffff;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: 'DM Sans', system-ui, sans-serif;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
 }
@@ -42,9 +42,13 @@ button:focus-visible {
   }
 }
 
-.font-display {
-  font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+.font-display, h1, h2, h3 {
+  font-family: 'Space Grotesk', sans-serif;
   font-feature-settings: "ss01" on;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .portfolio-grid {

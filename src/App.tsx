@@ -5,6 +5,7 @@ import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { GlobalColumnLines } from './components/GlobalColumnLines';
+import { HeroWordmark } from './components/HeroWordmark';
 import { JourneyLog } from './components/JourneyLog';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { CustomCursor } from './components/CustomCursor';
@@ -104,11 +105,7 @@ export const App: React.FC = () => {
           {/* Left Column: Massive Tagline */}
           <div className="w-full md:col-span-7 flex flex-col justify-end md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
-              <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.94] text-[#F7F5EE] uppercase break-words">
-                I <span className="inline-block bg-[#FFE600] text-[#0b0b0c] px-2.5 py-0.5 rounded-lg">solve</span><br />
-                real-world<br />
-                problems.
-              </h1>
+              <HeroWordmark className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-[#F7F5EE]" />
             </Reveal>
           </div>
 
@@ -158,7 +155,7 @@ export const App: React.FC = () => {
         title="Kavach 2.0"
         href="https://github.com/diiipakkk-08/Kavach"
         buttonClass="bg-white text-neutral-950 hover:bg-[#FFE600]"
-        mockupSrc="/projects/kavach.svg"
+        mockupSrc="/projects/kavach.png"
         mockupAlt="Kavach 2.0 Project Mockup"
         mockupFrameClass="border border-white/10 bg-neutral-950/60"
         side="right"
@@ -173,7 +170,7 @@ export const App: React.FC = () => {
         title="Campus Marketplace"
         href="https://github.com/diiipakkk-08"
         buttonClass="bg-white text-neutral-950 hover:bg-neutral-100"
-        mockupSrc="/projects/campus.svg"
+        mockupSrc="/projects/campus.png"
         mockupAlt="Campus Marketplace Mockup"
         mockupFrameClass="border border-white/20 bg-neutral-950/60"
         side="left"
@@ -188,7 +185,7 @@ export const App: React.FC = () => {
         title="LearnOpia"
         href="https://github.com/diiipakkk-08"
         buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
-        mockupSrc="/projects/learnopia.svg"
+        mockupSrc="/projects/learnopia.png"
         mockupAlt="LearnOpia Mockup"
         mockupFrameClass="border border-black/10 bg-white"
         side="right"
@@ -206,7 +203,7 @@ export const App: React.FC = () => {
             tag: 'Privacy · Local AI',
             description: 'Inspect sensitive files before they leave your device.',
             href: 'https://github.com/diiipakkk-08/Kavach',
-            image: '/projects/kavach.svg',
+            image: '/projects/kavach.png',
             imageAlt: 'Kavach',
           },
           {
@@ -215,7 +212,7 @@ export const App: React.FC = () => {
             tag: 'Campus commerce',
             description: 'A trusted student marketplace built for campus life.',
             href: 'https://github.com/diiipakkk-08',
-            image: '/projects/campus.svg',
+            image: '/projects/campus.png',
             imageAlt: 'Campus Marketplace',
           },
           {
@@ -224,7 +221,7 @@ export const App: React.FC = () => {
             tag: 'Education · Android sync',
             description: 'Focused coursework that stays in sync, even offline.',
             href: 'https://github.com/diiipakkk-08',
-            image: '/projects/learnopia.svg',
+            image: '/projects/learnopia.png',
             imageAlt: 'LearnOpia',
           },
         ]}

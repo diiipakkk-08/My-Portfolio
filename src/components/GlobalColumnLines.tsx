@@ -2,38 +2,54 @@ import React from 'react';
 
 /**
  * Single continuous vertical-column line overlay spanning the ENTIRE viewport height.
- * Guarantees top-to-bottom vertical hairlines NEVER break or shift between sections.
- * Includes the chosen Option C look: subtle alternating column wash + fine analog film grain.
- *
- * Mount ONCE inside the root wrapper in App.tsx (above background colors, below content).
+ * - Mobile (< 768px): 4 evenly spaced columns
+ * - Tablet (768px - 1023px): 8 evenly spaced columns
+ * - Desktop (>= 1024px): 12 evenly spaced columns
+ * Uses balanced neutral translucent ink/gray strokes (no mix-blend-difference) so lines
+ * stay crisply visible on EVERY section background: Ink Blue, Warm Paper, Deep Forest,
+ * Warm Marigold, and Ink Charcoal.
  */
 export const GlobalColumnLines: React.FC = () => {
   const noiseSvg = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">
       <filter id="n">
-        <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+        <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/>
         <feColorMatrix type="saturate" values="0"/>
       </filter>
-      <rect width="100%" height="100%" filter="url(#n)" opacity="0.55"/>
+      <rect width="100%" height="100%" filter="url(#n)" opacity="0.5"/>
     </svg>`
   );
+
+  // 12 vertical strips total: 4 visible on mobile, 8 on tablet, 12 on desktop
+  const cols = Array.from({ length: 12 }, (_, i) => i);
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
     >
-      {/* Continuous 4-column vertical hairlines & subtle tonal column wash */}
-      <div className="mx-auto grid h-full w-full max-w-[1440px] grid-cols-4 border-x border-current/[0.08] mix-blend-difference">
-        <div className="border-r border-white/[0.11] bg-white/[0.015]" />
-        <div className="border-r border-white/[0.11] bg-transparent" />
-        <div className="border-r border-white/[0.11] bg-white/[0.015]" />
-        <div className="bg-transparent" />
+      <div className="h-full w-full grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12">
+        {cols.map((i) => {
+          const visibilityClass =
+            i >= 8 ? 'hidden lg:block' : i >= 4 ? 'hidden md:block' : 'block';
+          const isTinted = i % 2 === 0;
+          return (
+            <div
+              key={i}
+              className={`${visibilityClass} h-full border-r last:border-r-0 ${
+                isTinted ? 'bg-neutral-500/[0.035]' : 'bg-transparent'
+              }`}
+              style={{
+                borderColor: 'rgba(128, 128, 134, 0.22)',
+              }}
+            />
+          );
+        })}
       </div>
 
-      {/* Subtle fine analog film noise */}
+      {/* Subtle fine analog film grain */}
       <div
-        className="absolute inset-0 opacity-[0.06] mix-blend-overlay"
+        className="absolute inset-0 opacity-[0.055]"
         style={{
           backgroundImage: `url("data:image/svg+xml,${noiseSvg}")`,
           backgroundSize: '160px 160px',
