@@ -252,9 +252,9 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative overflow-hidden min-h-[100svh] w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-16"
+        className="relative h-[100svh] overflow-hidden w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-8 md:pt-16"
       >
-        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center px-6 md:px-16 pb-56 md:pb-24">
+        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center px-6 md:px-16 pb-[30svh] md:pb-12">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
@@ -341,7 +341,7 @@ export const App: React.FC = () => {
           </button>
           </div>
         </div>
-        <div id="portfolio-footer" className="relative z-30 w-full">
+        <div id="portfolio-footer" className="relative z-40 w-full shrink-0">
           <EditorialFooter />
         </div>
       </section>

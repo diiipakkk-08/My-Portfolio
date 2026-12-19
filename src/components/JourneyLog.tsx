@@ -67,8 +67,9 @@ function clamp(v: number, min: number, max: number) {
 /**
  * LEFT-side scrolling Journey section:
  * - Cutout sits on the RIGHT (/avatars/journey.png).
- * - Uses the EXACT same dither-shadow cream thought/speech box as ProjectShowcaseSection
- *   (DITHER_BG offset shadow + rounded-[24px] #F7F5EE box + downward dither-shadow tail).
+ * - Dither-shadow thought box sits clearly to the LEFT of the cutout at z-40 (never behind it),
+ *   with smooth scroll-driven appear/disappear + blur + word-reveal animation matching
+ *   ProjectShowcaseSection.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -119,10 +120,22 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
 
   const count = entries.length;
   const span = Math.max(count - 1, 1);
-  const activeIdx = clamp(Math.round(progress * span), 0, count - 1);
+  const exactIdx = progress * span;
+  const activeIdx = clamp(Math.round(exactIdx), 0, count - 1);
   const activeEntry = entries[activeIdx] ?? entries[0];
   const highlightLower = (activeEntry.highlight ?? '').toLowerCase();
   const words = activeEntry.bubble.split(/\s+/);
+
+  // Smooth appear/disappear envelope for each milestone bubble (matches ProjectShowcaseSection feel)
+  const localDist = Math.abs(exactIdx - activeIdx); // 0 = centered, 0.5 = handoff boundary
+  const bubbleFocus = prefersReducedMotion ? 1 : clamp(1 - localDist / 0.48, 0, 1);
+  const bubbleSmooth = bubbleFocus * bubbleFocus * (3 - 2 * bubbleFocus);
+  const bubbleOpacity = prefersReducedMotion ? 1 : clamp(bubbleSmooth * 1.12, 0, 1);
+  const bubbleBlur = prefersReducedMotion ? 0 : (1 - bubbleSmooth) * 5;
+  const bubbleTranslateY = prefersReducedMotion ? 0 : (exactIdx - activeIdx) * -28;
+  const bubbleScale = prefersReducedMotion ? 1 : 0.94 + bubbleSmooth * 0.06;
+  const wordProgress = prefersReducedMotion ? 1 : clamp(0.25 + bubbleSmooth * 0.95, 0, 1);
+
   const sectionHeightSv = Math.max(320, 150 + count * 50);
 
   return (
@@ -146,7 +159,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
 
         {/* Tall fixed-length timeline on LEFT side */}
         <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
-          <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-8">
+          <div className="relative w-full max-w-md lg:max-w-lg h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-6">
             <div
               aria-hidden="true"
               className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
@@ -162,7 +175,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
 
             {entries.map((entry, idx) => {
               const stepPct = 36;
-              const centerOffset = (idx - progress * span) * stepPct;
+              const centerOffset = (idx - exactIdx) * stepPct;
               const rel = 50 + centerOffset;
               const distFromCenter = Math.abs(rel - 50) / 52;
               const focus = prefersReducedMotion ? 1 : clamp(1 - distFromCenter, 0, 1);
@@ -202,11 +215,17 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* Exact ProjectShowcaseSection-style dither-shadow thought/speech box above the RIGHT cutout */}
+        {/* Thought box positioned clearly to the LEFT of the RIGHT-side cutout (z-40 — NEVER behind character) */}
         <div
           key={activeIdx}
           aria-live="polite"
-          className="pointer-events-none absolute right-5 sm:right-10 md:right-[6%] lg:right-[9%] bottom-[42svh] sm:bottom-[48svh] z-30 w-[230px] sm:w-[300px] md:w-[330px] isolate transition-all duration-300"
+          style={{
+            opacity: bubbleOpacity,
+            filter: bubbleBlur > 0.15 ? `blur(${bubbleBlur.toFixed(2)}px)` : 'none',
+            transform: `translate3d(0, ${bubbleTranslateY.toFixed(1)}px, 0) scale(${bubbleScale.toFixed(3)})`,
+            willChange: prefersReducedMotion ? 'auto' : 'opacity, filter, transform',
+          }}
+          className="pointer-events-none absolute left-4 sm:left-auto sm:right-[30%] md:right-[29%] lg:right-[27%] bottom-[38svh] sm:bottom-[50svh] z-40 w-[235px] sm:w-[270px] md:w-[310px] isolate"
         >
           <div
             aria-hidden="true"
@@ -223,19 +242,24 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
             <p
               style={{
-                fontSize: 'clamp(0.95rem, 1.35vw, 1.2rem)',
+                fontSize: 'clamp(0.95rem, 1.3vw, 1.18rem)',
                 lineHeight: 1.22,
                 letterSpacing: '-0.02em',
               }}
               className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
             >
               {words.map((word, wIdx) => {
+                const threshold = wIdx / Math.max(words.length, 1);
+                const wordAlpha = clamp((wordProgress - threshold * 0.72) / 0.28, 0.22, 1);
                 const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
                 const isHl = clean.length > 2 && highlightLower.includes(clean);
                 return (
                   <span
                     key={wIdx}
-                    style={{ color: isHl ? '#1B4FD8' : '#141416' }}
+                    style={{
+                      color: isHl ? '#1B4FD8' : '#141416',
+                      opacity: wordAlpha,
+                    }}
                     className="inline-block"
                   >
                     {word}
@@ -244,30 +268,29 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
               })}
             </p>
           </div>
-          {/* Downward speech tail + dither shadow matching ProjectShowcaseSection */}
+          {/* Speech tail pointing right toward the RIGHT-side cutout */}
           <span
             aria-hidden="true"
             style={{
-              left: '70%',
-              top: 'calc(100% - 2px)',
-              width: '24px',
-              height: '16px',
+              right: '-11px',
+              bottom: '22px',
+              width: '14px',
+              height: '18px',
               background: DITHER_BG,
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              transform: 'translate(calc(-50% + 6px), 6px)',
+              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+              transform: 'translate(5px, 5px)',
             }}
             className="absolute -z-20 pointer-events-none"
           />
           <span
             aria-hidden="true"
             style={{
-              left: '70%',
-              top: 'calc(100% - 2px)',
-              width: '24px',
-              height: '16px',
+              right: '-11px',
+              bottom: '22px',
+              width: '14px',
+              height: '18px',
               backgroundColor: '#F7F5EE',
-              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-              transform: 'translateX(-50%)',
+              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
             }}
             className="absolute -z-10 pointer-events-none"
           />

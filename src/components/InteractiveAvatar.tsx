@@ -120,10 +120,13 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     src: '/avatars/connect-salute.png',
     alt: 'Deepak giving a two-finger salute',
     side: 'right',
-    isCircular: true,
+    isCircular: false,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
-    words: [],
+    words: [
+      { text: 'Got' }, { text: 'a' }, { text: 'project?' },
+      { text: "Let's" }, { text: 'talk.', accent: true },
+    ],
   },
 };
 
@@ -176,7 +179,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
 
     // Larger circular video-call cam view in #all-work
     const workBadge = clamp(vw * 0.40, 152, 182);
-    const saluteBadge = clamp(vw * 0.64, 220, 320);
+    const saluteW = clamp(vw * 0.78, 260, 355);
+    const saluteH = clamp(vh * 0.40, 230, 370);
 
     // Larger waving cutout on the RIGHT side of #connect
 
@@ -225,11 +229,11 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: vw - saluteBadge - sideMargin,
+          x: vw - saluteW - sideMargin,
           bottomOffset: getFooterClearance(vw),
-          width: saluteBadge,
-          height: saluteBadge,
-          circleFactor: 1,
+          width: saluteW,
+          height: saluteH,
+          circleFactor: 0,
         };
     }
   }
@@ -291,15 +295,14 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'connect':
       {
-      const saluteBadge = isTablet
-        ? clamp(Math.min(vw, vh) * 0.30, 190, 240)
-        : clamp(Math.min(vw, vh) * 0.36, 240, 340);
+      const saluteW = isTablet ? clamp(vw * 0.36, 260, 390) : clamp(vw * 0.40, 380, 580);
+      const saluteH = isTablet ? clamp(vh * 0.48, 300, 460) : clamp(vh * 0.55, 340, 540);
       return {
-        x: vw - saluteBadge - sideMargin,
+        x: vw - saluteW - sideMargin,
         bottomOffset: getFooterClearance(vw),
-        width: saluteBadge,
-        height: saluteBadge,
-        circleFactor: 1,
+        width: saluteW,
+        height: saluteH,
+        circleFactor: 0,
       };
       }
   }
@@ -484,7 +487,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
   const activeConfig = AVATAR_CONFIGS[dominant];
   const circleFactor = layout.circleFactor;
 
-  const isConnectSideBubble = isMobile && dominant === 'connect';
+  const isConnectSideBubble = false;
   const isRightSide = activeConfig.side === 'right';
   const tailLeft = isMobile && dominant === 'about' ? '50%' : isRightSide ? '68%' : '32%';
   const bubbleOrigin = isConnectSideBubble

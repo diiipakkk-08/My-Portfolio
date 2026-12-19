@@ -3,22 +3,20 @@ import React from 'react';
 const WORD = 'DEVELOPER'.split('');
 
 /**
- * Editorial black/white checkerboard transition strip + mirrored "DEVELOPER" footer strip.
- * - Matches the bold checkered pixel separation border style from image_0ede27.
- * - Solid #F7F5EE background at z-30 hides GlobalColumnLines cleanly beneath the strip.
- * - Renders "DEVELOPER" in custom DeepakChamferSans (.font-display), mirrored horizontally,
- *   with equal letter spacing spanning the entire viewport width.
+ * Editorial 2-row BIG-pixel checkerboard separator + tight full-width mirrored "DEVELOPER" strip.
+ * - z-40 opaque #F7F5EE strip masks BOTH the GlobalColumnLines AND the bottom of the
+ *   #connect salute cutout so the cutout tucks neatly behind the checkered transition.
  */
 export const EditorialFooter: React.FC = () => {
   return (
     <footer
       aria-label="Developer"
-      className="relative z-30 w-full overflow-hidden bg-[#F7F5EE] text-[#141416] select-none"
+      className="relative z-40 w-full overflow-hidden bg-[#F7F5EE] text-[#141416] select-none"
     >
-      {/* Crisp 2-row black/white checkerboard pixel transition strip */}
+      {/* Exactly 2 rows of BIG alternating black/white pixel squares */}
       <div
         aria-hidden="true"
-        className="w-full h-[28px] sm:h-[36px] md:h-[44px]"
+        className="checker-strip-v24 w-full h-[48px] sm:h-[64px] md:h-[76px]"
         style={{
           backgroundImage: `
             linear-gradient(45deg, #141416 25%, transparent 25%),
@@ -26,19 +24,35 @@ export const EditorialFooter: React.FC = () => {
             linear-gradient(45deg, transparent 75%, #141416 75%),
             linear-gradient(-45deg, transparent 75%, #141416 75%)
           `,
-          backgroundSize: '28px 28px',
-          backgroundPosition: '0 0, 0 14px, 14px -14px, -14px 0px',
+          backgroundSize: '48px 48px',
+          backgroundPosition: '0 0, 0 24px, 24px -24px, -24px 0px',
           backgroundColor: '#F7F5EE',
         }}
       />
 
-      {/* White bottom strip with mirrored, evenly spaced DEVELOPER */}
-      <div className="w-full bg-[#F7F5EE] px-4 sm:px-8 md:px-12 py-3 sm:py-4 md:py-5">
+      {/* Responsive CSS override for crisp 2-row squares on tablet & desktop */}
+      <style>{`
+        @media (min-width: 640px) {
+          .checker-strip-v24 {
+            background-size: 64px 64px !important;
+            background-position: 0 0, 0 32px, 32px -32px, -32px 0px !important;
+          }
+        }
+        @media (min-width: 768px) {
+          .checker-strip-v24 {
+            background-size: 76px 76px !important;
+            background-position: 0 0, 0 38px, 38px -38px, -38px 0px !important;
+          }
+        }
+      `}</style>
+
+      {/* Tight, compact white strip with oversized mirrored, evenly spaced DEVELOPER */}
+      <div className="w-full bg-[#F7F5EE] px-2 sm:px-4 md:px-6 pt-1 pb-1 sm:pt-1.5 sm:pb-1.5">
         <div
-          className="flex w-full items-center justify-between font-display font-bold leading-none"
+          className="flex w-full items-center justify-between font-display font-bold leading-[0.82]"
           style={{
             transform: 'scaleX(-1)',
-            fontSize: 'clamp(2.2rem, 7.2vw, 6.2rem)',
+            fontSize: 'clamp(2.8rem, 11.2vw, 9.6rem)',
           }}
         >
           {WORD.map((ch, i) => (
