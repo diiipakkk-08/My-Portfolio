@@ -232,7 +232,7 @@ export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) =>
           </div>
 
           {/* Desktop: Crisp 3-column grid where cards slide in right -> left one by one */}
-          <div className="hidden md:grid md:grid-cols-3 gap-7 pb-12">
+          <div className="hidden md:grid md:grid-cols-3 gap-7 pb-28">
             {projects.map((project, idx) => (
               <a
                 key={project.title}

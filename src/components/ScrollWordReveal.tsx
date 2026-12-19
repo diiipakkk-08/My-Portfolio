@@ -28,8 +28,8 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
       const rect = el.getBoundingClientRect();
       const windowHeight = window.innerHeight;
 
-      const start = windowHeight * 0.78;
-      const end = windowHeight * 0.32;
+      const start = windowHeight * 0.85;
+      const end = windowHeight * 0.44;
 
       const current = rect.top;
       const p = Math.min(Math.max((start - current) / (start - end), 0), 1);

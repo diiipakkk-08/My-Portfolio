@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
@@ -33,8 +33,6 @@ export const App: React.FC = () => {
   const [activeSection, setActiveSection] = useState<string>('about');
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [heroScrollProgress, setHeroScrollProgress] = useState(0);
-  const [introProgress, setIntroProgress] = useState(0);
-  const introTrackRef = useRef<HTMLDivElement>(null);
 
   const scrollToSection = (sectionId: string) => {
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
@@ -50,7 +48,7 @@ export const App: React.FC = () => {
     }
   };
 
-  // Continuous Scroll Listener for Smooth Avatar Transitions & Pinned Intro Reveal
+  // Continuous Scroll Listener for Smooth Avatar Transitions & Section ScrollSpy
   useEffect(() => {
     const sectionIds = ['about', 'intro', 'kavach', 'campus', 'learnopia', 'all-work', 'connect'];
 
@@ -62,18 +60,7 @@ export const App: React.FC = () => {
       const hp = Math.min(Math.max(scrollY / winH, 0), 1);
       setHeroScrollProgress(hp);
 
-      // 2. Section 2 Pinned Track Progress (0 to 1 while pinned)
-      if (introTrackRef.current) {
-        const rect = introTrackRef.current.getBoundingClientRect();
-        const pinTrackHeight = rect.height - winH;
-        if (pinTrackHeight > 0) {
-          // When top reaches 0, section is pinned; progress increases until bottom releases
-          const ip = Math.min(Math.max(-rect.top / pinTrackHeight, 0), 1);
-          setIntroProgress(ip);
-        }
-      }
-
-      // 3. Active Section ScrollSpy
+      // 2. Active Section ScrollSpy
       const scrollPos = scrollY + winH * 0.45;
       for (const id of sectionIds) {
         const el = document.getElementById(id);
@@ -94,7 +81,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-full font-sans antialiased selection:bg-[#FFE600] selection:text-black">
+    <div className="relative w-full overflow-x-clip bg-[#0b0b0c] font-sans antialiased selection:bg-[#FFE600] selection:text-black">
       {/* Dynamic Header */}
       <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
 
@@ -105,14 +92,14 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 px-6 md:px-16"
+        className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex items-start md:items-end px-6 md:px-16"
       >
         <BlueprintGridBg variant="dark" />
-        <div className="relative z-10 w-full max-w-7xl mx-auto min-h-[calc(100vh-5rem)] flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 md:grid md:grid-cols-2">
-          {/* Left Column (50%): Massive Tagline */}
-          <div className="w-full flex flex-col justify-start md:justify-center md:pr-8 z-10">
+        <div className="relative z-10 w-full max-w-7xl mx-auto h-full flex flex-col justify-start md:grid md:grid-cols-12 md:items-end pt-28 md:pt-20 pb-16 md:pb-24">
+          {/* Left Column: Massive Tagline */}
+          <div className="w-full md:col-span-7 flex flex-col justify-end md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
-              <h1 className="text-[3.1rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.94] text-white uppercase break-words">
+              <h1 className="text-5xl sm:text-6xl md:text-6xl lg:text-7xl xl:text-8xl font-black tracking-tight leading-[0.94] text-white uppercase break-words">
                 I <span className="inline-block bg-[#FFE600] text-[#0b0b0c] px-2.5 py-0.5 rounded-lg">solve</span><br />
                 real-world<br />
                 problems.
@@ -120,45 +107,36 @@ export const App: React.FC = () => {
             </Reveal>
           </div>
 
-          {/* Right Column (50%): Reserved for the large Avatar */}
-          <div className="hidden md:block w-full h-full" />
+          {/* Right Column: Reserved for the large Avatar */}
+          <div className="hidden md:block md:col-span-5 w-full h-full" />
         </div>
       </section>
 
       {/* =========================================================================
           SECTION 02: INTRO STATEMENT (Clean White #FFFFFF)
-          - Pinned Scrollytelling Track (h-[220vh] with sticky top-0 h-screen)
-          - First: Second section completely fills screen & Avatar docks on the left
-          - Then: As you scroll, text lights up word by word (Dull -> Contrast Black)
-          - Once complete, continuing scroll brings Kavach 2.0 into view
+          - Crisp 100svh centered statement with scroll word reveal
+          - Zero dead white space before #kavach
           ========================================================================= */}
       <section
         id="intro"
-        ref={introTrackRef}
-        className="relative overflow-hidden w-full h-[125svh] md:h-[200vh] bg-white text-neutral-950"
+        className="relative overflow-x-clip min-h-[100svh] w-full bg-white text-neutral-950 flex items-center px-6 pt-16 pb-60 md:px-16 md:py-24"
       >
-        <div className="sticky top-0 h-screen w-full flex items-center px-6 pt-14 pb-60 md:px-16 md:py-0">
-          <BlueprintGridBg variant="light" />
-          <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Left space reserved for the docked Avatar */}
-            <div className="hidden md:block md:col-span-4 h-full" />
+        <BlueprintGridBg variant="light" />
+        <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          {/* Left space reserved for the docked Avatar */}
+          <div className="hidden md:block md:col-span-4 h-full" />
 
-            {/* Right Text with Scroll Word Reveal driven by pinned progress */}
-            <div className="md:col-span-8 space-y-6">
-              <ScrollWordReveal
-                progress={introProgress}
-                text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
-                className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
-              />
-              <div
-                className="transition-opacity duration-300"
-                style={{ opacity: Math.max(0, (introProgress - 0.65) / 0.35) }}
-              >
-                <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
-                  Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
-                </p>
-              </div>
-            </div>
+          {/* Right Text with Scroll Word Reveal */}
+          <div className="md:col-span-8 space-y-6">
+            <ScrollWordReveal
+              text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
+              className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
+            />
+            <Reveal variant="fade-up" delay={120}>
+              <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
+                Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
