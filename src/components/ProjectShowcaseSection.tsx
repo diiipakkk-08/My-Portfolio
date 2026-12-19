@@ -179,7 +179,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
 
   const renderDeviceStage = (compact: boolean) => (
     <div
-      className="relative z-20 w-full"
+      className="relative w-full"
       style={
         !compact && !prefersReducedMotion
           ? {
@@ -192,7 +192,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       <div
         className={`rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
       >
-        <div className="relative z-20 aspect-[16/10] w-full overflow-hidden bg-neutral-100">
+        <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
           <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
         </div>
       </div>
@@ -430,7 +430,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         aria-labelledby={`${id}-heading`}
         className={`relative w-full ${bgClass} ${textClass}`}
       >
-        <div className="sticky top-0 z-20 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
+        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
           <div className="relative z-20 w-full max-w-lg mx-auto space-y-4">
             <div>
               <h3
@@ -482,7 +482,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       aria-labelledby={`${id}-heading`}
       className={`relative w-full ${bgClass} ${textClass}`}
     >
-      <div className="sticky top-0 z-20 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
         <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div
             className={`md:col-span-8 space-y-6 ${

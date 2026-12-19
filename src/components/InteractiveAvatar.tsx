@@ -176,6 +176,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
 
     // Larger circular video-call cam view in #all-work
     const workBadge = clamp(vw * 0.40, 152, 182);
+    const saluteBadge = clamp(vw * 0.64, 220, 320);
 
     // Larger waving cutout on the RIGHT side of #connect
 
@@ -224,10 +225,10 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: vw - workBadge - sideMargin,
+          x: vw - saluteBadge - sideMargin,
           bottomOffset: getFooterClearance(vw),
-          width: workBadge,
-          height: workBadge,
+          width: saluteBadge,
+          height: saluteBadge,
           circleFactor: 1,
         };
     }
@@ -289,13 +290,18 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         circleFactor: 1,
       };
     case 'connect':
+      {
+      const saluteBadge = isTablet
+        ? clamp(Math.min(vw, vh) * 0.30, 190, 240)
+        : clamp(Math.min(vw, vh) * 0.36, 240, 340);
       return {
-        x: vw - badgeSize - sideMargin,
+        x: vw - saluteBadge - sideMargin,
         bottomOffset: getFooterClearance(vw),
-        width: badgeSize,
-        height: badgeSize,
+        width: saluteBadge,
+        height: saluteBadge,
         circleFactor: 1,
       };
+      }
   }
 }
 
@@ -499,7 +505,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     width: `${layout.width.toFixed(1)}px`,
     height: `${layout.height.toFixed(1)}px`,
     transform: `translate3d(${layout.x.toFixed(1)}px, ${(-layout.bottomOffset).toFixed(1)}px, 0)`,
-    zIndex: 25,
+    zIndex: 30,
     borderRadius: borderRadiusPx,
     border:
       circleFactor > 0.05

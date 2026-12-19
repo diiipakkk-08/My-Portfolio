@@ -4,45 +4,56 @@ export interface JourneyEntry {
   heading: string;
   line: string;
   bubble: string;
+  highlight?: string;
 }
 
 const DEFAULT_ENTRIES: JourneyEntry[] = [
   {
     heading: 'First Day',
     line: 'Walked into college curious and ready to build.',
-    bubble: 'Started right here.',
+    bubble: 'Started college curious and hungry to build real things.',
+    highlight: 'curious build',
   },
   {
     heading: 'Class Rep',
     line: 'Made close friends early and started leading the room.',
-    bubble: 'Learned to lead early.',
+    bubble: 'Stepped up as class rep and learned to lead people early.',
+    highlight: 'lead people',
   },
   {
     heading: 'First Code',
     line: 'Shipped small tools that solved everyday student friction.',
-    bubble: 'First real builds.',
+    bubble: 'Shipped my first small tools to fix real student friction.',
+    highlight: 'student friction',
   },
   {
     heading: 'Rough Patch',
     line: 'Skipped lectures, drifted briefly, then hit reset.',
-    bubble: 'Reset & focused up.',
+    bubble: 'Hit a rough patch, paused, and reset with sharper focus.',
+    highlight: 'sharper focus',
   },
   {
     heading: 'Campus Market',
     line: 'Built a peer marketplace so nothing useful went wasted.',
-    bubble: 'Solved campus friction.',
+    bubble: 'Built Campus Marketplace so useful gear never went wasted.',
+    highlight: 'Campus Marketplace',
   },
   {
     heading: 'LearnOpia',
     line: 'Made distraction-free playlists and an offline attendance tracker.',
-    bubble: 'Built for focus.',
+    bubble: 'Built LearnOpia to keep focus clean across playlists and classes.',
+    highlight: 'LearnOpia focus',
   },
   {
     heading: 'Shipping Live',
     line: 'Now building production web apps and mentoring peers.',
-    bubble: 'Still shipping daily.',
+    bubble: 'Now shipping live web apps and helping other builders grow.',
+    highlight: 'live web apps',
   },
 ];
+
+const DITHER_BG =
+  'conic-gradient(#141416 25%, transparent 0 50%, #141416 0 75%, transparent 0) 0 0 / 4px 4px';
 
 interface JourneyLogProps {
   entries?: JourneyEntry[];
@@ -56,9 +67,8 @@ function clamp(v: number, min: number, max: number) {
 /**
  * LEFT-side scrolling Journey section:
  * - Cutout sits on the RIGHT (/avatars/journey.png).
- * - Speech bubble is anchored near the RIGHT-side cutout's head (matching the
- *   ProjectShowcaseSection speech-bubble style — NOT stuck at the top header bar).
- * - Wider spacing (36% per step) between timeline milestones.
+ * - Uses the EXACT same dither-shadow cream thought/speech box as ProjectShowcaseSection
+ *   (DITHER_BG offset shadow + rounded-[24px] #F7F5EE box + downward dither-shadow tail).
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -110,7 +120,9 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   const count = entries.length;
   const span = Math.max(count - 1, 1);
   const activeIdx = clamp(Math.round(progress * span), 0, count - 1);
-  const activeBubble = entries[activeIdx]?.bubble ?? '';
+  const activeEntry = entries[activeIdx] ?? entries[0];
+  const highlightLower = (activeEntry.highlight ?? '').toLowerCase();
+  const words = activeEntry.bubble.split(/\s+/);
   const sectionHeightSv = Math.max(320, 150 + count * 50);
 
   return (
@@ -132,14 +144,13 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </h2>
         </div>
 
-        {/* Tall fixed-length timeline on LEFT side (leaves RIGHT open for cutout + anchored bubble) */}
+        {/* Tall fixed-length timeline on LEFT side */}
         <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
           <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-8">
             <div
               aria-hidden="true"
               className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
             />
-
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
@@ -150,7 +161,6 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
             />
 
             {entries.map((entry, idx) => {
-              // Increased vertical gap (36% per step) between points
               const stepPct = 36;
               const centerOffset = (idx - progress * span) * stepPct;
               const rel = 50 + centerOffset;
@@ -192,13 +202,75 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* Speech bubble anchored right above/beside the RIGHT-side cutout (matches project speech bubbles) */}
+        {/* Exact ProjectShowcaseSection-style dither-shadow thought/speech box above the RIGHT cutout */}
         <div
           key={activeIdx}
           aria-live="polite"
-          className="pointer-events-none absolute right-5 sm:right-10 md:right-[14%] bottom-[38svh] sm:bottom-[46svh] z-30 max-w-[210px] sm:max-w-[240px] rounded-2xl rounded-br-sm border border-[#141416]/15 bg-[#F7F5EE] px-4 py-2.5 text-xs sm:text-sm font-body font-medium text-[#141416] shadow-lg motion-safe:animate-[fadeInUp_280ms_ease-out_both]"
+          className="pointer-events-none absolute right-5 sm:right-10 md:right-[6%] lg:right-[9%] bottom-[42svh] sm:bottom-[48svh] z-30 w-[230px] sm:w-[300px] md:w-[330px] isolate transition-all duration-300"
         >
-          {activeBubble}
+          <div
+            aria-hidden="true"
+            style={{
+              background: DITHER_BG,
+              transform: 'translate(6px, 6px)',
+            }}
+            className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#F7F5EE]"
+          />
+          <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
+            <p
+              style={{
+                fontSize: 'clamp(0.95rem, 1.35vw, 1.2rem)',
+                lineHeight: 1.22,
+                letterSpacing: '-0.02em',
+              }}
+              className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
+            >
+              {words.map((word, wIdx) => {
+                const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
+                const isHl = clean.length > 2 && highlightLower.includes(clean);
+                return (
+                  <span
+                    key={wIdx}
+                    style={{ color: isHl ? '#1B4FD8' : '#141416' }}
+                    className="inline-block"
+                  >
+                    {word}
+                  </span>
+                );
+              })}
+            </p>
+          </div>
+          {/* Downward speech tail + dither shadow matching ProjectShowcaseSection */}
+          <span
+            aria-hidden="true"
+            style={{
+              left: '70%',
+              top: 'calc(100% - 2px)',
+              width: '24px',
+              height: '16px',
+              background: DITHER_BG,
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              transform: 'translate(calc(-50% + 6px), 6px)',
+            }}
+            className="absolute -z-20 pointer-events-none"
+          />
+          <span
+            aria-hidden="true"
+            style={{
+              left: '70%',
+              top: 'calc(100% - 2px)',
+              width: '24px',
+              height: '16px',
+              backgroundColor: '#F7F5EE',
+              clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+              transform: 'translateX(-50%)',
+            }}
+            className="absolute -z-10 pointer-events-none"
+          />
         </div>
       </div>
     </section>
