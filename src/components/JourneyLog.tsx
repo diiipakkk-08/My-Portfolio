@@ -55,10 +55,10 @@ function clamp(v: number, min: number, max: number) {
 
 /**
  * LEFT-side scrolling Journey section:
- * - Avatar sits on the RIGHT side (/avatars/journey.png) with an animated speech
- *   bubble that updates cleanly as you scroll through each milestone.
- * - Heading "Journey" and tall fixed vertical line stay cleanly on the LEFT side.
- * - Balanced spacing (27% per step) so entries read cleanly with smooth scroll reveal.
+ * - Cutout sits on the RIGHT (/avatars/journey.png).
+ * - Speech bubble is anchored near the RIGHT-side cutout's head (matching the
+ *   ProjectShowcaseSection speech-bubble style — NOT stuck at the top header bar).
+ * - Wider spacing (36% per step) between timeline milestones.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -111,7 +111,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   const span = Math.max(count - 1, 1);
   const activeIdx = clamp(Math.round(progress * span), 0, count - 1);
   const activeBubble = entries[activeIdx]?.bubble ?? '';
-  const sectionHeightSv = Math.max(280, 130 + count * 42);
+  const sectionHeightSv = Math.max(320, 150 + count * 50);
 
   return (
     <section
@@ -123,34 +123,23 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
     >
       <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-5 sm:px-8 md:px-16 py-10 md:py-14 overflow-hidden">
         {/* Heading top-left */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl flex items-start justify-between gap-6">
+        <div className="relative z-20 mx-auto w-full max-w-7xl">
           <h2
             id={`${id}-heading`}
             className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight"
           >
             Journey
           </h2>
-
-          {/* Animated speech bubble floating above the RIGHT-side Journey cutout */}
-          <div
-            key={activeIdx}
-            className="hidden sm:flex items-center px-4 py-2 rounded-2xl rounded-br-sm bg-[#F7F5EE] text-[#141416] font-body text-sm font-medium shadow-lg transition-all duration-300 ease-out animate-[fadeIn_280ms_ease-out]"
-            aria-live="polite"
-          >
-            {activeBubble}
-          </div>
         </div>
 
-        {/* Tall fixed-length timeline on LEFT side (leaves RIGHT open for cutout) */}
+        {/* Tall fixed-length timeline on LEFT side (leaves RIGHT open for cutout + anchored bubble) */}
         <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
           <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-8">
-            {/* Fixed tall vertical line on LEFT edge */}
             <div
               aria-hidden="true"
               className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
             />
 
-            {/* Soft top & bottom fade masks */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
@@ -161,10 +150,11 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
             />
 
             {entries.map((entry, idx) => {
-              const stepPct = 27;
+              // Increased vertical gap (36% per step) between points
+              const stepPct = 36;
               const centerOffset = (idx - progress * span) * stepPct;
               const rel = 50 + centerOffset;
-              const distFromCenter = Math.abs(rel - 50) / 50;
+              const distFromCenter = Math.abs(rel - 50) / 52;
               const focus = prefersReducedMotion ? 1 : clamp(1 - distFromCenter, 0, 1);
               const smooth = focus * focus * (3 - 2 * focus);
               const blur = prefersReducedMotion ? 0 : (1 - smooth) * 3.8;
@@ -202,10 +192,11 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* Compact mobile speech bubble above bottom-right cutout */}
+        {/* Speech bubble anchored right above/beside the RIGHT-side cutout (matches project speech bubbles) */}
         <div
-          key={`m-${activeIdx}`}
-          className="sm:hidden relative z-30 self-end mb-2 px-3.5 py-1.5 rounded-2xl rounded-br-sm bg-[#F7F5EE] text-[#141416] font-body text-xs font-medium shadow-md"
+          key={activeIdx}
+          aria-live="polite"
+          className="pointer-events-none absolute right-5 sm:right-10 md:right-[14%] bottom-[38svh] sm:bottom-[46svh] z-30 max-w-[210px] sm:max-w-[240px] rounded-2xl rounded-br-sm border border-[#141416]/15 bg-[#F7F5EE] px-4 py-2.5 text-xs sm:text-sm font-body font-medium text-[#141416] shadow-lg motion-safe:animate-[fadeInUp_280ms_ease-out_both]"
         >
           {activeBubble}
         </div>

@@ -192,7 +192,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       <div
         className={`rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
       >
-        <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
+        <div className="relative z-20 aspect-[16/10] w-full overflow-hidden bg-neutral-100">
           <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
         </div>
       </div>
@@ -205,7 +205,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
               : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
           }`}
         >
-          <div className="overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
+          <div className="relative z-20 overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
             <img
               src={mobileMockupSrc}
               alt={mobileMockupAlt ?? `${title} mobile view`}
@@ -230,7 +230,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
             className="absolute inset-0 -z-20 rounded-xl"
           />
-          <div className="relative overflow-hidden rounded-xl border border-black/15 bg-[#141416] aspect-video shadow-xl">
+          <div className="relative relative z-20 overflow-hidden rounded-xl border border-black/15 bg-[#141416] aspect-video shadow-xl">
             <img
               src={videoThumbSrc ?? mockupSrc}
               alt=""
@@ -430,12 +430,12 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         aria-labelledby={`${id}-heading`}
         className={`relative w-full ${bgClass} ${textClass}`}
       >
-        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
+        <div className="sticky top-0 z-20 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
           <div className="relative z-20 w-full max-w-lg mx-auto space-y-4">
             <div>
               <h3
                 id={`${id}-heading`}
-                className="text-[2.15rem] font-black tracking-tight leading-[1.02]"
+                className="font-display text-[2.15rem] tracking-tight leading-[1.02]"
               >
                 {title}
               </h3>
@@ -482,7 +482,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       aria-labelledby={`${id}-heading`}
       className={`relative w-full ${bgClass} ${textClass}`}
     >
-      <div className="sticky top-0 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
+      <div className="sticky top-0 z-20 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
         <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           <div
             className={`md:col-span-8 space-y-6 ${
@@ -492,7 +492,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3
                 id={`${id}-heading`}
-                className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"
+                className="font-display text-4xl sm:text-5xl md:text-6xl tracking-tight"
               >
                 {title}
               </h3>

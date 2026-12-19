@@ -191,7 +191,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       case 'intro':
         return {
           x: 4,
-          bottomOffset: 24,
+          bottomOffset: 0,
           width: introW,
           height: introH,
           circleFactor: 0,
@@ -257,7 +257,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     case 'intro':
       return {
         x: sideMargin,
-        bottomOffset: 28,
+        bottomOffset: 0,
         width: introW,
         height: introH,
         circleFactor: 0,

@@ -7,6 +7,7 @@ import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { GlobalColumnLines } from './components/GlobalColumnLines';
 import { HeroWordmark } from './components/HeroWordmark';
 import { JourneyLog } from './components/JourneyLog';
+import { DotMatrixFooter } from './components/DotMatrixFooter';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { CustomCursor } from './components/CustomCursor';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
@@ -108,7 +109,7 @@ export const App: React.FC = () => {
         id="about"
         className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-start md:items-end md:pb-24 px-6 md:px-16"
       >
-        <div className="relative z-30 md:z-10 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end pt-24 md:pt-28">
+        <div className="relative z-30 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end pt-24 md:pt-28">
           {/* Left Column: Massive Tagline */}
           <div className="w-full md:col-span-7 flex flex-col justify-end md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
@@ -132,7 +133,7 @@ export const App: React.FC = () => {
         className="relative overflow-x-clip w-full h-[170svh] md:h-[190svh] bg-[#F7F5EE] text-[#141416]"
       >
         <div className="sticky top-0 min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
-          <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-5 h-full" />
 
@@ -253,7 +254,7 @@ export const App: React.FC = () => {
         id="connect"
         className="relative overflow-hidden min-h-[100svh] w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-16"
       >
-        <div className="relative z-10 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center px-6 md:px-16 pb-56 md:pb-24">
+        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center px-6 md:px-16 pb-56 md:pb-24">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
@@ -339,13 +340,9 @@ export const App: React.FC = () => {
             BACK TO TOP ↑
           </button>
           </div>
-          <div className="overflow-hidden bg-[#F7F5EE] text-[#141416] flex items-center justify-center h-[clamp(48px,8vw,120px)]" aria-label="Engineering · Developer · Solutions">
-            <span aria-hidden="true" className="font-display whitespace-nowrap text-[clamp(1.1rem,4.2vw,5.5rem)] leading-none" style={{ transform: 'scaleX(-1)' }}>
-              ENGINEERING · DEVELOPER · SOLUTIONS
-            </span>
-          </div>
         </footer>
       </section>
+      <DotMatrixFooter />
 
       {/* Interactive Guided Tour Avatar */}
       <InteractiveAvatar activeSection={activeSection} heroScrollProgress={heroScrollProgress} />
