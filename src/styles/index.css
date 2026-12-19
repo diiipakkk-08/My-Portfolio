@@ -35,6 +35,13 @@ button:focus-visible {
   box-shadow: 0 0 0 6px #10131c;
 }
 
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
 .font-display {
   font-family: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-feature-settings: "ss01" on;

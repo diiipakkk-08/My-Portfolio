@@ -6,6 +6,7 @@ import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { BlueprintGridBg } from './components/BlueprintGridBg';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
+import { CustomCursor } from './components/CustomCursor';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ExternalLink } from 'lucide-react';
 
@@ -325,6 +326,9 @@ export const App: React.FC = () => {
 
       {/* Interactive Guided Tour Avatar */}
       <InteractiveAvatar activeSection={activeSection} heroScrollProgress={heroScrollProgress} />
+
+      {/* Custom Circle Cursor (fine-pointer devices only) */}
+      <CustomCursor />
     </div>
   );
 };
