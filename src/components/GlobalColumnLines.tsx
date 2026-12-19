@@ -2,12 +2,10 @@ import React from 'react';
 
 /**
  * Single continuous vertical-column line overlay spanning the ENTIRE viewport height.
+ * - Sits at z-0 (BEHIND project screenshots, cutouts, and UI chrome — never on top of images).
  * - Mobile (< 768px): 4 evenly spaced columns
  * - Tablet (768px - 1023px): 8 evenly spaced columns
  * - Desktop (>= 1024px): 12 evenly spaced columns
- * Noticeable alternating consecutive column shades (dark tint vs light wash) + crisp
- * neutral gray dividers so bands stay clearly differentiated on EVERY background:
- * Ink Blue, Warm Paper, Campus Marketplace, Deep Forest, Warm Marigold, and Ink Charcoal.
  */
 export const GlobalColumnLines: React.FC = () => {
   const noiseSvg = encodeURIComponent(
@@ -25,7 +23,7 @@ export const GlobalColumnLines: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       <div className="h-full w-full grid grid-cols-4 md:grid-cols-8 lg:grid-cols-12">
         {cols.map((i) => {
@@ -49,7 +47,7 @@ export const GlobalColumnLines: React.FC = () => {
 
       {/* Subtle fine analog film grain */}
       <div
-        className="absolute inset-0 opacity-[0.055]"
+        className="absolute inset-0 opacity-[0.05]"
         style={{
           backgroundImage: `url("data:image/svg+xml,${noiseSvg}")`,
           backgroundSize: '160px 160px',

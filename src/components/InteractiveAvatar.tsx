@@ -113,23 +113,17 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   journey: {
     key: 'journey', src: '/avatars/journey.png', alt: 'Deepak sharing his journey',
-    side: 'left', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
+    side: 'right', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
   },
   connect: {
     key: 'connect',
-    src: '/avatars/connect.png',
-    alt: 'Deepak waving in Connect section',
+    src: '/avatars/connect-salute.png',
+    alt: 'Deepak giving a two-finger salute',
     side: 'right',
-    isCircular: false,
+    isCircular: true,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
-    words: [
-      { text: 'Got' },
-      { text: 'a' },
-      { text: 'project?' },
-      { text: "Let's" },
-      { text: 'talk.', accent: true },
-    ],
+    words: [],
   },
 };
 
@@ -140,6 +134,10 @@ const DITHER_BG =
 
 function clamp(v: number, min: number, max: number) {
   return Math.min(Math.max(v, min), max);
+}
+
+function getFooterClearance(vw: number) {
+  return clamp(vw * 0.12, 72, 150) + 20;
 }
 
 function lerp(a: number, b: number, t: number) {
@@ -180,8 +178,6 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     const workBadge = clamp(vw * 0.40, 152, 182);
 
     // Larger waving cutout on the RIGHT side of #connect
-    const connectW = clamp(vw * 0.64, 230, 285);
-    const connectH = clamp(vh * 0.39, 275, 345);
 
     switch (key) {
       case 'about':
@@ -215,7 +211,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'journey':
         return {
-          x: 4, bottomOffset: -14, width: heroW * 0.85, height: heroH * 0.9, circleFactor: 0,
+          x: vw - heroW * 0.85 - sideMargin, bottomOffset: -14,
+          width: heroW * 0.85, height: heroH * 0.9, circleFactor: 0,
         };
       case 'all-work':
         return {
@@ -227,11 +224,11 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: vw - connectW - sideMargin,
-          bottomOffset: -18,
-          width: connectW,
-          height: connectH,
-          circleFactor: 0,
+          x: vw - workBadge - sideMargin,
+          bottomOffset: getFooterClearance(vw),
+          width: workBadge,
+          height: workBadge,
+          circleFactor: 1,
         };
     }
   }
@@ -244,8 +241,6 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
   const introH = isTablet ? clamp(vh * 0.51, 340, 480) : clamp(vh * 0.64, 380, 600);
   const projW = isTablet ? clamp(vw * 0.24, 200, 270) : clamp(vw * 0.25, 260, 365);
   const projH = isTablet ? clamp(vh * 0.36, 240, 340) : clamp(vh * 0.43, 275, 405);
-  const connectW = isTablet ? clamp(vw * 0.26, 220, 290) : clamp(vw * 0.28, 285, 400);
-  const connectH = isTablet ? clamp(vh * 0.40, 260, 360) : clamp(vh * 0.48, 300, 440);
   const badgeSize = isTablet
     ? clamp(Math.min(vw, vh) * 0.17, 126, 156)
     : clamp(Math.min(vw, vh) * 0.22, 168, 214);
@@ -282,7 +277,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'journey':
       return {
-        x: sideMargin, bottomOffset: HIDDEN_BOTTOM,
+        x: vw - introW - sideMargin, bottomOffset: HIDDEN_BOTTOM,
         width: introW, height: introH, circleFactor: 0,
       };
     case 'all-work':
@@ -295,11 +290,11 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'connect':
       return {
-        x: vw - connectW - sideMargin,
-        bottomOffset: HIDDEN_BOTTOM,
-        width: connectW,
-        height: connectH,
-        circleFactor: 0,
+        x: vw - badgeSize - sideMargin,
+        bottomOffset: getFooterClearance(vw),
+        width: badgeSize,
+        height: badgeSize,
+        circleFactor: 1,
       };
   }
 }
@@ -372,14 +367,6 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
     }
   }
 
-  // Keep the call badge until Journey pins, then expand it in place.
-  const journey = rects.find(({ id }) => id === 'journey');
-  if (journey && journey.rect.top <= vh * 0.92 && journey.rect.top >= -vh * 0.4) {
-    fromKey = 'all-work';
-    toKey = 'journey';
-    t = smoothstep(-journey.rect.top / (vh * 0.4));
-  }
-
   const fromLayout = getLayoutForSection(fromKey, vw, vh);
   const toLayout = getLayoutForSection(toKey, vw, vh);
 
@@ -390,6 +377,13 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
     height: lerp(fromLayout.height, toLayout.height, t),
     circleFactor: lerp(fromLayout.circleFactor, toLayout.circleFactor, t),
   };
+
+  // Keep the salute above the footer as the footer enters the viewport.
+  if (toKey === 'connect') {
+    const footer = document.getElementById('portfolio-footer');
+    const clearance = footer ? Math.max(20, vh - footer.getBoundingClientRect().top + 12) : 20;
+    layout.bottomOffset = lerp(layout.bottomOffset, Math.max(20, clearance), fromKey === toKey ? 1 : t);
+  }
 
   if (fromKey === toKey) {
     zeroWeights[fromKey] = 1;
@@ -505,7 +499,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     width: `${layout.width.toFixed(1)}px`,
     height: `${layout.height.toFixed(1)}px`,
     transform: `translate3d(${layout.x.toFixed(1)}px, ${(-layout.bottomOffset).toFixed(1)}px, 0)`,
-    zIndex: 35,
+    zIndex: 25,
     borderRadius: borderRadiusPx,
     border:
       circleFactor > 0.05

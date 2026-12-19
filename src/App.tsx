@@ -106,13 +106,13 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-end pb-16 md:pb-24 px-6 md:px-16"
+        className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-start md:items-end md:pb-24 px-6 md:px-16"
       >
-        <div className="relative z-10 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end pt-28">
+        <div className="relative z-30 md:z-10 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end pt-24 md:pt-28">
           {/* Left Column: Massive Tagline */}
           <div className="w-full md:col-span-7 flex flex-col justify-end md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
-              <HeroWordmark className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-[#F7F5EE]" />
+              <HeroWordmark className="text-[#F7F5EE]" />
             </Reveal>
           </div>
 
@@ -251,9 +251,9 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative overflow-hidden min-h-screen w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between px-6 md:px-16 pt-16 pb-72 md:py-0"
+        className="relative overflow-hidden min-h-[100svh] w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-16"
       >
-        <div className="relative z-10 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="relative z-10 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center px-6 md:px-16 pb-56 md:pb-24">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
@@ -330,13 +330,20 @@ export const App: React.FC = () => {
           <div className="hidden md:block md:col-span-4 h-full" />
         </div>
 
-        <footer className="relative z-10 w-full max-w-7xl mx-auto flex items-center justify-between pt-8 font-mono text-xs text-neutral-500">
+        <footer id="portfolio-footer" className="relative z-10 w-full">
+          <div className="mx-auto max-w-7xl px-6 md:px-16 pb-5 font-mono text-xs text-neutral-400">
           <button
             onClick={() => scrollToSection('about')}
             className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
           >
             BACK TO TOP ↑
           </button>
+          </div>
+          <div className="overflow-hidden bg-[#F7F5EE] text-[#141416] flex items-center justify-center h-[clamp(48px,8vw,120px)]" aria-label="Engineering · Developer · Solutions">
+            <span aria-hidden="true" className="font-display whitespace-nowrap text-[clamp(1.1rem,4.2vw,5.5rem)] leading-none" style={{ transform: 'scaleX(-1)' }}>
+              ENGINEERING · DEVELOPER · SOLUTIONS
+            </span>
+          </div>
         </footer>
       </section>
 
