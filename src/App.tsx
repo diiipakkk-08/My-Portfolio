@@ -4,6 +4,8 @@ import { Reveal } from './components/Reveal';
 import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { AllWorkShowcase } from './components/AllWorkShowcase';
+import { BlueprintGridBg } from './components/BlueprintGridBg';
+import { JourneyGraph } from './components/JourneyGraph';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ExternalLink } from 'lucide-react';
@@ -51,7 +53,7 @@ export const App: React.FC = () => {
 
   // Continuous Scroll Listener for Smooth Avatar Transitions & Pinned Intro Reveal
   useEffect(() => {
-    const sectionIds = ['about', 'intro', 'kavach', 'campus', 'learnopia', 'all-work', 'connect'];
+    const sectionIds = ['about', 'intro', 'kavach', 'campus', 'learnopia', 'all-work', 'journey', 'connect'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -106,7 +108,8 @@ export const App: React.FC = () => {
         id="about"
         className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 px-6 md:px-16"
       >
-        <div className="w-full max-w-7xl mx-auto min-h-[calc(100vh-5rem)] flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 md:grid md:grid-cols-2">
+        <BlueprintGridBg />
+        <div className="relative z-10 w-full max-w-7xl mx-auto min-h-[calc(100vh-5rem)] flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 md:grid md:grid-cols-2">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-start md:justify-center md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
@@ -244,6 +247,8 @@ export const App: React.FC = () => {
           },
         ]}
       />
+
+      <JourneyGraph />
 
       {/* =========================================================================
           SECTION 07: CONNECT (Obsidian Black #0B0B0C)

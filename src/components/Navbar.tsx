@@ -6,7 +6,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => {
-  const isLightBg = activeSection === 'intro' || activeSection === 'learnopia' || activeSection === 'all-work';
+  const isLightBg = activeSection === 'intro' || activeSection === 'learnopia' || activeSection === 'all-work' || activeSection === 'journey';
   const textColor = isLightBg ? 'text-neutral-950' : 'text-white';
   const subColor = isLightBg ? 'text-neutral-600' : 'text-white/70';
 
@@ -18,10 +18,10 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
           onClick={() => onNavigate('about')}
           className="text-left cursor-pointer group"
         >
-          <div className={`text-base md:text-lg font-black tracking-tight leading-tight transition-colors ${textColor}`}>
+          <div className={`text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-tight transition-colors ${textColor}`}>
             Deepak Shaw
           </div>
-          <div className={`text-xs font-medium tracking-wide transition-colors ${subColor}`}>
+          <div className={`text-xs sm:text-sm md:text-base font-medium tracking-wide transition-colors ${subColor}`}>
             Software Engineer
           </div>
         </button>
@@ -29,7 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         {/* Right upper corner: Connect button */}
         <button
           onClick={() => onNavigate('connect')}
-          className={`text-xs md:text-sm font-bold tracking-wider uppercase px-5 py-2 rounded-full transition-all duration-200 cursor-pointer shadow-sm ${
+          className={`min-h-[48px] md:min-h-[54px] px-6 md:px-8 text-xs sm:text-sm font-bold tracking-wider uppercase rounded-full border transition-all duration-200 cursor-pointer shadow-sm active:translate-y-px ${
             isLightBg
               ? 'bg-neutral-950 text-white hover:bg-neutral-800'
               : 'border border-white/40 text-white bg-white/10 backdrop-blur-md hover:bg-white hover:text-[#0047FF]'
