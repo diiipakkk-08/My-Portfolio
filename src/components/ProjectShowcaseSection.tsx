@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Play } from 'lucide-react';
+import { BlueprintGridBg } from './BlueprintGridBg';
 
 export interface TourBubbleItem {
   eyebrow: string;
@@ -11,6 +12,8 @@ export interface ProjectShowcaseSectionProps {
   id: string;
   bgClass: string;
   textClass?: string;
+  /** Controls grid contrast: 'dark' for navy/purple, 'light' for yellow/white */
+  gridVariant?: 'dark' | 'light';
   eyebrow: string;
   eyebrowClass: string;
   title: string;
@@ -18,8 +21,15 @@ export interface ProjectShowcaseSectionProps {
   buttonClass: string;
   mockupSrc: string;
   mockupAlt: string;
+  /** Optional real mobile screenshot tucked over the bottom-right corner (Option B) */
+  mobileMockupSrc?: string;
+  mobileMockupAlt?: string;
+  /** Optional YouTube walkthrough video link + thumbnail floating bottom-left (Option B) */
+  videoUrl?: string;
+  videoThumbSrc?: string;
+  videoLabel?: string;
   mockupFrameClass: string;
-  side: 'left' | 'right'; // desktop side where avatar & bubbles live
+  side: 'left' | 'right';
   accentColor: string;
   bubbles: TourBubbleItem[];
 }
@@ -32,16 +42,16 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * Exact sebg.ch responsive project chapter:
- * - Mobile (< 768px): Title + View Project pill + Mockup stay pinned cleanly at the TOP (~56vh).
- *   Below the mockup, warm-paper speech bubbles with horizontal side-pointing tails scroll smoothly
- *   UP beside the compact bottom-corner avatar (blur -> crisp -> blur, 100% forward & reverse!).
- * - Desktop (>= 768px): Full-height pinned stage with overlapping vertical bubble column.
+ * Option B project showcase with consistent BlueprintGridBg across every section:
+ * - Real desktop screenshot in crisp browser chrome
+ * - Optional overlapping real mobile phone screenshot (bottom-right)
+ * - Optional floating clickable YouTube walkthrough thumbnail card (bottom-left)
  */
 export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   id,
   bgClass,
   textClass = 'text-white',
+  gridVariant,
   eyebrow,
   eyebrowClass,
   title,
@@ -49,6 +59,11 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   buttonClass,
   mockupSrc,
   mockupAlt,
+  mobileMockupSrc,
+  mobileMockupAlt,
+  videoUrl,
+  videoThumbSrc,
+  videoLabel = '2 min walkthrough',
   mockupFrameClass,
   side,
   accentColor,
@@ -69,6 +84,10 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   );
   const [stageProgress, setStageProgress] = useState(0);
 
+  // Infer grid contrast automatically for LearnOpia (yellow) vs Kavach/Campus (dark)
+  const resolvedGridVariant: 'dark' | 'light' =
+    gridVariant ?? (id === 'learnopia' ? 'light' : 'dark');
+
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     setPrefersReducedMotion(mq.matches);
@@ -83,9 +102,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, []);
 
-  // On mobile, match the sebg.ch alternation:
-  // kavach & learnopia -> avatar bottom-LEFT, bubble on RIGHT (tail points left!)
-  // campus             -> avatar bottom-RIGHT, bubble on LEFT (tail points right!)
   const mobileAvatarSide: 'left' | 'right' = id === 'campus' ? 'right' : 'left';
 
   useEffect(() => {
@@ -120,9 +136,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         const rect = el.getBoundingClientRect();
         const centerRatio = (rect.top + rect.height * 0.5) / vh;
 
-        // Focus band tuned per viewport:
-        // Mobile: bottom speech zone [0.60 .. 0.82] directly beside the bottom-corner avatar
-        // Desktop: upper-mid zone [0.22 .. 0.44] above the docked avatar
         const entryStart = isDesktop ? 0.66 : 0.98;
         const peakStart = isDesktop ? 0.44 : 0.84;
         const peakEnd = isDesktop ? 0.22 : 0.72;
@@ -138,7 +151,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         }
 
         const smoothFocus = focus * focus * (3 - 2 * focus);
-        const wordStart = isDesktop ? 0.60 : 0.92;
+        const wordStart = isDesktop ? 0.6 : 0.92;
         const wordSpan = isDesktop ? 0.28 : 0.24;
         const sideSign = (isDesktop ? side : mobileAvatarSide) === 'left' ? -1 : 1;
 
@@ -175,6 +188,88 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, [bubbles, side, isDesktop, mobileAvatarSide, prefersReducedMotion]);
 
+  const renderDeviceStage = (compact: boolean) => (
+    <div
+      className="relative w-full"
+      style={
+        !compact && !prefersReducedMotion
+          ? {
+              transform: `translate3d(0, ${(0.5 - stageProgress) * 16}px, 0)`,
+              willChange: 'transform',
+            }
+          : undefined
+      }
+    >
+      {/* Real Desktop Screenshot in crisp browser frame */}
+      <div
+        className={`rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
+      >
+        <div className="flex items-center gap-1.5 px-3 py-2 bg-neutral-900/95 border-b border-white/10">
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-400/90" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-300/90" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/90" />
+          <span className="ml-2 text-[10px] font-mono text-white/50 truncate">{title}</span>
+        </div>
+        <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
+          <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
+        </div>
+      </div>
+
+      {/* Overlapping Real Mobile Phone Screenshot (bottom-right) */}
+      {mobileMockupSrc && (
+        <div
+          className={`absolute z-20 rounded-[1.35rem] bg-[#111214] p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] border border-white/20 ${
+            compact
+              ? 'right-2 -bottom-5 w-[24%] min-w-[78px] max-w-[104px]'
+              : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
+          }`}
+        >
+          <div className="overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
+            <img
+              src={mobileMockupSrc}
+              alt={mobileMockupAlt ?? `${title} mobile view`}
+              className="w-full h-full object-cover object-top"
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Floating Clickable YouTube Walkthrough Thumbnail Card (bottom-left) */}
+      {videoUrl && (
+        <a
+          href={videoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Watch ${title} walkthrough video on YouTube`}
+          className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0047FF] rounded-xl ${
+            compact ? 'left-2 -bottom-4 w-[132px]' : 'left-4 md:left-6 -bottom-6 w-[184px] md:w-[208px]'
+          }`}
+        >
+          <div
+            aria-hidden="true"
+            style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
+            className="absolute inset-0 -z-20 rounded-xl"
+          />
+          <div className="relative overflow-hidden rounded-xl border border-black/15 bg-neutral-900 aspect-video shadow-xl">
+            <img
+              src={videoThumbSrc ?? mockupSrc}
+              alt=""
+              className="w-full h-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-center p-2">
+              <span className="inline-flex h-8 w-11 md:h-9 md:w-12 items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+                <Play size={16} fill="currentColor" aria-hidden="true" />
+              </span>
+              <span className="mt-1.5 text-[10px] md:text-[11px] font-bold text-white tracking-tight">
+                {videoLabel}
+              </span>
+            </div>
+          </div>
+        </a>
+      )}
+    </div>
+  );
+
   const renderBubble = (bubble: TourBubbleItem, idx: number, mobileMode: boolean) => {
     const st = bubbleStates[idx] ?? {
       opacity: 1,
@@ -206,7 +301,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         }}
         className="relative isolate w-full max-w-full md:max-w-sm"
       >
-        {/* sebg.ch 4x4 dithered offset shadow */}
         <div
           aria-hidden="true"
           style={{
@@ -215,7 +309,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           }}
           className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
         />
-        {/* Warm paper card */}
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
@@ -255,7 +348,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           </p>
         </div>
 
-        {/* Horizontal side-pointing tail for mobile beside-the-avatar bubbles */}
         {pointsLeft && (
           <>
             <span
@@ -316,7 +408,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           </>
         )}
 
-        {/* Bottom pointer tail for desktop */}
         {!mobileMode && (
           <>
             <span
@@ -351,7 +442,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     );
   };
 
-  // MOBILE: Title + button + mockup pinned at TOP; side-tailed bubbles scroll beside avatar BELOW!
   if (!isDesktop) {
     return (
       <section
@@ -360,9 +450,9 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         aria-labelledby={`${id}-heading`}
         className={`relative w-full ${bgClass} ${textClass}`}
       >
-        {/* Pinned top stage */}
         <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-start px-5 pt-10 overflow-hidden">
-          <div className="w-full max-w-lg mx-auto space-y-4">
+          <BlueprintGridBg variant={resolvedGridVariant} />
+          <div className="relative z-10 w-full max-w-lg mx-auto space-y-4">
             <div>
               <h3
                 id={`${id}-heading`}
@@ -381,14 +471,11 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
               </a>
             </div>
 
-            <div className={`rounded-2xl overflow-hidden shadow-2xl aspect-[16/10] ${mockupFrameClass}`}>
-              <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover" />
-            </div>
+            {renderDeviceStage(true)}
           </div>
         </div>
 
-        {/* Scrolling side-tailed speech bubbles beside the bottom-corner avatar */}
-        <div className="relative -mt-[100svh] pt-[58svh] pb-[16svh] pointer-events-none z-30 px-4">
+        <div className="relative -mt-[100svh] pt-[60svh] pb-[16svh] pointer-events-none z-30 px-4">
           <div className="w-full max-w-lg mx-auto">
             {bubbles.map((bubble, idx) => (
               <div
@@ -409,52 +496,6 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     );
   }
 
-  // DESKTOP: Pinned stage + overlapping vertical blur -> crisp -> blur bubble column
-  const showcaseColumn = (
-    <div
-      className={`md:col-span-8 space-y-6 ${
-        side === 'left' ? 'md:col-start-5' : 'md:col-start-1'
-      }`}
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <span className={`font-mono text-xs uppercase tracking-widest ${eyebrowClass}`}>
-            {eyebrow}
-          </span>
-          <h3
-            id={`${id}-heading`}
-            className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mt-1"
-          >
-            {title}
-          </h3>
-        </div>
-        <a
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase transition-colors shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonClass}`}
-        >
-          <span>View Project</span>
-          <ArrowRight size={14} aria-hidden="true" />
-        </a>
-      </div>
-
-      <div
-        className={`rounded-2xl overflow-hidden shadow-2xl aspect-[16/10] ${mockupFrameClass}`}
-        style={
-          prefersReducedMotion
-            ? undefined
-            : {
-                transform: `translate3d(0, ${(0.5 - stageProgress) * 18}px, 0)`,
-                willChange: 'transform',
-              }
-        }
-      >
-        <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover" />
-      </div>
-    </div>
-  );
-
   return (
     <section
       id={id}
@@ -463,8 +504,38 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       className={`relative w-full ${bgClass} ${textClass}`}
     >
       <div className="sticky top-0 h-[100svh] w-full flex items-center px-6 md:px-16 overflow-hidden">
-        <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-          {showcaseColumn}
+        <BlueprintGridBg variant={resolvedGridVariant} />
+        <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+          <div
+            className={`md:col-span-8 space-y-6 ${
+              side === 'left' ? 'md:col-start-5' : 'md:col-start-1'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span className={`font-mono text-xs uppercase tracking-widest ${eyebrowClass}`}>
+                  {eyebrow}
+                </span>
+                <h3
+                  id={`${id}-heading`}
+                  className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight mt-1"
+                >
+                  {title}
+                </h3>
+              </div>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full font-bold text-xs tracking-wider uppercase transition-colors shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${buttonClass}`}
+              >
+                <span>View Project</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </a>
+            </div>
+
+            {renderDeviceStage(false)}
+          </div>
         </div>
       </div>
 

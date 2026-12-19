@@ -27,9 +27,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         </button>
 
         {/* Right upper corner: Connect button */}
+        <div className="relative isolate">
+          <span aria-hidden="true" style={{ background: 'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px', transform: 'translate(5px, 5px)' }} className="absolute inset-0 -z-10 rounded-full" />
         <button
           onClick={() => onNavigate('connect')}
-          className={`min-h-[48px] md:min-h-[54px] px-6 md:px-8 text-xs sm:text-sm font-bold tracking-wider uppercase rounded-full border transition-all duration-200 cursor-pointer shadow-sm active:translate-y-px ${
+          className={`min-h-[48px] md:min-h-[54px] px-7 md:px-9 text-xs sm:text-sm font-bold tracking-wider uppercase rounded-full border transition-all duration-200 cursor-pointer shadow-sm active:translate-y-px ${
             isLightBg
               ? 'bg-neutral-950 text-white hover:bg-neutral-800'
               : 'border border-white/40 text-white bg-white/10 backdrop-blur-md hover:bg-white hover:text-[#0047FF]'
@@ -37,6 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activeSection, onNavigate }) => 
         >
           Connect
         </button>
+        </div>
       </div>
     </header>
   );

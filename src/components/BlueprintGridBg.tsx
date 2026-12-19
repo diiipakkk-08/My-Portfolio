@@ -1,36 +1,57 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 export interface BlueprintGridBgProps {
-  /** Base line/crosshair color (defaults to crisp translucent white for dark/blue sections) */
+  /** 'dark' for blue/navy/purple/black sections, 'light' for white/yellow/gray sections */
+  variant?: 'dark' | 'light';
+  /** Base line color (overrides variant default) */
   lineColor?: string;
-  /** Crosshair (+) color */
+  /** Crosshair (+) color (overrides variant default) */
   crosshairColor?: string;
   /** Grid cell size in px */
   cellSize?: number;
   /** Subtle radial spotlight color revealed beneath the cursor */
   spotlightColor?: string;
-  /** Radius of the cursor spotlight in px */
+  /** Tight radius of the cursor spotlight in px */
   spotlightRadius?: number;
-  /** Optional className for extra positioning or z-index tweaks */
+  /** Optional extra classes */
   className?: string;
 }
 
+const VARIANT_DEFAULTS = {
+  dark: {
+    lineColor: 'rgba(255, 255, 255, 0.11)',
+    crosshairColor: 'rgba(255, 255, 255, 0.34)',
+    spotlightColor: 'rgba(175, 212, 255, 0.38)',
+  },
+  light: {
+    lineColor: 'rgba(11, 11, 12, 0.08)',
+    crosshairColor: 'rgba(11, 11, 12, 0.24)',
+    spotlightColor: 'rgba(0, 71, 255, 0.14)',
+  },
+};
+
 /**
  * Clean Technical Blueprint Grid + Crosshair background texture
- * with a subtle lighter-shade radial spotlight that follows the user's cursor.
- * Zero clutter — pure architectural grid lines, tiny "+" intersections, and smooth light follow.
+ * with a tight, brighter cursor-following spotlight glow.
+ * Drop inside every section with `variant="dark"` or `variant="light"`.
  */
 export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
-  lineColor = 'rgba(255, 255, 255, 0.11)',
-  crosshairColor = 'rgba(255, 255, 255, 0.34)',
+  variant = 'dark',
+  lineColor,
+  crosshairColor,
   cellSize = 72,
-  spotlightColor = 'rgba(130, 178, 255, 0.24)',
-  spotlightRadius = 320,
+  spotlightColor,
+  spotlightRadius = 185,
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const spotRef = useRef<HTMLDivElement | null>(null);
   const [hasFinePointer, setHasFinePointer] = useState(false);
+
+  const palette = VARIANT_DEFAULTS[variant];
+  const resolvedLine = lineColor ?? palette.lineColor;
+  const resolvedCross = crosshairColor ?? palette.crosshairColor;
+  const resolvedSpot = spotlightColor ?? palette.spotlightColor;
 
   useEffect(() => {
     const mqPointer = window.matchMedia('(pointer: fine)');
@@ -63,11 +84,11 @@ export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
     let active = false;
 
     const tick = () => {
-      currX += (targetX - currX) * 0.16;
-      currY += (targetY - currY) * 0.16;
-      spot.style.background = `radial-gradient(${spotlightRadius}px circle at ${currX.toFixed(1)}px ${currY.toFixed(1)}px, ${spotlightColor}, transparent 70%)`;
+      currX += (targetX - currX) * 0.2;
+      currY += (targetY - currY) * 0.2;
+      spot.style.background = `radial-gradient(${spotlightRadius}px circle at ${currX.toFixed(1)}px ${currY.toFixed(1)}px, ${resolvedSpot}, transparent 68%)`;
 
-      if (Math.abs(targetX - currX) > 0.4 || Math.abs(targetY - currY) > 0.4) {
+      if (Math.abs(targetX - currX) > 0.35 || Math.abs(targetY - currY) > 0.35) {
         rafId = requestAnimationFrame(tick);
       } else {
         rafId = 0;
@@ -78,7 +99,7 @@ export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
       const rect = container.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const inside = x >= -40 && x <= rect.width + 40 && y >= -40 && y <= rect.height + 40;
+      const inside = x >= -24 && x <= rect.width + 24 && y >= -24 && y <= rect.height + 24;
 
       if (!inside) {
         if (active) {
@@ -114,12 +135,12 @@ export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
       window.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerleave', onLeave);
     };
-  }, [hasFinePointer, spotlightColor, spotlightRadius]);
+  }, [hasFinePointer, resolvedSpot, spotlightRadius]);
 
   const encodedCross = encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${cellSize}" height="${cellSize}" viewBox="0 0 ${cellSize} ${cellSize}">
-      <path d="M ${cellSize} 0 L 0 0 0 ${cellSize}" fill="none" stroke="${lineColor}" stroke-width="1"/>
-      <path d="M 0 -5 L 0 5 M -5 0 L 5 0" fill="none" stroke="${crosshairColor}" stroke-width="1.2"/>
+      <path d="M ${cellSize} 0 L 0 0 0 ${cellSize}" fill="none" stroke="${resolvedLine}" stroke-width="1"/>
+      <path d="M 0 -5 L 0 5 M -5 0 L 5 0" fill="none" stroke="${resolvedCross}" stroke-width="1.25"/>
     </svg>`
   );
 
@@ -129,7 +150,7 @@ export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
       aria-hidden="true"
       className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}
     >
-      {/* Subtle blueprint grid lines + "+" crosshairs */}
+      {/* Consistent architectural grid lines + "+" crosshairs */}
       <div
         className="absolute inset-0"
         style={{
@@ -139,10 +160,10 @@ export const BlueprintGridBg: React.FC<BlueprintGridBgProps> = ({
         }}
       />
 
-      {/* Smooth lighter-shade spotlight glow following the cursor */}
+      {/* Tighter, brighter spotlight glow tracking the cursor */}
       <div
         ref={spotRef}
-        className="absolute inset-0 transition-opacity duration-300 ease-out"
+        className="absolute inset-0 transition-opacity duration-200 ease-out"
         style={{ opacity: 0 }}
       />
     </div>

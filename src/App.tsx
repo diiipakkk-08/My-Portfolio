@@ -5,7 +5,6 @@ import { InteractiveAvatar } from './components/InteractiveAvatar';
 import { ProjectShowcaseSection } from './components/ProjectShowcaseSection';
 import { AllWorkShowcase } from './components/AllWorkShowcase';
 import { BlueprintGridBg } from './components/BlueprintGridBg';
-import { JourneyGraph } from './components/JourneyGraph';
 import { ScrollWordReveal } from './components/ScrollWordReveal';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { ExternalLink } from 'lucide-react';
@@ -53,7 +52,7 @@ export const App: React.FC = () => {
 
   // Continuous Scroll Listener for Smooth Avatar Transitions & Pinned Intro Reveal
   useEffect(() => {
-    const sectionIds = ['about', 'intro', 'kavach', 'campus', 'learnopia', 'all-work', 'journey', 'connect'];
+    const sectionIds = ['about', 'intro', 'kavach', 'campus', 'learnopia', 'all-work', 'connect'];
 
     const handleScroll = () => {
       const scrollY = window.scrollY;
@@ -108,13 +107,13 @@ export const App: React.FC = () => {
         id="about"
         className="relative h-[100svh] max-h-[100svh] w-full bg-[#0047FF] text-white overflow-hidden flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 px-6 md:px-16"
       >
-        <BlueprintGridBg />
+        <BlueprintGridBg variant="dark" />
         <div className="relative z-10 w-full max-w-7xl mx-auto min-h-[calc(100vh-5rem)] flex flex-col justify-start items-start pt-24 pb-80 md:justify-center md:items-center md:pt-0 md:pb-0 md:grid md:grid-cols-2">
           {/* Left Column (50%): Massive Tagline */}
           <div className="w-full flex flex-col justify-start md:justify-center md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
               <h1 className="text-[3.1rem] sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tight leading-[0.94] text-white uppercase break-words">
-                I solve<br />
+                I <span className="inline-block bg-[#FFE600] text-[#0b0b0c] px-2.5 py-0.5 rounded-lg">solve</span><br />
                 real-world<br />
                 problems.
               </h1>
@@ -136,10 +135,11 @@ export const App: React.FC = () => {
       <section
         id="intro"
         ref={introTrackRef}
-        className="relative w-full h-[125svh] md:h-[200vh] bg-white text-neutral-950"
+        className="relative overflow-hidden w-full h-[125svh] md:h-[200vh] bg-white text-neutral-950"
       >
-        <div className="sticky top-0 h-screen w-full flex items-center px-6 pt-14 pb-60 md:px-16 md:py-0 overflow-hidden">
-          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <div className="sticky top-0 h-screen w-full flex items-center px-6 pt-14 pb-60 md:px-16 md:py-0">
+          <BlueprintGridBg variant="light" />
+          <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-4 h-full" />
 
@@ -248,8 +248,6 @@ export const App: React.FC = () => {
         ]}
       />
 
-      <JourneyGraph />
-
       {/* =========================================================================
           SECTION 07: CONNECT (Obsidian Black #0B0B0C)
           - Left: "Got a project? I'm taking on new work." + Direct links
@@ -257,9 +255,10 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-16 pb-72 md:py-0"
+        className="relative overflow-hidden min-h-screen w-full bg-[#0B0B0C] text-white flex flex-col justify-between px-6 md:px-16 pt-16 pb-72 md:py-0"
       >
-        <div className="w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+        <BlueprintGridBg variant="dark" />
+        <div className="relative z-10 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
@@ -323,13 +322,20 @@ export const App: React.FC = () => {
                 </a>
               </div>
             </Reveal>
+            <a
+              href="/Deepak-Shaw-Resume.pdf"
+              download
+              className="inline-flex items-center rounded-full bg-[#FFE600] px-6 py-3 font-bold text-[#0b0b0c] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            >
+              Download Resume (PDF)
+            </a>
           </div>
 
           {/* Right space for avatar */}
           <div className="hidden md:block md:col-span-4 h-full" />
         </div>
 
-        <footer className="w-full max-w-7xl mx-auto flex items-center justify-between pt-8 font-mono text-xs text-neutral-500">
+        <footer className="relative z-10 w-full max-w-7xl mx-auto flex items-center justify-between pt-8 font-mono text-xs text-neutral-500">
           <button
             onClick={() => scrollToSection('about')}
             className="text-neutral-400 hover:text-white transition-colors cursor-pointer"
