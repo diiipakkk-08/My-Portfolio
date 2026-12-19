@@ -406,11 +406,17 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#fbfbf8]"
         />
 
-        <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left space-y-1.5">
+          <span
+            style={{ color: accentColor }}
+            className="block font-mono text-[10px] font-bold uppercase tracking-[0.14em]"
+          >
+            {bubble.eyebrow}
+          </span>
           <p
             style={{
-              fontSize: mobileMode ? '1rem' : 'clamp(1.05rem, 1.45vw, 1.35rem)',
-              lineHeight: 1.2,
+              fontSize: mobileMode ? '0.96rem' : 'clamp(1.02rem, 1.38vw, 1.3rem)',
+              lineHeight: 1.22,
               letterSpacing: '-0.02em',
             }}
             className="font-semibold text-[#0b0b0c] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
@@ -631,7 +637,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         </div>
       </div>
 
-      <div className="relative -mt-[100svh] pt-[56svh] pb-[52svh] pointer-events-none z-30 px-6 md:px-16">
+      <div className="relative -mt-[100svh] pt-[54svh] pb-[48svh] pointer-events-none z-30 px-6 md:px-16">
         <div className="w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8">
           <div
             className={`md:col-span-4 flex flex-col ${
@@ -644,7 +650,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
                 ref={(el) => {
                   bubbleRefs.current[idx] = el;
                 }}
-                className="min-h-[44svh] flex items-center"
+                className="min-h-[40svh] flex items-center"
               >
                 {renderBubble(bubble, idx, false)}
               </div>

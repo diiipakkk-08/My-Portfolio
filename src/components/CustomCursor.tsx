@@ -1,9 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], input, textarea, select, label';
+const DITHER_BG =
+  'conic-gradient(#0b0b0c 25%, transparent 0 50%, #0b0b0c 0 75%, transparent 0) 0 0 / 4px 4px';
 
+/**
+ * Editorial sticker-style custom circle cursor:
+ * - Solid warm-white circle (#fbfbf8) with crisp 2px black border (#0b0b0c)
+ * - Halftone dither offset shadow matching buttons and speech bubbles
+ * - Consistent colors everywhere on the site (no blend-mode inversion)
+ * - Smoothly scales up on interactive elements and compresses on click
+ */
 export const CustomCursor: React.FC = () => {
-  const circleRef = useRef<HTMLDivElement | null>(null);
+  const cursorRef = useRef<HTMLDivElement | null>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -20,7 +29,7 @@ export const CustomCursor: React.FC = () => {
       return;
     }
 
-    const el = circleRef.current;
+    const el = cursorRef.current;
     if (!el) return;
 
     document.documentElement.classList.add('has-custom-cursor');
@@ -36,7 +45,7 @@ export const CustomCursor: React.FC = () => {
     let hovering = false;
     let pressing = false;
 
-    const getTargetScale = () => (pressing ? 0.8 : hovering ? 1.85 : 1);
+    const getTargetScale = () => (pressing ? 0.82 : hovering ? 1.5 : 1);
 
     const applyTransform = () => {
       el.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${currentScale.toFixed(3)})`;
@@ -44,7 +53,7 @@ export const CustomCursor: React.FC = () => {
     };
 
     const tick = () => {
-      const ease = reducedMotion ? 1 : 0.28;
+      const ease = reducedMotion ? 1 : 0.3;
       const targetScale = getTargetScale();
       currentX += (targetX - currentX) * ease;
       currentY += (targetY - currentY) * ease;
@@ -118,13 +127,26 @@ export const CustomCursor: React.FC = () => {
 
   return (
     <div
-      ref={circleRef}
+      ref={cursorRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[9999] h-5 w-5 rounded-full bg-white mix-blend-difference opacity-0"
+      className="pointer-events-none fixed left-0 top-0 z-[9999] isolate opacity-0"
       style={{
-        transition: 'opacity 140ms ease, width 160ms ease, height 160ms ease',
+        width: '22px',
+        height: '22px',
+        transition: 'opacity 140ms ease',
         willChange: 'transform, opacity',
       }}
-    />
+    >
+      {/* Halftone dither offset shadow matching site buttons & speech bubbles */}
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          background: DITHER_BG,
+          transform: 'translate(3px, 3px)',
+        }}
+      />
+      {/* Consistent crisp white circle with black border */}
+      <span className="absolute inset-0 rounded-full bg-[#fbfbf8] border-2 border-[#0b0b0c] shadow-[0_2px_6px_rgba(11,11,12,0.18)]" />
+    </div>
   );
 };

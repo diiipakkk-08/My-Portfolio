@@ -12,19 +12,22 @@ import { ExternalLink } from 'lucide-react';
 
 const PROJECT_BUBBLES = {
   kavach: [
-    { eyebrow: 'The Problem', text: 'Photos and files silently leak GPS coordinates and hidden metadata.', highlight: 'GPS metadata' },
-    { eyebrow: 'Architecture', text: 'Strips EXIF location tags and inspects every file before it leaves your device.', highlight: 'EXIF before device' },
-    { eyebrow: 'On-Device AI', text: 'Local Ollama vision checks catch sensitive leaks with zero cloud latency.', highlight: 'Ollama zero cloud' },
+    { eyebrow: '01 · The Problem', text: 'Unknown sites and hidden file metadata silently compromise privacy every day.', highlight: 'silently compromise privacy' },
+    { eyebrow: '02 · How I Solved It', text: 'Built a local-first extension that strips EXIF tags and flags risks before anything leaves your device.', highlight: 'local-first before anything' },
+    { eyebrow: '03 · Tech Stack', text: 'Browser extension, client-side metadata parser, and local Ollama vision AI.', highlight: 'Ollama vision AI' },
+    { eyebrow: '04 · The Impact', text: 'Installed in my own browser and used daily to keep every upload safe.', highlight: 'used daily safe' },
   ],
   campus: [
-    { eyebrow: 'Hyperlocal Commerce', text: 'Built for university students to buy, sell, and trade safely within campus.', highlight: 'university students safely' },
-    { eyebrow: 'Trust & Auth', text: 'Institutional email verification keeps every listing strictly student-only.', highlight: 'verification student-only' },
-    { eyebrow: 'Real-Time Flow', text: 'Direct peer-to-peer chat lets buyers and sellers close deals in minutes.', highlight: 'peer-to-peer minutes' },
+    { eyebrow: '01 · The Problem', text: 'Students struggled to sell old books, gear, and engineering essentials across campus.', highlight: 'old books engineering' },
+    { eyebrow: '02 · How I Solved It', text: 'Built a verified student-only platform to list items, discover deals, and chat directly.', highlight: 'verified student-only chat' },
+    { eyebrow: '03 · Tech Stack', text: 'React web app with institutional email auth and real-time peer-to-peer messaging.', highlight: 'React peer-to-peer messaging' },
+    { eyebrow: '04 · The Impact', text: 'Adopted across my entire college campus — 100+ active students and 50+ trades.', highlight: 'entire college 100+ 50+' },
   ],
   learnopia: [
-    { eyebrow: 'Focus Learning', text: 'Distraction-free LMS bringing focused coursework into one calm workspace.', highlight: 'Distraction-free calm' },
-    { eyebrow: 'Cross-Platform Sync', text: 'React 19 + Capacitor delivers smooth native Android sync out of the box.', highlight: 'React Capacitor Android' },
-    { eyebrow: 'Offline Ready', text: 'Designed for continuous study sessions even on spotty campus connections.', highlight: 'continuous offline' },
+    { eyebrow: '01 · The Problem', text: 'Scattered study materials and constant distractions broke student focus across devices.', highlight: 'Scattered distractions focus' },
+    { eyebrow: '02 · How I Solved It', text: 'Created a calm, distraction-free workspace that keeps coursework synced even offline.', highlight: 'calm synced offline' },
+    { eyebrow: '03 · Tech Stack', text: 'React 19 + Capacitor for seamless web-to-native Android course syncing.', highlight: 'React Capacitor Android' },
+    { eyebrow: '04 · The Impact', text: 'Used by my entire batch to stay focused and keep notes synced everywhere.', highlight: 'entire batch synced' },
   ],
 };
 
