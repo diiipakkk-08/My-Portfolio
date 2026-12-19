@@ -91,7 +91,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, []);
 
-  const mobileAvatarSide: 'left' | 'right' = side;
+  const mobileAvatarSide = side;
 
   useEffect(() => {
     if (prefersReducedMotion) {

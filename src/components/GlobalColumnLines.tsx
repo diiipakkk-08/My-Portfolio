@@ -5,9 +5,9 @@ import React from 'react';
  * - Mobile (< 768px): 4 evenly spaced columns
  * - Tablet (768px - 1023px): 8 evenly spaced columns
  * - Desktop (>= 1024px): 12 evenly spaced columns
- * Uses balanced neutral translucent ink/gray strokes (no mix-blend-difference) so lines
- * stay crisply visible on EVERY section background: Ink Blue, Warm Paper, Deep Forest,
- * Warm Marigold, and Ink Charcoal.
+ * Noticeable alternating consecutive column shades (dark tint vs light wash) + crisp
+ * neutral gray dividers so bands stay clearly differentiated on EVERY background:
+ * Ink Blue, Warm Paper, Campus Marketplace, Deep Forest, Warm Marigold, and Ink Charcoal.
  */
 export const GlobalColumnLines: React.FC = () => {
   const noiseSvg = encodeURIComponent(
@@ -20,7 +20,6 @@ export const GlobalColumnLines: React.FC = () => {
     </svg>`
   );
 
-  // 12 vertical strips total: 4 visible on mobile, 8 on tablet, 12 on desktop
   const cols = Array.from({ length: 12 }, (_, i) => i);
 
   return (
@@ -32,15 +31,16 @@ export const GlobalColumnLines: React.FC = () => {
         {cols.map((i) => {
           const visibilityClass =
             i >= 8 ? 'hidden lg:block' : i >= 4 ? 'hidden md:block' : 'block';
-          const isTinted = i % 2 === 0;
+          const isDarkBand = i % 2 === 0;
           return (
             <div
               key={i}
-              className={`${visibilityClass} h-full border-r last:border-r-0 ${
-                isTinted ? 'bg-neutral-500/[0.035]' : 'bg-transparent'
-              }`}
+              className={`${visibilityClass} h-full border-r last:border-r-0`}
               style={{
-                borderColor: 'rgba(128, 128, 134, 0.22)',
+                backgroundColor: isDarkBand
+                  ? 'rgba(18, 18, 22, 0.085)'
+                  : 'rgba(255, 255, 255, 0.045)',
+                borderColor: 'rgba(128, 128, 134, 0.28)',
               }}
             />
           );

@@ -94,7 +94,7 @@ export const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="relative w-full overflow-x-clip bg-[#141416] font-sans antialiased selection:bg-[#F4C430] selection:text-black">
+    <div className="relative w-full overflow-x-clip bg-[#141416] font-body antialiased selection:bg-[#F4C430] selection:text-black">
       <GlobalColumnLines />
       {/* Dynamic Header */}
       <Navbar activeSection={activeSection} onNavigate={scrollToSection} />
@@ -134,20 +134,27 @@ export const App: React.FC = () => {
         <div className="sticky top-0 min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
           <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
-            <div className="hidden md:block md:col-span-4 h-full" />
+            <div className="hidden md:block md:col-span-5 h-full" />
 
             {/* Right Text with Scroll Word Reveal driven strictly by pinned progress */}
-            <div className="md:col-span-8 space-y-6">
+            <div className="md:col-span-7 space-y-6 pb-[32svh] md:pb-0">
               <ScrollWordReveal
                 progress={introProgress}
                 text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
-                className="text-[1.7rem] sm:text-4xl md:text-5xl font-black tracking-tight leading-[1.16]"
+                className="text-[1.7rem] sm:text-4xl md:text-5xl font-body font-semibold tracking-tight leading-[1.16]"
+                wordClassName={(_, index) =>
+                  index === 1 || index === 5 || index === 9 || index === 10
+                    ? 'font-display'
+                    : index >= 11
+                      ? 'font-accent'
+                      : 'font-body'
+                }
               />
               <div
                 className="transition-opacity duration-200"
                 style={{ opacity: Math.min(1, Math.max(0, (introProgress - 0.6) / 0.4)) }}
               >
-                <p className="text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
+                <p className="font-body text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
                   Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
                 </p>
               </div>

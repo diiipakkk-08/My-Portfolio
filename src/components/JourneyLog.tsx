@@ -5,7 +5,6 @@ export interface JourneyEntry {
   line: string;
 }
 
-// 7 concise milestones so 3-4 points remain clearly visible together at once
 const DEFAULT_ENTRIES: JourneyEntry[] = [
   {
     heading: 'First Day',
@@ -47,10 +46,11 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * Tall fixed-line scrolling Journey section:
- * - Multiple entries (3–4) stay visible simultaneously along a tall fixed vertical line.
- * - Tighter vertical spacing (20% per step) so the screen never feels empty.
- * - Avatar sits on the RIGHT side; timeline & headings sit clearly on the LEFT/CENTER.
+ * Mirrored RIGHT-side scrolling Journey section:
+ * - Avatar stays on the LEFT (morphs from the #all-work circular badge into the full
+ *   cutout /avatars/journey.png while scrolling through this pinned section).
+ * - Vertical line & right-aligned milestones sit cleanly on the RIGHT side.
+ * - Generous spacing (29% per step) so milestones breathe clearly on screen.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -101,7 +101,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
 
   const count = entries.length;
   const span = Math.max(count - 1, 1);
-  const sectionHeightSv = Math.max(240, 120 + count * 38);
+  const sectionHeightSv = Math.max(290, 140 + count * 44);
 
   return (
     <section
@@ -112,41 +112,41 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
       className="relative w-full bg-[#132E2B] text-[#F7F5EE]"
     >
       <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-5 sm:px-8 md:px-16 py-10 md:py-14 overflow-hidden">
-        {/* Heading top-left */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl">
+        {/* Heading top-right (mirrors timeline side; leaves LEFT side open for cutout) */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl flex justify-end">
           <h2
             id={`${id}-heading`}
-            className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight"
+            className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-right"
           >
             Journey
           </h2>
         </div>
 
-        {/* Tall fixed-length timeline on LEFT/CENTER — leaves right side open for new Journey cutout */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
-          <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-8">
-            {/* Fixed tall vertical line */}
+        {/* Mirrored tall fixed-length timeline on RIGHT side */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-end">
+          <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pl-2 md:pl-8">
+            {/* Fixed tall vertical line on RIGHT edge */}
             <div
               aria-hidden="true"
-              className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
+              className="absolute right-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
             />
 
             {/* Soft top & bottom fade masks */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
             />
 
             {entries.map((entry, idx) => {
-              // Tight spacing (~21% step) keeps 3-4 milestones visible simultaneously
-              const stepPct = 21;
+              // Increased vertical gap (29% per step) so entries breathe cleanly
+              const stepPct = 29;
               const centerOffset = (idx - progress * span) * stepPct;
               const rel = 50 + centerOffset;
-              const distFromCenter = Math.abs(rel - 50) / 48;
+              const distFromCenter = Math.abs(rel - 50) / 50;
               const focus = prefersReducedMotion ? 1 : clamp(1 - distFromCenter, 0, 1);
               const smooth = focus * focus * (3 - 2 * focus);
               const blur = prefersReducedMotion ? 0 : (1 - smooth) * 3.8;
@@ -162,22 +162,22 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                     transform: `translate3d(0, -50%, 0) scale(${(0.96 + smooth * 0.04).toFixed(3)})`,
                     willChange: prefersReducedMotion ? 'auto' : 'top, opacity, filter, transform',
                   }}
-                  className="absolute inset-x-0 flex items-center gap-5 sm:gap-7 pl-[1px]"
+                  className="absolute inset-x-0 flex items-center justify-end gap-5 sm:gap-7 pr-[1px] text-right"
                 >
+                  <div className="min-w-0 max-w-md">
+                    <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
+                      {entry.heading}
+                    </h3>
+                    <p className="mt-1 font-body text-sm sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
+                      {entry.line}
+                    </p>
+                  </div>
                   <span
                     aria-hidden="true"
                     className={`shrink-0 h-5 w-5 rounded-full border-2 border-[#132E2B] transition-colors duration-200 ${
                       smooth > 0.58 ? 'bg-[#F4C430]' : 'bg-[#F7F5EE]/55'
                     }`}
                   />
-                  <div className="min-w-0 max-w-md">
-                    <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
-                      {entry.heading}
-                    </h3>
-                    <p className="mt-0.5 font-body text-sm sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
-                      {entry.line}
-                    </p>
-                  </div>
                 </div>
               );
             })}

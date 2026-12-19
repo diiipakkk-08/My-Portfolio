@@ -6,6 +6,7 @@ interface ScrollWordRevealProps {
   className?: string;
   activeClassName?: string;
   inactiveClassName?: string;
+  wordClassName?: (word: string, index: number) => string;
 }
 
 export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
@@ -14,6 +15,7 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
   className = '',
   activeClassName = 'text-neutral-950 font-black opacity-100',
   inactiveClassName = 'text-neutral-300 font-bold opacity-30',
+  wordClassName,
 }) => {
   const containerRef = useRef<HTMLHeadingElement>(null);
   const [internalProgress, setInternalProgress] = useState<number>(0);
@@ -52,7 +54,7 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
         return (
           <span
             key={i}
-            className={`transition-colors duration-200 inline-block transform ${
+            className={`transition-colors duration-200 inline-block transform ${wordClassName?.(word, i) ?? ''} ${
               isActive ? activeClassName : inactiveClassName
             }`}
           >

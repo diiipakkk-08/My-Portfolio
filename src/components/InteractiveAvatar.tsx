@@ -113,13 +113,13 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   journey: {
     key: 'journey', src: '/avatars/journey.png', alt: 'Deepak sharing his journey',
-    side: 'right', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
+    side: 'left', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
   },
   connect: {
     key: 'connect',
     src: '/avatars/connect.png',
     alt: 'Deepak waving in Connect section',
-    side: 'left',
+    side: 'right',
     isCircular: false,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
@@ -169,9 +169,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     const heroW = clamp(vw * 0.78, 285, 355);
     const heroH = clamp(vh * 0.42, 300, 390);
 
-    // Pointing-UP cutout on the RIGHT side of the white Intro section
-    const introW = clamp(vw * 0.62, 225, 280);
-    const introH = clamp(vh * 0.33, 235, 300);
+    const introW = clamp(vw * 0.78, 275, 355);
+    const introH = clamp(vh * 0.42, 300, 390);
 
     // Enlarged narrator cutouts in project chapters (#kavach, #campus, #learnopia)
     const projW = clamp(vw * 0.52, 185, 235);
@@ -196,14 +195,13 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       case 'intro':
         return {
           x: 4,
-          bottomOffset: -16,
+          bottomOffset: 24,
           width: introW,
           height: introH,
           circleFactor: 0,
         };
       case 'kavach':
       case 'learnopia':
-      case 'journey':
         return {
           x: vw - projW + 10, bottomOffset: -14, width: projW, height: projH, circleFactor: 0,
         };
@@ -215,6 +213,10 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
           height: projH,
           circleFactor: 0,
         };
+      case 'journey':
+        return {
+          x: 4, bottomOffset: -14, width: heroW * 0.85, height: heroH * 0.9, circleFactor: 0,
+        };
       case 'all-work':
         return {
           x: 14,
@@ -225,7 +227,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: 2,
+          x: vw - connectW - sideMargin,
           bottomOffset: -18,
           width: connectW,
           height: connectH,
@@ -238,8 +240,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
   const HIDDEN_BOTTOM = -24;
   const heroW = isTablet ? clamp(vw * 0.42, 300, 420) : clamp(vw * 0.43, 400, 610);
   const heroH = isTablet ? clamp(vh * 0.52, 340, 480) : clamp(vh * 0.66, 380, 620);
-  const introW = isTablet ? clamp(vw * 0.28, 220, 300) : clamp(vw * 0.29, 290, 420);
-  const introH = isTablet ? clamp(vh * 0.40, 260, 380) : clamp(vh * 0.51, 310, 470);
+  const introW = isTablet ? clamp(vw * 0.40, 285, 400) : clamp(vw * 0.41, 390, 590);
+  const introH = isTablet ? clamp(vh * 0.51, 340, 480) : clamp(vh * 0.64, 380, 600);
   const projW = isTablet ? clamp(vw * 0.24, 200, 270) : clamp(vw * 0.25, 260, 365);
   const projH = isTablet ? clamp(vh * 0.36, 240, 340) : clamp(vh * 0.43, 275, 405);
   const connectW = isTablet ? clamp(vw * 0.26, 220, 290) : clamp(vw * 0.28, 285, 400);
@@ -260,14 +262,13 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     case 'intro':
       return {
         x: sideMargin,
-        bottomOffset: HIDDEN_BOTTOM,
+        bottomOffset: 28,
         width: introW,
         height: introH,
         circleFactor: 0,
       };
     case 'kavach':
     case 'learnopia':
-    case 'journey':
       return {
         x: vw - projW - sideMargin, bottomOffset: HIDDEN_BOTTOM, width: projW, height: projH, circleFactor: 0,
       };
@@ -279,6 +280,11 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         height: projH,
         circleFactor: 0,
       };
+    case 'journey':
+      return {
+        x: sideMargin, bottomOffset: HIDDEN_BOTTOM,
+        width: introW, height: introH, circleFactor: 0,
+      };
     case 'all-work':
       return {
         x: Math.max(24, sideMargin),
@@ -289,7 +295,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'connect':
       return {
-        x: sideMargin,
+        x: vw - connectW - sideMargin,
         bottomOffset: HIDDEN_BOTTOM,
         width: connectW,
         height: connectH,
@@ -364,6 +370,14 @@ function computeScrubState(vw: number, vh: number, fallbackSection: SectionKey):
       toKey = next.id;
       t = 0;
     }
+  }
+
+  // Keep the call badge until Journey pins, then expand it in place.
+  const journey = rects.find(({ id }) => id === 'journey');
+  if (journey && journey.rect.top <= vh * 0.92 && journey.rect.top >= -vh * 0.4) {
+    fromKey = 'all-work';
+    toKey = 'journey';
+    t = smoothstep(-journey.rect.top / (vh * 0.4));
   }
 
   const fromLayout = getLayoutForSection(fromKey, vw, vh);
@@ -469,7 +483,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
   const { layout, weights, dominant, bubbleVisibility } = scrub;
   const activeConfig = AVATAR_CONFIGS[dominant];
   const circleFactor = layout.circleFactor;
-  const isCircular = circleFactor > 0.5;
 
   const isConnectSideBubble = isMobile && dominant === 'connect';
   const isRightSide = activeConfig.side === 'right';
@@ -695,7 +708,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
                   willChange: prefersReducedMotion ? 'auto' : 'opacity, transform',
                 }}
                 className={`absolute inset-0 h-full w-full select-none ${
-                  item.isCircular && isCircular
+                  item.isCircular
                     ? 'object-cover object-top scale-[1.06]'
                     : 'object-contain object-bottom'
                 }`}
