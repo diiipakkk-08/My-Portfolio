@@ -75,7 +75,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'kavach',
     src: '/avatars/kavach.png',
     alt: 'Deepak talking about Kavach 2.0',
-    side: 'left',
+    side: 'right',
     isCircular: false,
     accentColor: '#0e6a9b',
     tiltDeg: 1.4,
@@ -95,7 +95,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     key: 'learnopia',
     src: '/avatars/learnopia.png',
     alt: 'Deepak talking about LearnOpia',
-    side: 'left',
+    side: 'right',
     isCircular: false,
     accentColor: '#90661f',
     tiltDeg: 1.4,
@@ -112,14 +112,14 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
     words: [],
   },
   journey: {
-    key: 'journey', src: '/avatars/intro.png', alt: 'Deepak sharing his journey',
-    side: 'left', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
+    key: 'journey', src: '/avatars/journey.png', alt: 'Deepak sharing his journey',
+    side: 'right', isCircular: false, accentColor: '#F4C430', tiltDeg: 0, words: [],
   },
   connect: {
     key: 'connect',
     src: '/avatars/connect.png',
     alt: 'Deepak waving in Connect section',
-    side: 'right',
+    side: 'left',
     isCircular: false,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
@@ -204,6 +204,9 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       case 'kavach':
       case 'learnopia':
       case 'journey':
+        return {
+          x: vw - projW + 10, bottomOffset: -14, width: projW, height: projH, circleFactor: 0,
+        };
       case 'campus':
         return {
           x: -10,
@@ -222,7 +225,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: vw - connectW - 2,
+          x: 2,
           bottomOffset: -18,
           width: connectW,
           height: connectH,
@@ -265,6 +268,9 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     case 'kavach':
     case 'learnopia':
     case 'journey':
+      return {
+        x: vw - projW - sideMargin, bottomOffset: HIDDEN_BOTTOM, width: projW, height: projH, circleFactor: 0,
+      };
     case 'campus':
       return {
         x: sideMargin,
@@ -283,7 +289,7 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'connect':
       return {
-        x: vw - connectW - Math.max(sideMargin, vw * 0.035),
+        x: sideMargin,
         bottomOffset: HIDDEN_BOTTOM,
         width: connectW,
         height: connectH,
@@ -666,10 +672,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
             // - Intro uses the pointing-UP cutout
             // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
             const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up-left.png' : item.src;
-            const flipX =
-              isMobile && (item.key === 'kavach' || item.key === 'campus' || item.key === 'learnopia')
-                ? -1
-                : 1;
+            const flipX = isMobile && item.key === 'campus' ? -1 : 1;
             const imgScale = 0.96 + w * 0.04;
             return (
               <img

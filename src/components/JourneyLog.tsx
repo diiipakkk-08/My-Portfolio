@@ -5,22 +5,35 @@ export interface JourneyEntry {
   line: string;
 }
 
+// 7 concise milestones so 3-4 points remain clearly visible together at once
 const DEFAULT_ENTRIES: JourneyEntry[] = [
   {
-    heading: 'First Year',
-    line: 'Found my people and stepped up as Class Rep.',
+    heading: 'First Day',
+    line: 'Walked into college curious and ready to build.',
+  },
+  {
+    heading: 'Class Rep',
+    line: 'Made close friends early and started leading the room.',
+  },
+  {
+    heading: 'First Code',
+    line: 'Shipped small tools that solved everyday student friction.',
   },
   {
     heading: 'Rough Patch',
-    line: 'Skipped lectures, drifted, then learned to reset.',
+    line: 'Skipped lectures, drifted briefly, then hit reset.',
   },
   {
-    heading: 'Campus Tools',
-    line: 'Built a marketplace and tracker my friends actually used.',
+    heading: 'Campus Market',
+    line: 'Built a peer marketplace so nothing useful went wasted.',
+  },
+  {
+    heading: 'LearnOpia',
+    line: 'Made distraction-free playlists and an offline attendance tracker.',
   },
   {
     heading: 'Shipping Live',
-    line: 'Moved from side projects to real production systems.',
+    line: 'Now building production web apps and mentoring peers.',
   },
 ];
 
@@ -34,11 +47,10 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * Fixed-height sticky scrolling Journey section:
- * - "Journey" heading stays top-left; avatar sits on the LEFT side.
- * - Vertical line stays FIXED in length on the RIGHT side.
- * - Headings & 1-line notes sit to the LEFT of the line & dots.
- * - As you scroll down, entries glide UP along the fixed line, blurring at top and bottom.
+ * Tall fixed-line scrolling Journey section:
+ * - Multiple entries (3–4) stay visible simultaneously along a tall fixed vertical line.
+ * - Tighter vertical spacing (20% per step) so the screen never feels empty.
+ * - Avatar sits on the RIGHT side; timeline & headings sit clearly on the LEFT/CENTER.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -88,8 +100,8 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   }, [prefersReducedMotion]);
 
   const count = entries.length;
-  // Scroll track gives comfortable pacing for every milestone to glide through
-  const sectionHeightSv = Math.max(220, 120 + count * 52);
+  const span = Math.max(count - 1, 1);
+  const sectionHeightSv = Math.max(240, 120 + count * 38);
 
   return (
     <section
@@ -99,8 +111,8 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
       style={{ minHeight: `${sectionHeightSv}svh` }}
       className="relative w-full bg-[#132E2B] text-[#F7F5EE]"
     >
-      <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-5 sm:px-8 md:px-16 py-12 md:py-16 overflow-hidden">
-        {/* Top-left heading */}
+      <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-5 sm:px-8 md:px-16 py-10 md:py-14 overflow-hidden">
+        {/* Heading top-left */}
         <div className="relative z-20 mx-auto w-full max-w-7xl">
           <h2
             id={`${id}-heading`}
@@ -110,35 +122,35 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </h2>
         </div>
 
-        {/* Fixed-height scroll window: line on RIGHT, headings & dots to the LEFT */}
-        <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-end">
-          <div className="relative w-full max-w-xl h-[56svh] md:h-[60svh] overflow-hidden">
-            {/* Fixed-length vertical line on the RIGHT edge */}
+        {/* Tall fixed-length timeline on LEFT/CENTER — leaves right side open for new Journey cutout */}
+        <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
+          <div className="relative w-full max-w-xl h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-8">
+            {/* Fixed tall vertical line */}
             <div
               aria-hidden="true"
-              className="absolute right-2.5 top-4 bottom-4 w-[1.5px] bg-[#F7F5EE]/30"
+              className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
             />
 
-            {/* Top & bottom soft gradient masks */}
+            {/* Soft top & bottom fade masks */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
             />
 
-            {/* Moving entries driven by scroll progress */}
             {entries.map((entry, idx) => {
-              const span = Math.max(count - 1, 1);
-              // Relative vertical position in percentage (50 = dead center of the fixed line)
-              const rel = (idx / span - progress) * (count * 38) + 50;
-              const distFromCenter = Math.abs(rel - 50) / 42;
+              // Tight spacing (~21% step) keeps 3-4 milestones visible simultaneously
+              const stepPct = 21;
+              const centerOffset = (idx - progress * span) * stepPct;
+              const rel = 50 + centerOffset;
+              const distFromCenter = Math.abs(rel - 50) / 48;
               const focus = prefersReducedMotion ? 1 : clamp(1 - distFromCenter, 0, 1);
               const smooth = focus * focus * (3 - 2 * focus);
-              const blur = prefersReducedMotion ? 0 : (1 - smooth) * 5;
-              const opacity = prefersReducedMotion ? 1 : clamp(smooth * 1.15, 0, 1);
+              const blur = prefersReducedMotion ? 0 : (1 - smooth) * 3.8;
+              const opacity = prefersReducedMotion ? 1 : clamp(0.18 + smooth * 0.82, 0.14, 1);
 
               return (
                 <div
@@ -147,35 +159,30 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                     top: `${rel.toFixed(2)}%`,
                     opacity,
                     filter: blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none',
-                    transform: `translate3d(0, -50%, 0) scale(${(0.95 + smooth * 0.05).toFixed(3)})`,
+                    transform: `translate3d(0, -50%, 0) scale(${(0.96 + smooth * 0.04).toFixed(3)})`,
                     willChange: prefersReducedMotion ? 'auto' : 'top, opacity, filter, transform',
                   }}
-                  className="absolute inset-x-0 right-0 flex items-center justify-end gap-5 sm:gap-7 pr-[1px]"
+                  className="absolute inset-x-0 flex items-center gap-5 sm:gap-7 pl-[1px]"
                 >
-                  <div className="text-right max-w-sm">
-                    <h3 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
-                      {entry.heading}
-                    </h3>
-                    <p className="mt-1 font-body text-sm sm:text-base text-[#F7F5EE]/75 leading-snug">
-                      {entry.line}
-                    </p>
-                  </div>
-
-                  {/* Dot anchored directly onto the fixed RIGHT vertical line */}
                   <span
                     aria-hidden="true"
                     className={`shrink-0 h-5 w-5 rounded-full border-2 border-[#132E2B] transition-colors duration-200 ${
-                      smooth > 0.55 ? 'bg-[#F4C430]' : 'bg-[#F7F5EE]/50'
+                      smooth > 0.58 ? 'bg-[#F4C430]' : 'bg-[#F7F5EE]/55'
                     }`}
                   />
+                  <div className="min-w-0 max-w-md">
+                    <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
+                      {entry.heading}
+                    </h3>
+                    <p className="mt-0.5 font-body text-sm sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
+                      {entry.line}
+                    </p>
+                  </div>
                 </div>
               );
             })}
           </div>
         </div>
-
-        {/* Breathing room on the bottom-left for the narrator cutout */}
-        <div className="h-24 md:h-28" aria-hidden="true" />
       </div>
     </section>
   );

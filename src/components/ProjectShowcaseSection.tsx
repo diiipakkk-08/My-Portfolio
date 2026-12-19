@@ -435,7 +435,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             <div>
               <h3
                 id={`${id}-heading`}
-                className="font-display text-[2.15rem] font-black tracking-tight leading-[1.02]"
+                className="font-display text-[2.15rem] tracking-tight leading-[1.02]"
               >
                 {title}
               </h3>
@@ -492,7 +492,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3
                 id={`${id}-heading`}
-                className="font-display text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"
+                className="font-display text-4xl sm:text-5xl md:text-6xl tracking-tight"
               >
                 {title}
               </h3>

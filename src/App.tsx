@@ -166,7 +166,7 @@ export const App: React.FC = () => {
         mockupSrc="/projects/kavach.png"
         mockupAlt="Kavach 2.0 Project Mockup"
         mockupFrameClass="border border-white/10 bg-neutral-950/60"
-        side="left"
+        side="right"
         accentColor="#0e6a9b"
         bubbles={PROJECT_BUBBLES.kavach}
       />
@@ -196,7 +196,7 @@ export const App: React.FC = () => {
         mockupSrc="/projects/learnopia.png"
         mockupAlt="LearnOpia Mockup"
         mockupFrameClass="border border-black/10 bg-white"
-        side="left"
+        side="right"
         accentColor="#90661f"
         bubbles={PROJECT_BUBBLES.learnopia}
       />

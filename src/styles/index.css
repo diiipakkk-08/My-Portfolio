@@ -42,9 +42,23 @@ button:focus-visible {
   }
 }
 
-.font-display, h1, h2, h3 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-feature-settings: "ss01" on;
+@font-face {
+  font-family: 'DeepakChamferSans';
+  src: url('/fonts/DeepakChamferSans.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.font-display {
+  font-family: 'DeepakChamferSans', sans-serif;
+  font-weight: 700;
+}
+
+.font-accent {
+  font-family: 'Syne', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
 }
 
 .font-mono {
