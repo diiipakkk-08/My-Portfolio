@@ -83,7 +83,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   campus: {
     key: 'campus',
-    src: '/avatars/campus-right.png',
+    src: '/avatars/campus.png',
     alt: 'Deepak talking about Campus Marketplace',
     side: 'left',
     isCircular: false,
@@ -117,8 +117,8 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   connect: {
     key: 'connect',
-    src: '/avatars/connect-salute.png',
-    alt: 'Deepak giving a two-finger salute',
+    src: '/avatars/connect.png',
+    alt: 'Deepak working at his laptop and looking toward the camera',
     side: 'right',
     isCircular: false,
     accentColor: '#2261e9',

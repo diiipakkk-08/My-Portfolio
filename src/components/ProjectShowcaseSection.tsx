@@ -190,7 +190,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       }
     >
       <div
-        className={`rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
+        className={`relative z-20 rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
       >
         <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
           <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
@@ -489,7 +489,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
               side === 'left' ? 'md:col-start-5' : 'md:col-start-1'
             }`}
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <h3
                 id={`${id}-heading`}
                 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight"

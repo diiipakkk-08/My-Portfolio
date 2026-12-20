@@ -56,7 +56,7 @@ const ImageOverlayTile: React.FC<{
       onMouseLeave={() => setHovered(false)}
       onTouchStart={() => setHovered(true)}
       onTouchEnd={() => setHovered(false)}
-      className={`group relative block overflow-hidden rounded-2xl bg-[#141416] shadow-[0_14px_34px_rgba(20,20,22,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] ${slotClass}`}
+      className={`group relative z-20 block overflow-hidden rounded-2xl bg-[#141416] shadow-[0_14px_34px_rgba(20,20,22,0.14)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] ${slotClass}`}
     >
       <img
         src={project.image}
@@ -85,7 +85,7 @@ const ImageOverlayTile: React.FC<{
         className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
       />
 
-      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-[#F7F5EE] flex items-end justify-between gap-3">
+      <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-5 text-[#F7F5EE] flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-lg sm:text-2xl font-bold tracking-tight leading-tight">
             {project.title}
