@@ -1,13 +1,12 @@
 /**
- * Zero-dependency Web Audio API warm, audible mechanical keystroke synthesizer.
- * - Louder balanced volume so it reads clearly at normal device volume.
- * - Slower throttle (125ms min gap) so scrolling never sounds frantic or machine-gunned.
- * - Respects browser autoplay rules and persisted localStorage mute toggle.
+ * Zero-dependency Web Audio API soft tactile laptop-key sound synthesizer.
+ * Clean, subtle low-passed wooden pop (like a modern chiclet/soft tactile switch),
+ * throttled to 135ms so scrolling always sounds calm and refined.
  */
 const STORAGE_KEY = 'deepak_portfolio_sound_enabled';
 
 let audioCtx: AudioContext | null = null;
-let noiseBuffer: AudioBuffer | null = null;
+let clickBuffer: AudioBuffer | null = null;
 let lastTickMs = 0;
 
 export function isSoundEnabled(): boolean {
@@ -28,7 +27,7 @@ export function setSoundEnabled(enabled: boolean): void {
   }
   if (enabled) {
     ensureContext();
-    playKeyTick(1.05, true);
+    playKeyTick(1.0, true);
   }
 }
 
@@ -44,26 +43,23 @@ function ensureContext(): AudioContext | null {
   if (audioCtx.state === 'suspended') {
     audioCtx.resume().catch(() => {});
   }
-  if (!noiseBuffer && audioCtx) {
-    const len = Math.floor(audioCtx.sampleRate * 0.04);
+  if (!clickBuffer && audioCtx) {
+    const len = Math.floor(audioCtx.sampleRate * 0.014);
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) {
-      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      // Very tight decaying impulse for a soft tactile tap (zero hiss)
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
     }
-    noiseBuffer = buf;
+    clickBuffer = buf;
   }
   return audioCtx;
 }
 
-/**
- * Plays one warm, crisp, clearly audible tactile mechanical keystroke tick.
- * Throttled to 125ms minimum spacing for a calm, natural typing pace.
- */
 export function playKeyTick(pitchBoost = 1, force = false): void {
   if (!force && !isSoundEnabled()) return;
   const nowMs = performance.now();
-  if (!force && nowMs - lastTickMs < 125) return;
+  if (!force && nowMs - lastTickMs < 135) return;
   lastTickMs = nowMs;
 
   const ctx = ensureContext();
@@ -71,38 +67,37 @@ export function playKeyTick(pitchBoost = 1, force = false): void {
 
   const t = ctx.currentTime;
 
-  // 1) Tactile low-mid switch thock body
+  // Soft damped sine pluck (clean wooden body)
   const osc = ctx.createOscillator();
   const bodyGain = ctx.createGain();
-  osc.type = 'triangle';
-  const baseFreq = (175 + Math.random() * 40) * pitchBoost;
+  osc.type = 'sine';
+  const baseFreq = (145 + Math.random() * 25) * pitchBoost;
   osc.frequency.setValueAtTime(baseFreq, t);
-  osc.frequency.exponentialRampToValueAtTime(58, t + 0.038);
+  osc.frequency.exponentialRampToValueAtTime(62, t + 0.028);
 
-  bodyGain.gain.setValueAtTime(0.24, t);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.046);
+  bodyGain.gain.setValueAtTime(0.22, t);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.032);
 
   osc.connect(bodyGain);
   bodyGain.connect(ctx.destination);
   osc.start(t);
-  osc.stop(t + 0.05);
+  osc.stop(t + 0.035);
 
-  // 2) Crisp mechanical keycap transient click (filtered short noise burst)
-  if (noiseBuffer) {
-    const noise = ctx.createBufferSource();
-    noise.buffer = noiseBuffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.setValueAtTime(1900 + Math.random() * 500, t);
-    filter.Q.setValueAtTime(1.1, t);
+  // Subtle low-passed keycap tap
+  if (clickBuffer) {
+    const src = ctx.createBufferSource();
+    src.buffer = clickBuffer;
+    const lpf = ctx.createBiquadFilter();
+    lpf.type = 'lowpass';
+    lpf.frequency.setValueAtTime(920 + Math.random() * 220, t);
 
-    const clickGain = ctx.createGain();
-    clickGain.gain.setValueAtTime(0.22, t);
-    clickGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.024);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.32, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.015);
 
-    noise.connect(filter);
-    filter.connect(clickGain);
-    clickGain.connect(ctx.destination);
-    noise.start(t);
+    src.connect(lpf);
+    lpf.connect(g);
+    g.connect(ctx.destination);
+    src.start(t);
   }
 }

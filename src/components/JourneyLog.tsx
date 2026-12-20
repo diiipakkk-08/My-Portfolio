@@ -17,37 +17,37 @@ const DEFAULT_ENTRIES: JourneyEntry[] = [
   },
   {
     heading: 'Class Rep',
-    line: 'Made close friends early and started leading the room.',
+    line: 'Made friends early and led the room.',
     bubble: 'Stepped up as class rep and learned to lead people early.',
     highlight: 'lead people',
   },
   {
     heading: 'First Code',
-    line: 'Shipped small tools that solved everyday student friction.',
+    line: 'Shipped small tools for everyday friction.',
     bubble: 'Shipped my first small tools to fix real student friction.',
     highlight: 'student friction',
   },
   {
     heading: 'Rough Patch',
-    line: 'Skipped lectures, drifted briefly, then hit reset.',
+    line: 'Drifted briefly, paused, then hit reset.',
     bubble: 'Hit a rough patch, paused, and reset with sharper focus.',
     highlight: 'sharper focus',
   },
   {
     heading: 'Campus Market',
-    line: 'Built a peer marketplace so nothing useful went wasted.',
+    line: 'Peer marketplace so nothing useful went wasted.',
     bubble: 'Built Campus Marketplace so useful gear never went wasted.',
     highlight: 'Campus Marketplace',
   },
   {
     heading: 'LearnOpia',
-    line: 'Made distraction-free playlists and an offline attendance tracker.',
+    line: 'Distraction-free playlists and attendance tracking.',
     bubble: 'Built LearnOpia to keep focus clean across playlists and classes.',
     highlight: 'LearnOpia focus',
   },
   {
     heading: 'Shipping Live',
-    line: 'Now building production web apps and mentoring peers.',
+    line: 'Production web apps and mentoring peers.',
     bubble: 'Now shipping live web apps and helping other builders grow.',
     highlight: 'live web apps',
   },
@@ -66,12 +66,11 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * Journey section with circular badge on the RIGHT:
- * - Desktop: Circular badge (showing two-finger salute /avatars/connect-salute.png) sits
- *   bottom-right; scrolling dither-shadow thought boxes rise upward cleanly ABOVE the circle.
- * - Mobile: Small compact circular badge on the bottom-right; crisp readable thought box
- *   appears cleanly on the LEFT side of the circle (zero overlap).
- * - Calm, audible typing ticks trigger cleanly once per milestone transition.
+ * Journey section matching ProjectShowcaseSection's scale & thought-box style:
+ * - NO circle here — full-size /avatars/journey.png cutout sits on the RIGHT (same scale as project sections).
+ * - BIGGER milestone headings, SMALLER concise description lines.
+ * - Full-size ProjectShowcaseSection dither-shadow thought boxes (max-w-sm) cleanly to the LEFT
+ *   of the cutout on desktop, and readable above/left of the cutout on mobile.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
@@ -127,7 +126,6 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   const activeIdx = clamp(Math.round(exactIdx), 0, count - 1);
   const sectionHeightSv = Math.max(320, 150 + count * 50);
 
-  // Calm typing ticks (at most 3 gentle ticks per milestone entry)
   useEffect(() => {
     const dist = Math.abs(exactIdx - activeIdx);
     const step = Math.floor((1 - clamp(dist / 0.5, 0, 1)) * 3);
@@ -157,9 +155,9 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </h2>
         </div>
 
-        {/* Timeline on LEFT side (desktop & tablet) */}
+        {/* Timeline on LEFT side — BIGGER headings, SMALLER description lines */}
         <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
-          <div className="relative w-full max-w-[60%] sm:max-w-md lg:max-w-lg h-[56svh] md:h-[72svh] overflow-hidden pr-2 md:pr-6">
+          <div className="relative w-full max-w-[65%] sm:max-w-md lg:max-w-lg h-[58svh] md:h-[72svh] overflow-hidden pr-2 md:pr-6">
             <div
               aria-hidden="true"
               className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
@@ -202,10 +200,10 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                     }`}
                   />
                   <div className="min-w-0 max-w-md">
-                    <h3 className="font-display text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
+                    <h3 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-[#F7F5EE] leading-[1.02]">
                       {entry.heading}
                     </h3>
-                    <p className="mt-0.5 font-body text-xs sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
+                    <p className="mt-1 font-body text-[11px] sm:text-xs md:text-[13px] text-[#F7F5EE]/72 leading-snug">
                       {entry.line}
                     </p>
                   </div>
@@ -215,20 +213,20 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* DESKTOP: scrolling thought box stack cleanly ABOVE the RIGHT circular badge */}
+        {/* Full-size ProjectShowcaseSection-style scrolling thought boxes (LEFT of RIGHT cutout) */}
         <div
           aria-hidden="true"
-          className="hidden md:block pointer-events-none absolute right-[5%] lg:right-[7%] bottom-[270px] h-[340px] w-[320px] z-30 overflow-hidden"
+          className="hidden md:block pointer-events-none absolute right-[25%] lg:right-[24%] inset-y-0 w-full max-w-sm z-40 overflow-hidden"
         >
           {entries.map((entry, idx) => {
             const delta = idx - exactIdx;
-            if (!prefersReducedMotion && Math.abs(delta) > 1.35) return null;
+            if (!prefersReducedMotion && Math.abs(delta) > 1.3) return null;
             if (prefersReducedMotion && idx !== activeIdx) return null;
 
             const focus = prefersReducedMotion ? 1 : clamp(1 - Math.abs(delta) / 0.9, 0, 1);
             const smooth = focus * focus * (3 - 2 * focus);
-            const yOffsetPx = prefersReducedMotion ? 0 : delta * 150;
-            const blur = prefersReducedMotion ? 0 : (1 - smooth) * 4;
+            const yOffsetPx = prefersReducedMotion ? 0 : delta * 175;
+            const blur = prefersReducedMotion ? 0 : (1 - smooth) * 4.5;
             const scale = prefersReducedMotion ? 1 : 0.94 + smooth * 0.06;
             const highlightLower = (entry.highlight ?? '').toLowerCase();
             const words = entry.bubble.split(/\s+/);
@@ -237,7 +235,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
               <div
                 key={`db-${entry.heading}`}
                 style={{
-                  top: '50%',
+                  top: '46%',
                   opacity: smooth,
                   filter: blur > 0.15 ? `blur(${blur.toFixed(2)}px)` : 'none',
                   transform: `translate3d(0, calc(-50% + ${yOffsetPx.toFixed(1)}px), 0) scale(${scale.toFixed(3)})`,
@@ -248,14 +246,21 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                 <div
                   aria-hidden="true"
                   style={{ background: DITHER_BG, transform: 'translate(6px, 6px)' }}
-                  className="absolute inset-0 -z-20 rounded-[22px]"
+                  className="absolute inset-0 -z-20 rounded-[24px]"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 -z-10 rounded-[22px] bg-[#F7F5EE]"
+                  className="absolute inset-0 -z-10 rounded-[24px] bg-[#F7F5EE]"
                 />
-                <div className="px-5 py-4 text-left">
-                  <p className="font-body text-base font-semibold leading-snug text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]">
+                <div className="px-6 py-5 text-left">
+                  <p
+                    style={{
+                      fontSize: 'clamp(1.05rem, 1.45vw, 1.35rem)',
+                      lineHeight: 1.2,
+                      letterSpacing: '-0.02em',
+                    }}
+                    className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
+                  >
                     {words.map((word, wIdx) => {
                       const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
                       const isHl = clean.length > 2 && highlightLower.includes(clean);
@@ -274,26 +279,25 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                 <span
                   aria-hidden="true"
                   style={{
-                    left: '58%',
-                    top: 'calc(100% - 2px)',
-                    width: '22px',
-                    height: '14px',
+                    right: '-11px',
+                    bottom: '22px',
+                    width: '14px',
+                    height: '18px',
                     background: DITHER_BG,
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                    transform: 'translate(calc(-50% + 5px), 5px)',
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                    transform: 'translate(5px, 5px)',
                   }}
                   className="absolute -z-20 pointer-events-none"
                 />
                 <span
                   aria-hidden="true"
                   style={{
-                    left: '58%',
-                    top: 'calc(100% - 2px)',
-                    width: '22px',
-                    height: '14px',
+                    right: '-11px',
+                    bottom: '22px',
+                    width: '14px',
+                    height: '18px',
                     backgroundColor: '#F7F5EE',
-                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
-                    transform: 'translateX(-50%)',
+                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
                   }}
                   className="absolute -z-10 pointer-events-none"
                 />
@@ -302,55 +306,34 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           })}
         </div>
 
-        {/* MOBILE: crisp readable thought box cleanly on the LEFT of the small RIGHT circle */}
+        {/* MOBILE: Full-width readable thought box on the LEFT of the RIGHT-side cutout */}
         <div
           key={`mb-${activeIdx}`}
-          className="md:hidden relative z-30 flex items-center justify-between gap-3 pt-3 pb-1"
+          className="md:hidden relative z-40 max-w-[66%] pb-3 isolate"
         >
-          <div className="relative flex-1 isolate max-w-[calc(100%-96px)]">
-            <div
-              aria-hidden="true"
-              style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
-              className="absolute inset-0 -z-20 rounded-[18px]"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 -z-10 rounded-[18px] bg-[#F7F5EE]"
-            />
-            <p className="px-3.5 py-2.5 font-body text-xs font-semibold leading-snug text-[#141416]">
-              {entries[activeIdx]?.bubble}
-            </p>
-            <span
-              aria-hidden="true"
-              style={{
-                right: '-9px',
-                top: '50%',
-                width: '12px',
-                height: '14px',
-                backgroundColor: '#F7F5EE',
-                clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                transform: 'translateY(-50%)',
-              }}
-              className="absolute -z-10 pointer-events-none"
-            />
-          </div>
-
-          {/* Small compact mobile circular badge */}
-          <div className="shrink-0 h-20 w-20 rounded-full border-[3px] border-[#F7F5EE] bg-[#1B4FD8] overflow-hidden shadow-lg">
-            <img
-              src="/avatars/connect-salute.png"
-              alt="Deepak salute pose"
-              className="h-full w-full object-cover object-top scale-110"
-            />
-          </div>
-        </div>
-
-        {/* DESKTOP: Right-side circular badge with two-finger salute cutout */}
-        <div className="hidden md:flex absolute right-[5%] lg:right-[8%] bottom-10 z-30 h-52 w-52 lg:h-56 lg:w-56 items-center justify-center rounded-full border-4 border-[#F7F5EE] bg-[#1B4FD8] overflow-hidden shadow-2xl">
-          <img
-            src="/avatars/connect-salute.png"
-            alt="Deepak two-finger salute pose"
-            className="h-full w-full object-cover object-top scale-110"
+          <div
+            aria-hidden="true"
+            style={{ background: DITHER_BG, transform: 'translate(5px, 5px)' }}
+            className="absolute inset-0 -z-20 rounded-[20px]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 -z-10 rounded-[20px] bg-[#F7F5EE]"
+          />
+          <p className="px-4 py-3.5 font-body text-sm font-semibold leading-snug text-[#141416]">
+            {entries[activeIdx]?.bubble}
+          </p>
+          <span
+            aria-hidden="true"
+            style={{
+              right: '-10px',
+              bottom: '20px',
+              width: '13px',
+              height: '16px',
+              backgroundColor: '#F7F5EE',
+              clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+            }}
+            className="absolute -z-10 pointer-events-none"
           />
         </div>
       </div>

@@ -83,7 +83,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   campus: {
     key: 'campus',
-    src: '/avatars/campus.png',
+    src: '/avatars/campus-right.png',
     alt: 'Deepak talking about Campus Marketplace',
     side: 'left',
     isCircular: false,
@@ -103,8 +103,8 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   'all-work': {
     key: 'all-work',
-    src: '/avatars/journey.png',
-    alt: 'Deepak video-call badge',
+    src: '/avatars/connect-salute.png',
+    alt: 'Deepak giving a two-finger salute',
     side: 'left',
     isCircular: true,
     accentColor: '#2261e9',
@@ -117,16 +117,13 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   connect: {
     key: 'connect',
-    src: '/avatars/about.png',
-    alt: 'Deepak waving hello',
+    src: '/avatars/connect-salute.png',
+    alt: 'Deepak giving a two-finger salute',
     side: 'right',
-    isCircular: true,
+    isCircular: false,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
-    words: [
-      { text: 'Got' }, { text: 'a' }, { text: 'project?' },
-      { text: "Let's" }, { text: 'talk.', accent: true },
-    ],
+    words: [],
   },
 };
 
@@ -211,8 +208,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'journey':
         return {
-          x: vw - heroW * 0.85 - sideMargin, bottomOffset: -14,
-          width: heroW * 0.85, height: heroH * 0.9, circleFactor: 0,
+          x: vw - projW + 10, bottomOffset: -14,
+          width: projW, height: projH, circleFactor: 0,
         };
       case 'all-work':
         return {
@@ -224,11 +221,11 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         };
       case 'connect':
         return {
-          x: vw - saluteW - sideMargin,
+          x: (vw - saluteW) / 2,
           bottomOffset: 0,
           width: saluteW,
           height: saluteW,
-          circleFactor: 1,
+          circleFactor: 0,
         };
     }
   }
@@ -277,8 +274,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
       };
     case 'journey':
       return {
-        x: vw - introW - sideMargin, bottomOffset: HIDDEN_BOTTOM,
-        width: introW, height: introH, circleFactor: 0,
+        x: vw - projW - sideMargin, bottomOffset: HIDDEN_BOTTOM,
+        width: projW, height: projH, circleFactor: 0,
       };
     case 'all-work':
       return {
@@ -295,8 +292,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
         x: vw - saluteW - sideMargin,
         bottomOffset: 0,
         width: saluteW,
-        height: saluteW,
-        circleFactor: 1,
+        height: saluteW * 0.78,
+        circleFactor: 0,
       };
       }
   }
@@ -521,8 +518,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
-  if (dominant === 'journey') return null;
-
   return (
     <div style={outerStyle} className="select-none touch-none pointer-events-none">
         {/* Live webcam dot strictly in All Work circular badge */}
@@ -677,7 +672,6 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
             // - Intro uses the pointing-UP cutout
             // - Project cutouts mirror horizontally so he always looks/points TOWARD the text bubble
             const imgSrc = isMobile && item.key === 'intro' ? '/avatars/intro-up-left.png' : item.src;
-            const flipX = isMobile && item.key === 'campus' ? -1 : 1;
             const imgScale = 0.96 + w * 0.04;
             return (
               <img
@@ -691,12 +685,8 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
                 style={{
                   opacity: w,
                   transform: prefersReducedMotion
-                    ? flipX === -1
-                      ? 'scaleX(-1)'
-                      : 'none'
-                    : `translate3d(0, ${((1 - w) * 8).toFixed(1)}px, 0) scale(${(
-                        imgScale * flipX
-                      ).toFixed(3)}, ${imgScale.toFixed(3)})`,
+                    ? 'none'
+                    : `translate3d(0, ${((1 - w) * 8).toFixed(1)}px, 0) scale(${imgScale.toFixed(3)})`,
                   willChange: prefersReducedMotion ? 'auto' : 'opacity, transform',
                 }}
                 className={`absolute inset-0 h-full w-full select-none ${

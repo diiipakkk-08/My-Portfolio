@@ -110,7 +110,7 @@ export const App: React.FC = () => {
         id="about"
         className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-start md:items-end md:pb-24 px-6 md:px-16"
       >
-        <div className="relative z-20 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end pt-24 md:pt-28">
+        <div className="relative z-20 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end md:pt-28">
           {/* Left Column: Massive Tagline */}
           <div className="w-full md:col-span-7 flex flex-col justify-end md:pr-8 z-10">
             <Reveal variant="blur-in" delay={150} duration={850}>
@@ -260,14 +260,14 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative h-[100svh] overflow-hidden w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-8 md:pt-16"
+        className="relative min-h-[100svh] overflow-hidden w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-8 md:pt-16"
       >
-        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center px-6 md:px-16 pb-[30svh] md:pb-12">
+        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center px-6 md:px-16 pb-[52svh] md:pb-12">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
               <h2 className="font-display text-[2.35rem] sm:text-6xl md:text-8xl font-black tracking-tight leading-none text-white">
-                Got a project?
+                Got a project? Let’s talk.
               </h2>
             </Reveal>
 
