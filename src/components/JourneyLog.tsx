@@ -66,18 +66,19 @@ function clamp(v: number, min: number, max: number) {
 }
 
 /**
- * LEFT-side scrolling Journey section:
- * - Cutout sits on the RIGHT (/avatars/journey.png).
- * - Each milestone's dither-shadow thought box genuinely SCROLLS UPWARD from below,
- *   pauses crisp at center-left of the cutout, and exits upward as the next bubble
- *   enters from below! Triggers subtle typing sound ticks when new words reveal.
+ * Journey section with circular badge on the RIGHT:
+ * - Desktop: Circular badge (showing two-finger salute /avatars/connect-salute.png) sits
+ *   bottom-right; scrolling dither-shadow thought boxes rise upward cleanly ABOVE the circle.
+ * - Mobile: Small compact circular badge on the bottom-right; crisp readable thought box
+ *   appears cleanly on the LEFT side of the circle (zero overlap).
+ * - Calm, audible typing ticks trigger cleanly once per milestone transition.
  */
 export const JourneyLog: React.FC<JourneyLogProps> = ({
   entries = DEFAULT_ENTRIES,
   id = 'journey',
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const lastWordTickRef = useRef<string>('');
+  const lastStepTickRef = useRef<string>('');
   const [progress, setProgress] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -126,13 +127,13 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
   const activeIdx = clamp(Math.round(exactIdx), 0, count - 1);
   const sectionHeightSv = Math.max(320, 150 + count * 50);
 
-  // Subtle typing sound tick as active words reveal on scroll
+  // Calm typing ticks (at most 3 gentle ticks per milestone entry)
   useEffect(() => {
     const dist = Math.abs(exactIdx - activeIdx);
-    const revealBucket = Math.floor((1 - clamp(dist / 0.5, 0, 1)) * 5);
-    const key = `${activeIdx}:${revealBucket}`;
-    if (key !== lastWordTickRef.current && dist < 0.45 && progress > 0.01 && progress < 0.99) {
-      lastWordTickRef.current = key;
+    const step = Math.floor((1 - clamp(dist / 0.5, 0, 1)) * 3);
+    const key = `${activeIdx}:${step}`;
+    if (key !== lastStepTickRef.current && dist < 0.4 && progress > 0.02 && progress < 0.98) {
+      lastStepTickRef.current = key;
       playKeyTick();
     }
   }, [activeIdx, exactIdx, progress]);
@@ -145,7 +146,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
       style={{ minHeight: `${sectionHeightSv}svh` }}
       className="relative w-full bg-[#132E2B] text-[#F7F5EE]"
     >
-      <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-5 sm:px-8 md:px-16 py-10 md:py-14 overflow-hidden">
+      <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between px-4 sm:px-8 md:px-16 py-8 md:py-12 overflow-hidden">
         {/* Heading top-left */}
         <div className="relative z-20 mx-auto w-full max-w-7xl">
           <h2
@@ -156,20 +157,20 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </h2>
         </div>
 
-        {/* Tall fixed-length timeline on LEFT side */}
+        {/* Timeline on LEFT side (desktop & tablet) */}
         <div className="relative z-20 mx-auto w-full max-w-7xl flex-1 flex items-center justify-start">
-          <div className="relative w-full max-w-md lg:max-w-lg h-[70svh] md:h-[74svh] overflow-hidden pr-2 md:pr-6">
+          <div className="relative w-full max-w-[60%] sm:max-w-md lg:max-w-lg h-[56svh] md:h-[72svh] overflow-hidden pr-2 md:pr-6">
             <div
               aria-hidden="true"
               className="absolute left-2.5 top-2 bottom-2 w-[1.5px] bg-[#F7F5EE]/32"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-[#132E2B] to-transparent z-10"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#132E2B] to-transparent z-10"
             />
 
             {entries.map((entry, idx) => {
@@ -192,19 +193,19 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                     transform: `translate3d(0, -50%, 0) scale(${(0.96 + smooth * 0.04).toFixed(3)})`,
                     willChange: prefersReducedMotion ? 'auto' : 'top, opacity, filter, transform',
                   }}
-                  className="absolute inset-x-0 flex items-center gap-5 sm:gap-7 pl-[1px]"
+                  className="absolute inset-x-0 flex items-center gap-3 sm:gap-6 pl-[1px]"
                 >
                   <span
                     aria-hidden="true"
-                    className={`shrink-0 h-5 w-5 rounded-full border-2 border-[#132E2B] transition-colors duration-200 ${
+                    className={`shrink-0 h-4 w-4 sm:h-5 sm:w-5 rounded-full border-2 border-[#132E2B] transition-colors duration-200 ${
                       smooth > 0.58 ? 'bg-[#F4C430]' : 'bg-[#F7F5EE]/55'
                     }`}
                   />
                   <div className="min-w-0 max-w-md">
-                    <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
+                    <h3 className="font-display text-lg sm:text-2xl md:text-3xl font-bold tracking-tight text-[#F7F5EE] leading-tight">
                       {entry.heading}
                     </h3>
-                    <p className="mt-1 font-body text-sm sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
+                    <p className="mt-0.5 font-body text-xs sm:text-[15px] text-[#F7F5EE]/75 leading-snug">
                       {entry.line}
                     </p>
                   </div>
@@ -214,28 +215,27 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
           </div>
         </div>
 
-        {/* Scrolling stack of thought boxes to the LEFT of the RIGHT-side cutout (z-40) */}
+        {/* DESKTOP: scrolling thought box stack cleanly ABOVE the RIGHT circular badge */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-4 sm:left-auto sm:right-[30%] md:right-[29%] lg:right-[27%] inset-y-0 z-40 w-[235px] sm:w-[270px] md:w-[310px] overflow-hidden"
+          className="hidden md:block pointer-events-none absolute right-[5%] lg:right-[7%] bottom-[270px] h-[340px] w-[320px] z-30 overflow-hidden"
         >
           {entries.map((entry, idx) => {
-            const delta = idx - exactIdx; // > 0 below, 0 active center, < 0 above
+            const delta = idx - exactIdx;
             if (!prefersReducedMotion && Math.abs(delta) > 1.35) return null;
             if (prefersReducedMotion && idx !== activeIdx) return null;
 
-            const focus = prefersReducedMotion ? 1 : clamp(1 - Math.abs(delta) / 0.92, 0, 1);
+            const focus = prefersReducedMotion ? 1 : clamp(1 - Math.abs(delta) / 0.9, 0, 1);
             const smooth = focus * focus * (3 - 2 * focus);
-            const yOffsetPx = prefersReducedMotion ? 0 : delta * 175;
-            const blur = prefersReducedMotion ? 0 : (1 - smooth) * 4.5;
-            const scale = prefersReducedMotion ? 1 : 0.93 + smooth * 0.07;
-            const wordProgress = prefersReducedMotion ? 1 : clamp(0.25 + smooth * 0.95, 0, 1);
+            const yOffsetPx = prefersReducedMotion ? 0 : delta * 150;
+            const blur = prefersReducedMotion ? 0 : (1 - smooth) * 4;
+            const scale = prefersReducedMotion ? 1 : 0.94 + smooth * 0.06;
             const highlightLower = (entry.highlight ?? '').toLowerCase();
             const words = entry.bubble.split(/\s+/);
 
             return (
               <div
-                key={`b-${entry.heading}`}
+                key={`db-${entry.heading}`}
                 style={{
                   top: '50%',
                   opacity: smooth,
@@ -247,37 +247,22 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
               >
                 <div
                   aria-hidden="true"
-                  style={{
-                    background: DITHER_BG,
-                    transform: 'translate(6px, 6px)',
-                  }}
-                  className="absolute inset-0 -z-20 rounded-[20px] md:rounded-[24px]"
+                  style={{ background: DITHER_BG, transform: 'translate(6px, 6px)' }}
+                  className="absolute inset-0 -z-20 rounded-[22px]"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 -z-10 rounded-[20px] md:rounded-[24px] bg-[#F7F5EE]"
+                  className="absolute inset-0 -z-10 rounded-[22px] bg-[#F7F5EE]"
                 />
-                <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
-                  <p
-                    style={{
-                      fontSize: 'clamp(0.95rem, 1.3vw, 1.18rem)',
-                      lineHeight: 1.22,
-                      letterSpacing: '-0.02em',
-                    }}
-                    className="font-body font-semibold text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]"
-                  >
+                <div className="px-5 py-4 text-left">
+                  <p className="font-body text-base font-semibold leading-snug text-[#141416] flex flex-wrap gap-x-[0.26em] gap-y-[0.06em]">
                     {words.map((word, wIdx) => {
-                      const threshold = wIdx / Math.max(words.length, 1);
-                      const wordAlpha = clamp((wordProgress - threshold * 0.72) / 0.28, 0.22, 1);
                       const clean = word.toLowerCase().replace(/[^a-z0-9-]/g, '');
                       const isHl = clean.length > 2 && highlightLower.includes(clean);
                       return (
                         <span
                           key={wIdx}
-                          style={{
-                            color: isHl ? '#1B4FD8' : '#141416',
-                            opacity: wordAlpha,
-                          }}
+                          style={{ color: isHl ? '#1B4FD8' : '#141416' }}
                           className="inline-block"
                         >
                           {word}
@@ -289,31 +274,84 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                 <span
                   aria-hidden="true"
                   style={{
-                    right: '-11px',
-                    bottom: '22px',
-                    width: '14px',
-                    height: '18px',
+                    left: '58%',
+                    top: 'calc(100% - 2px)',
+                    width: '22px',
+                    height: '14px',
                     background: DITHER_BG,
-                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                    transform: 'translate(5px, 5px)',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    transform: 'translate(calc(-50% + 5px), 5px)',
                   }}
                   className="absolute -z-20 pointer-events-none"
                 />
                 <span
                   aria-hidden="true"
                   style={{
-                    right: '-11px',
-                    bottom: '22px',
-                    width: '14px',
-                    height: '18px',
+                    left: '58%',
+                    top: 'calc(100% - 2px)',
+                    width: '22px',
+                    height: '14px',
                     backgroundColor: '#F7F5EE',
-                    clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                    clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                    transform: 'translateX(-50%)',
                   }}
                   className="absolute -z-10 pointer-events-none"
                 />
               </div>
             );
           })}
+        </div>
+
+        {/* MOBILE: crisp readable thought box cleanly on the LEFT of the small RIGHT circle */}
+        <div
+          key={`mb-${activeIdx}`}
+          className="md:hidden relative z-30 flex items-center justify-between gap-3 pt-3 pb-1"
+        >
+          <div className="relative flex-1 isolate max-w-[calc(100%-96px)]">
+            <div
+              aria-hidden="true"
+              style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
+              className="absolute inset-0 -z-20 rounded-[18px]"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -z-10 rounded-[18px] bg-[#F7F5EE]"
+            />
+            <p className="px-3.5 py-2.5 font-body text-xs font-semibold leading-snug text-[#141416]">
+              {entries[activeIdx]?.bubble}
+            </p>
+            <span
+              aria-hidden="true"
+              style={{
+                right: '-9px',
+                top: '50%',
+                width: '12px',
+                height: '14px',
+                backgroundColor: '#F7F5EE',
+                clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
+                transform: 'translateY(-50%)',
+              }}
+              className="absolute -z-10 pointer-events-none"
+            />
+          </div>
+
+          {/* Small compact mobile circular badge */}
+          <div className="shrink-0 h-20 w-20 rounded-full border-[3px] border-[#F7F5EE] bg-[#1B4FD8] overflow-hidden shadow-lg">
+            <img
+              src="/avatars/connect-salute.png"
+              alt="Deepak salute pose"
+              className="h-full w-full object-cover object-top scale-110"
+            />
+          </div>
+        </div>
+
+        {/* DESKTOP: Right-side circular badge with two-finger salute cutout */}
+        <div className="hidden md:flex absolute right-[5%] lg:right-[8%] bottom-10 z-30 h-52 w-52 lg:h-56 lg:w-56 items-center justify-center rounded-full border-4 border-[#F7F5EE] bg-[#1B4FD8] overflow-hidden shadow-2xl">
+          <img
+            src="/avatars/connect-salute.png"
+            alt="Deepak two-finger salute pose"
+            className="h-full w-full object-cover object-top scale-110"
+          />
         </div>
       </div>
     </section>

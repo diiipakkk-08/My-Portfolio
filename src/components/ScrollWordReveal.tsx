@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { playKeyTick } from '../lib/typingSound';
 
 interface ScrollWordRevealProps {
   text: string;
@@ -45,6 +46,13 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
 
   const p = externalProgress !== undefined ? externalProgress : internalProgress;
   const words = text.split(' ');
+  const revealedCount = Math.min(words.length, Math.ceil(Math.max(0, p) * words.length));
+  const previousCount = useRef(revealedCount);
+
+  useEffect(() => {
+    if (revealedCount > previousCount.current) playKeyTick();
+    previousCount.current = revealedCount;
+  }, [revealedCount]);
 
   return (
     <h2 ref={containerRef} className={`${className} flex flex-wrap gap-x-3.5 gap-y-2 select-none`}>

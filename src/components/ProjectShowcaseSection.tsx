@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play } from 'lucide-react';
+import { playKeyTick } from '../lib/typingSound';
 
 export interface TourBubbleItem {
   eyebrow?: string;
@@ -76,6 +77,17 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     bubbles.map(() => ({ opacity: 1, blur: 0, scale: 1, wordProgress: 1, tilt: 0 }))
   );
   const [stageProgress, setStageProgress] = useState(0);
+  const revealedWords = useRef<number[]>([]);
+
+  useEffect(() => {
+    const counts = bubbleStates.map((state, index) =>
+      Math.floor(state.wordProgress * (bubbles[index]?.text.split(/s+/).length ?? 0))
+    );
+    if (!prefersReducedMotion && counts.some((count, index) => count > (revealedWords.current[index] ?? count))) {
+      playKeyTick();
+    }
+    revealedWords.current = counts;
+  }, [bubbleStates, bubbles, prefersReducedMotion]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,7 +103,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     };
   }, []);
 
-  const mobileAvatarSide: 'left' | 'right' = id === 'campus' ? 'right' : 'left';
+  const mobileAvatarSide: 'left' | 'right' = id === 'campus' ? 'left' : 'right';
 
   useEffect(() => {
     if (prefersReducedMotion) {

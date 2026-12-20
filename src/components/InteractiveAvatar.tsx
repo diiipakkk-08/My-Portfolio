@@ -103,7 +103,7 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   'all-work': {
     key: 'all-work',
-    src: '/avatars/all-work.png',
+    src: '/avatars/journey.png',
     alt: 'Deepak video-call badge',
     side: 'left',
     isCircular: true,
@@ -117,10 +117,10 @@ const AVATAR_CONFIGS: Record<SectionKey, AvatarConfig> = {
   },
   connect: {
     key: 'connect',
-    src: '/avatars/connect-salute.png',
-    alt: 'Deepak giving a two-finger salute',
+    src: '/avatars/about.png',
+    alt: 'Deepak waving hello',
     side: 'right',
-    isCircular: false,
+    isCircular: true,
     accentColor: '#2261e9',
     tiltDeg: 1.2,
     words: [
@@ -176,7 +176,6 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     // Larger circular video-call cam view in #all-work
     const workBadge = clamp(vw * 0.40, 152, 182);
     const saluteW = clamp(vw * 0.78, 260, 355);
-    const saluteH = clamp(vh * 0.40, 230, 370);
 
     // Larger waving cutout on the RIGHT side of #connect
 
@@ -228,8 +227,8 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
           x: vw - saluteW - sideMargin,
           bottomOffset: 0,
           width: saluteW,
-          height: saluteH,
-          circleFactor: 0,
+          height: saluteW,
+          circleFactor: 1,
         };
     }
   }
@@ -292,13 +291,12 @@ function getLayoutForSection(key: SectionKey, vw: number, vh: number): PoseLayou
     case 'connect':
       {
       const saluteW = isTablet ? clamp(vw * 0.36, 260, 390) : clamp(vw * 0.40, 380, 580);
-      const saluteH = isTablet ? clamp(vh * 0.48, 300, 460) : clamp(vh * 0.55, 340, 540);
       return {
         x: vw - saluteW - sideMargin,
         bottomOffset: 0,
         width: saluteW,
-        height: saluteH,
-        circleFactor: 0,
+        height: saluteW,
+        circleFactor: 1,
       };
       }
   }
@@ -488,7 +486,7 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
         : '32% 100%';
   const borderRadiusPx = circleFactor > 0.01 ? `${Math.round(circleFactor * 50)}%` : '0px';
 
-  const showSpeechBubble = activeConfig.words.length > 0 && circleFactor < 0.25;
+  const showSpeechBubble = activeConfig.words.length > 0 && (circleFactor < 0.25 || dominant === 'connect');
 
   const outerStyle: React.CSSProperties = {
     position: 'fixed',
@@ -523,10 +521,12 @@ export const InteractiveAvatar: React.FC<InteractiveAvatarProps> = ({ activeSect
     transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1)',
   };
 
+  if (dominant === 'journey') return null;
+
   return (
     <div style={outerStyle} className="select-none touch-none pointer-events-none">
         {/* Live webcam dot strictly in All Work circular badge */}
-        {circleFactor > 0.35 && (
+        {circleFactor > 0.35 && dominant !== 'connect' && (
           <span
             aria-hidden="true"
             style={{ opacity: clamp((circleFactor - 0.35) / 0.65, 0, 1) }}
