@@ -50,11 +50,11 @@ export const App: React.FC = () => {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('deepak@bppimt.ac.in');
+      await navigator.clipboard.writeText('deepak.shaw.btech@gmail.com');
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2500);
     } catch {
-      window.location.href = 'mailto:deepak@bppimt.ac.in';
+      window.location.href = 'mailto:deepak.shaw.btech@gmail.com';
     }
   };
 
@@ -143,22 +143,28 @@ export const App: React.FC = () => {
             <div className="md:col-span-7 space-y-6 pb-[32svh] md:pb-0">
               <ScrollWordReveal
                 progress={introProgress}
-                text="I build focused web architectures, offline-first security tools, and on-device AI. Engineering for real-world impact."
+                text="I'm Deepak. I build full-stack web application solutions for businesses, innovate, and solve problems — endlessly curious to build and learn new things."
                 className="text-[1.7rem] sm:text-4xl md:text-5xl font-body font-semibold tracking-tight leading-[1.16]"
-                wordClassName={(_, index) =>
-                  index === 1 || index === 5 || index === 9 || index === 10
-                    ? 'font-display'
-                    : index >= 11
-                      ? 'font-accent'
-                      : 'font-body'
-                }
+                wordClassName={(word, index) => {
+                  const clean = word.toLowerCase().replace(/[^a-z-]/g, '');
+                  if (
+                    clean === 'deepak' ||
+                    clean === 'full-stack' ||
+                    clean === 'solutions' ||
+                    clean === 'innovate' ||
+                    clean === 'solve'
+                  ) {
+                    return 'font-display';
+                  }
+                  return index >= 15 ? 'font-accent' : 'font-body';
+                }}
               />
               <div
                 className="transition-opacity duration-200"
                 style={{ opacity: Math.min(1, Math.max(0, (introProgress - 0.6) / 0.4)) }}
               >
                 <p className="font-body text-base sm:text-lg md:text-xl text-neutral-500 font-medium leading-relaxed max-w-2xl pt-2">
-                  Computer Science undergraduate at BPPIMT, Kolkata. Dedicated to software reliability, privacy by design, and shipping high-conviction products.
+                  Computer Science major at BPPIMT, Kolkata — dedicated to solving real-world problems and building scalable solutions for businesses.
                 </p>
               </div>
             </div>
@@ -175,8 +181,16 @@ export const App: React.FC = () => {
         href="https://github.com/diiipakkk-08/Kavach"
         buttonClass="bg-white text-neutral-950 hover:bg-[#FFE600]"
         mockupSrc="/projects/kavach.png"
-        mockupAlt="Kavach 2.0 Project Mockup"
-        mockupFrameClass="border border-white/10 bg-neutral-950/60"
+        mockupAlt="Kavach 2.0 Project Cover"
+        dualShowcase={{
+          variant: 'phoneLeft',
+          desktopClips: ['/showcases/kavach-desktop-1.mp4', '/showcases/kavach-desktop-2.mp4'],
+          desktopPosters: ['/showcases/kavach-desktop-1-poster.webp', '/showcases/kavach-desktop-2-poster.webp'],
+          mobileClips: ['/showcases/kavach-mobile-1.mp4', '/showcases/kavach-mobile-2.mp4'],
+          mobilePosters: ['/showcases/kavach-mobile-1-poster.webp', '/showcases/kavach-mobile-2-poster.webp'],
+          mobileNotchPaddingTop: '4.8%',
+          mobileBgColor: '#00682d',
+        }}
         side="right"
         accentColor="#0e6a9b"
         bubbles={PROJECT_BUBBLES.kavach}
@@ -191,8 +205,16 @@ export const App: React.FC = () => {
         href="https://github.com/diiipakkk-08"
         buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
         mockupSrc="/projects/campus.png"
-        mockupAlt="Campus Marketplace Mockup"
-        mockupFrameClass="border border-black/10 bg-white"
+        mockupAlt="Campus Marketplace Project Cover"
+        dualShowcase={{
+          variant: 'phoneRight',
+          desktopClips: ['/showcases/campus-market-desktop-1.mp4', '/showcases/campus-market-desktop-2.mp4'],
+          desktopPosters: ['/showcases/campus-market-desktop-1-poster.webp', '/showcases/campus-market-desktop-2-poster.webp'],
+          mobileClips: ['/showcases/campus-market-mobile-1.mp4', '/showcases/campus-market-mobile-2.mp4'],
+          mobilePosters: ['/showcases/campus-market-mobile-1-poster.webp', '/showcases/campus-market-mobile-2-poster.webp'],
+          mobileNotchPaddingTop: '4.8%',
+          mobileBgColor: '#ebf0f7',
+        }}
         side="left"
         accentColor="#762ed2"
         bubbles={PROJECT_BUBBLES.campus}
@@ -207,8 +229,16 @@ export const App: React.FC = () => {
         href="https://github.com/diiipakkk-08"
         buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
         mockupSrc="/projects/learnopia.png"
-        mockupAlt="LearnOpia Mockup"
-        mockupFrameClass="border border-black/10 bg-white"
+        mockupAlt="LearnOpia Project Cover"
+        dualShowcase={{
+          variant: 'phoneLeft',
+          desktopClips: ['/showcases/learnopia-desktop-1.mp4', '/showcases/learnopia-desktop-2.mp4'],
+          desktopPosters: ['/showcases/learnopia-desktop-1-poster.webp', '/showcases/learnopia-desktop-2-poster.webp'],
+          mobileClips: ['/showcases/learnopia-mobile-1.mp4', '/showcases/learnopia-mobile-2.mp4'],
+          mobilePosters: ['/showcases/learnopia-mobile-1-poster.webp', '/showcases/learnopia-mobile-2-poster.webp'],
+          mobileNotchPaddingTop: '4.8%',
+          mobileBgColor: '#ffffff',
+        }}
         side="right"
         accentColor="#90661f"
         bubbles={PROJECT_BUBBLES.learnopia}
@@ -220,13 +250,13 @@ export const App: React.FC = () => {
       <AllWorkShowcase
         projects={[
           {
-            title: 'Kavach 2.0',
-            year: '2026',
-            tag: 'Privacy · Local AI',
-            description: 'Inspect sensitive files before they leave your device.',
-            href: 'https://github.com/diiipakkk-08/Kavach',
-            image: '/projects/kavach.png',
-            imageAlt: 'Kavach',
+            title: 'LearnOpia',
+            year: '2025',
+            tag: 'Education · Android sync',
+            description: 'Focused coursework that stays in sync, even offline.',
+            href: 'https://github.com/diiipakkk-08',
+            image: '/projects/learnopia.png',
+            imageAlt: 'LearnOpia',
           },
           {
             title: 'Campus Marketplace',
@@ -238,13 +268,13 @@ export const App: React.FC = () => {
             imageAlt: 'Campus Marketplace',
           },
           {
-            title: 'LearnOpia',
-            year: '2025',
-            tag: 'Education · Android sync',
-            description: 'Focused coursework that stays in sync, even offline.',
-            href: 'https://github.com/diiipakkk-08',
-            image: '/projects/learnopia.png',
-            imageAlt: 'LearnOpia',
+            title: 'Kavach 2.0',
+            year: '2026',
+            tag: 'Privacy · Local AI',
+            description: 'Inspect sensitive files before they leave your device.',
+            href: 'https://github.com/diiipakkk-08/Kavach',
+            image: '/projects/kavach.png',
+            imageAlt: 'Kavach',
           },
         ]}
       />
@@ -282,9 +312,9 @@ export const App: React.FC = () => {
               <div>
                 <button
                   onClick={handleCopyEmail}
-                  className="text-2xl sm:text-4xl md:text-5xl font-black text-white hover:text-[#0047FF] underline underline-offset-8 transition-colors cursor-pointer text-left"
+                  className="text-xl sm:text-4xl md:text-5xl font-black text-white hover:text-[#0047FF] underline underline-offset-8 transition-colors cursor-pointer text-left break-all sm:break-normal"
                 >
-                  deepak@bppimt.ac.in
+                  deepak.shaw.btech@gmail.com
                 </button>
                 {copiedEmail && (
                   <p className="font-mono text-xs text-[#FFE600] mt-2">

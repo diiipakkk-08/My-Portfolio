@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Play } from 'lucide-react';
+import { DualDeviceShowcase, DualDeviceShowcaseProps } from './DualDeviceShowcase';
+import { playKeyTick } from '../lib/typingSound';
 
 export interface TourBubbleItem {
   eyebrow?: string;
@@ -17,14 +19,15 @@ export interface ProjectShowcaseSectionProps {
   title: string;
   href: string;
   buttonClass: string;
-  mockupSrc: string;
-  mockupAlt: string;
+  mockupSrc?: string;
+  mockupAlt?: string;
   mobileMockupSrc?: string;
   mobileMockupAlt?: string;
+  dualShowcase?: Omit<DualDeviceShowcaseProps, 'title'>;
   videoUrl?: string;
   videoThumbSrc?: string;
   videoLabel?: string;
-  mockupFrameClass: string;
+  mockupFrameClass?: string;
   side: 'left' | 'right';
   accentColor: string;
   bubbles: TourBubbleItem[];
@@ -54,10 +57,11 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
   mockupAlt,
   mobileMockupSrc,
   mobileMockupAlt,
+  dualShowcase,
   videoUrl,
   videoThumbSrc,
   videoLabel = 'Watch walkthrough',
-  mockupFrameClass,
+  mockupFrameClass = '',
   side,
   accentColor,
   bubbles,
@@ -76,6 +80,8 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
     bubbles.map(() => ({ opacity: 1, blur: 0, scale: 1, wordProgress: 1, tilt: 0 }))
   );
   const [stageProgress, setStageProgress] = useState(0);
+  const hasMeasuredRef = useRef(false);
+  const revealedWordsRef = useRef<number[]>([]);
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -153,6 +159,31 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
         };
       });
 
+      const nextCounts = nextStates.map((st, idx) => {
+        if (st.opacity <= 0.05) return 0;
+        const words = bubbles[idx]?.text.split(/\s+/).filter(Boolean) ?? [];
+        const total = words.length;
+        if (total === 0) return 0;
+        let lit = 0;
+        for (let wIdx = 0; wIdx < total; wIdx++) {
+          const threshold = wIdx / total;
+          const wordAlpha = clamp((st.wordProgress - threshold * 0.72) / 0.28, 0.24, 1);
+          if (wordAlpha >= 0.45) lit++;
+        }
+        return lit;
+      });
+
+      if (!hasMeasuredRef.current) {
+        hasMeasuredRef.current = true;
+        revealedWordsRef.current = nextCounts;
+      } else {
+        const prevCounts = revealedWordsRef.current;
+        if (nextCounts.some((count, idx) => count > (prevCounts[idx] ?? 0))) {
+          playKeyTick();
+        }
+        revealedWordsRef.current = nextCounts;
+      }
+
       setBubbleStates(nextStates);
     };
 
@@ -166,6 +197,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       }, 140);
     };
 
+    hasMeasuredRef.current = false;
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
@@ -189,63 +221,74 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
           : undefined
       }
     >
-      <div
-        className={`relative z-20 rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
-      >
-        <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
-          <img src={mockupSrc} alt={mockupAlt} className="w-full h-full object-cover object-top" />
-        </div>
-      </div>
-
-      {mobileMockupSrc && (
-        <div
-          className={`absolute z-20 rounded-[1.35rem] bg-[#141416] p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] border border-white/20 ${
-            compact
-              ? 'right-2 -bottom-5 w-[24%] min-w-[78px] max-w-[104px]'
-              : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
-          }`}
-        >
-          <div className="relative z-20 overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
-            <img
-              src={mobileMockupSrc}
-              alt={mobileMockupAlt ?? `${title} mobile view`}
-              className="w-full h-full object-cover object-top"
-            />
-          </div>
-        </div>
-      )}
-
-      {videoUrl && (
-        <a
-          href={videoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Watch ${title} walkthrough video`}
-          className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] rounded-xl ${
-            compact ? 'left-2 -bottom-4 w-[132px]' : 'left-4 md:left-6 -bottom-6 w-[184px] md:w-[208px]'
-          }`}
-        >
+      {dualShowcase ? (
+        <DualDeviceShowcase
+          {...dualShowcase}
+          coverSrc={dualShowcase.coverSrc ?? mockupSrc}
+          coverAlt={dualShowcase.coverAlt ?? mockupAlt}
+          title={title}
+        />
+      ) : (
+        <>
           <div
-            aria-hidden="true"
-            style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
-            className="absolute inset-0 -z-20 rounded-xl"
-          />
-          <div className="relative relative z-20 overflow-hidden rounded-xl border border-black/15 bg-[#141416] aspect-video shadow-xl">
-            <img
-              src={videoThumbSrc ?? mockupSrc}
-              alt=""
-              className="w-full h-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-center p-2">
-              <span className="inline-flex h-8 w-11 md:h-9 md:w-12 items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
-                <Play size={16} fill="currentColor" aria-hidden="true" />
-              </span>
-              <span className="mt-1.5 text-[10px] md:text-[11px] font-bold text-white tracking-tight">
-                {videoLabel}
-              </span>
+            className={`relative z-20 rounded-2xl overflow-hidden shadow-2xl border border-black/15 bg-white ${mockupFrameClass}`}
+          >
+            <div className="aspect-[16/10] w-full overflow-hidden bg-neutral-100">
+              <img src={mockupSrc} alt={mockupAlt ?? title} className="w-full h-full object-cover object-top" />
             </div>
           </div>
-        </a>
+
+          {mobileMockupSrc && (
+            <div
+              className={`absolute z-20 rounded-[1.35rem] bg-[#141416] p-1.5 shadow-[0_20px_48px_rgba(0,0,0,0.42)] border border-white/20 ${
+                compact
+                  ? 'right-2 -bottom-5 w-[24%] min-w-[78px] max-w-[104px]'
+                  : 'right-4 md:right-6 -bottom-8 w-[20%] min-w-[116px] max-w-[162px]'
+              }`}
+            >
+              <div className="relative z-20 overflow-hidden rounded-[1rem] aspect-[9/19] bg-neutral-900">
+                <img
+                  src={mobileMockupSrc}
+                  alt={mobileMockupAlt ?? `${title} mobile view`}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            </div>
+          )}
+
+          {videoUrl && (
+            <a
+              href={videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Watch ${title} walkthrough video`}
+              className={`group absolute z-20 isolate focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4FD8] rounded-xl ${
+                compact ? 'left-2 -bottom-4 w-[132px]' : 'left-4 md:left-6 -bottom-6 w-[184px] md:w-[208px]'
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                style={{ background: DITHER_BG, transform: 'translate(4px, 4px)' }}
+                className="absolute inset-0 -z-20 rounded-xl"
+              />
+              <div className="relative relative z-20 overflow-hidden rounded-xl border border-black/15 bg-[#141416] aspect-video shadow-xl">
+                <img
+                  src={videoThumbSrc ?? mockupSrc}
+                  alt=""
+                  className="w-full h-full object-cover opacity-80 transition-transform duration-300 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent flex flex-col items-center justify-center p-2">
+                  <span className="inline-flex h-8 w-11 md:h-9 md:w-12 items-center justify-center rounded-lg bg-[#FF0000] text-white shadow-lg transition-transform duration-200 group-hover:scale-110">
+                    <Play size={16} fill="currentColor" aria-hidden="true" />
+                  </span>
+                  <span className="mt-1.5 text-[10px] md:text-[11px] font-bold text-white tracking-tight">
+                    {videoLabel}
+                  </span>
+                </div>
+              </div>
+            </a>
+          )}
+        </>
       )}
     </div>
   );
@@ -258,7 +301,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
       wordProgress: 1,
       tilt: 0,
     };
-    const words = bubble.text.split(' ');
+    const words = bubble.text.split(/\s+/).filter(Boolean);
     const highlightLower = bubble.highlight?.toLowerCase() ?? '';
     const pointsLeft = mobileMode && mobileAvatarSide === 'left';
     const pointsRight = mobileMode && mobileAvatarSide === 'right';
@@ -296,6 +339,7 @@ export const ProjectShowcaseSection: React.FC<ProjectShowcaseSectionProps> = ({
 
         <div className="px-4 py-3.5 sm:px-6 sm:py-5 text-left">
           <p
+            aria-label={bubble.text}
             style={{
               fontSize: mobileMode ? '1rem' : 'clamp(1.05rem, 1.45vw, 1.35rem)',
               lineHeight: 1.2,

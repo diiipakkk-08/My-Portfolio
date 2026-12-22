@@ -18,14 +18,14 @@ interface AllWorkShowcaseProps {
   projects: WorkProjectItem[];
 }
 
-// Organic randomized placement — lets the section grow naturally to any number of works
+// Generous, structured showcase sizing (featured top project spans full width)
 const LAYOUT_SLOTS = [
-  'md:col-span-6 md:col-start-1 md:mt-0 aspect-[16/10]',
-  'md:col-span-4 md:col-start-8 md:mt-20 aspect-[4/5]',
-  'md:col-span-5 md:col-start-3 md:mt-14 aspect-[4/3]',
-  'md:col-span-4 md:col-start-9 md:-mt-6 aspect-[16/10]',
-  'md:col-span-5 md:col-start-1 md:mt-16 aspect-square',
-  'md:col-span-5 md:col-start-7 md:mt-10 aspect-[16/10]',
+  'md:col-span-12 aspect-[16/9]',
+  'md:col-span-6 aspect-[16/10]',
+  'md:col-span-6 aspect-[16/10]',
+  'md:col-span-12 aspect-[16/9]',
+  'md:col-span-6 aspect-[16/10]',
+  'md:col-span-6 aspect-[16/10]',
 ];
 
 const ImageOverlayTile: React.FC<{
@@ -79,25 +79,29 @@ const ImageOverlayTile: React.FC<{
         />
       )}
 
-      {/* Subtle scrim so text sits directly on the image */}
+      {/* Deeper bottom scrim so white titles read crisply over light product screens */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
+        className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent"
       />
 
-      <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-5 text-[#F7F5EE] flex items-end justify-between gap-3">
+      <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-6 lg:p-7 text-[#F7F5EE] flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h3 className="font-display text-lg sm:text-2xl font-bold tracking-tight leading-tight">
+          <h3
+            className={`font-display font-bold tracking-tight leading-tight ${
+              idx === 0 ? 'text-xl sm:text-3xl lg:text-4xl' : 'text-lg sm:text-2xl md:text-xl lg:text-2xl'
+            }`}
+          >
             {project.title}
           </h3>
           {project.description && (
-            <p className="mt-1 font-body text-xs sm:text-sm text-[#F7F5EE]/80 line-clamp-1">
+            <p className="mt-1.5 font-body text-xs sm:text-sm lg:text-base text-[#F7F5EE]/90 line-clamp-2">
               {project.description}
             </p>
           )}
         </div>
         <ArrowUpRight
-          size={18}
+          size={20}
           className="shrink-0 text-[#F7F5EE]/90 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
           aria-hidden="true"
         />
@@ -107,10 +111,10 @@ const ImageOverlayTile: React.FC<{
 };
 
 /**
- * Natural-height uneven "All work" gallery:
+ * Natural-height "All work" gallery:
  * - NO fixed viewport height — expands organically as you add more projects or experience.
  * - Zero white card boxes beneath images — text sits directly over each image.
- * - Randomized asymmetrical placement across the grid.
+ * - Featured top project takes full width; remaining tiles use large balanced widescreen cards.
  */
 export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) => {
   return (
@@ -132,20 +136,20 @@ export const AllWorkShowcase: React.FC<AllWorkShowcaseProps> = ({ projects }) =>
           </span>
         </div>
 
-        {/* Mobile: natural uneven vertical collage */}
-        <div className="md:hidden grid grid-cols-2 gap-4">
+        {/* Mobile: full-width showcase cards */}
+        <div className="md:hidden grid grid-cols-1 gap-6">
           {projects.map((project, idx) => (
             <div
               key={project.title}
-              className={idx % 3 === 0 ? 'col-span-2' : idx % 2 === 1 ? 'mt-0' : 'mt-8'}
+              className={idx === 0 ? 'aspect-[16/9]' : 'aspect-[16/10]'}
             >
               <ImageOverlayTile project={project} idx={idx} />
             </div>
           ))}
         </div>
 
-        {/* Desktop: natural-height uneven randomized grid */}
-        <div className="hidden md:grid md:grid-cols-12 gap-y-12 gap-x-6 pb-20">
+        {/* Desktop: large structured grid with featured project on top */}
+        <div className="hidden md:grid md:grid-cols-12 gap-8 pb-20">
           {projects.map((project, idx) => (
             <ImageOverlayTile key={project.title} project={project} idx={idx} />
           ))}

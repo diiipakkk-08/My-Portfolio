@@ -11,21 +11,21 @@ export interface JourneyEntry {
 const DEFAULT_ENTRIES: JourneyEntry[] = [
   {
     heading: 'First Day',
-    line: 'Walked into college curious and ready to build.',
-    bubble: 'Started college curious and hungry to build real things.',
+    line: 'Walked into BPPIMT, Kolkata curious and ready to build.',
+    bubble: 'Walked into college curious and hungry to build real things.',
     highlight: 'curious build',
   },
   {
     heading: 'Class Rep',
-    line: 'Made friends early and led the room.',
-    bubble: 'Stepped up as class rep and learned to lead people early.',
+    line: 'Made close friends early and led the room.',
+    bubble: 'Stepped up as class rep early and learned how to lead people.',
     highlight: 'lead people',
   },
   {
-    heading: 'First Code',
-    line: 'Shipped small tools for everyday friction.',
-    bubble: 'Shipped my first small tools to fix real student friction.',
-    highlight: 'student friction',
+    heading: 'Web Craft',
+    line: 'Dived into full-stack development and learned by building.',
+    bubble: 'Got hooked on full-stack web development and started building solutions from scratch.',
+    highlight: 'full-stack solutions',
   },
   {
     heading: 'Rough Patch',
@@ -35,21 +35,21 @@ const DEFAULT_ENTRIES: JourneyEntry[] = [
   },
   {
     heading: 'Campus Market',
-    line: 'Peer marketplace so nothing useful went wasted.',
-    bubble: 'Built Campus Marketplace so useful gear never went wasted.',
-    highlight: 'Campus Marketplace',
+    line: 'Built in 2nd year so classmates could pass tools to juniors.',
+    bubble: 'In my second year, I built Campus Market so classmates could share engineering gear and drawing tools with juniors.',
+    highlight: 'campus market engineering drawing juniors',
   },
   {
     heading: 'LearnOpia',
-    line: 'Distraction-free playlists and attendance tracking.',
-    bubble: 'Built LearnOpia to keep focus clean across playlists and classes.',
-    highlight: 'LearnOpia focus',
+    line: 'Built to tackle learning distractions with focused coursework.',
+    bubble: 'Faced constant learning distractions, so I built LearnOpia to keep courses, notes, and attendance focused.',
+    highlight: 'learning distractions learnopia focused',
   },
   {
     heading: 'Shipping Live',
-    line: 'Production web apps and mentoring peers.',
-    bubble: 'Now shipping live web apps and helping other builders grow.',
-    highlight: 'live web apps',
+    line: 'Building scalable business solutions and real-world software.',
+    bubble: 'Now building scalable full-stack web solutions for businesses and solving real-world problems.',
+    highlight: 'scalable businesses real-world',
   },
 ];
 
@@ -78,6 +78,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
 }) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const lastStepTickRef = useRef<string>('');
+  const hasInitializedSoundRef = useRef(false);
   const [progress, setProgress] = useState(0);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
@@ -130,6 +131,11 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
     const dist = Math.abs(exactIdx - activeIdx);
     const step = Math.floor((1 - clamp(dist / 0.5, 0, 1)) * 3);
     const key = `${activeIdx}:${step}`;
+    if (!hasInitializedSoundRef.current) {
+      hasInitializedSoundRef.current = true;
+      lastStepTickRef.current = key;
+      return;
+    }
     if (key !== lastStepTickRef.current && dist < 0.4 && progress > 0.02 && progress < 0.98) {
       lastStepTickRef.current = key;
       playKeyTick();
@@ -254,6 +260,7 @@ export const JourneyLog: React.FC<JourneyLogProps> = ({
                 />
                 <div className="px-6 py-5 text-left">
                   <p
+                    aria-label={entry.bubble}
                     style={{
                       fontSize: 'clamp(1.05rem, 1.45vw, 1.35rem)',
                       lineHeight: 1.2,

@@ -45,7 +45,7 @@ export const ScrollWordReveal: React.FC<ScrollWordRevealProps> = ({
   }, [externalProgress]);
 
   const p = externalProgress !== undefined ? externalProgress : internalProgress;
-  const words = text.split(' ');
+  const words = text.split(/\s+/).filter(Boolean);
   const revealedCount = Math.min(words.length, Math.ceil(Math.max(0, p) * words.length));
   const previousCount = useRef(revealedCount);
 

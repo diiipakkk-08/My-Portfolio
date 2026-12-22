@@ -1,20 +1,130 @@
 /**
  * Zero-dependency Web Audio API soft tactile laptop-key sound synthesizer.
  * Clean, subtle low-passed wooden pop (like a modern chiclet/soft tactile switch),
- * throttled to 135ms so scrolling always sounds calm and refined.
+ * throttled to 55ms so fast word-by-word typing stays crisp and synced.
+ * Automatically unlocks Web Audio on the first browser gesture so visitors
+ * never need to toggle the sound button off and back on.
  */
 const STORAGE_KEY = 'deepak_portfolio_sound_enabled';
+const MIN_TICK_GAP_MS = 55;
+
+export const SOUND_STATE_EVENT = 'portfolio-sound-state';
 
 let audioCtx: AudioContext | null = null;
 let clickBuffer: AudioBuffer | null = null;
 let lastTickMs = 0;
+let unlockListenersInstalled = false;
 
 export function isSoundEnabled(): boolean {
   if (typeof window === 'undefined') return false;
   try {
-    return window.localStorage.getItem(STORAGE_KEY) === 'true';
+    return window.localStorage.getItem(STORAGE_KEY) !== 'false';
   } catch {
-    return false;
+    return true;
+  }
+}
+
+export function isAudioReady(): boolean {
+  return Boolean(audioCtx && audioCtx.state === 'running');
+}
+
+function notifySoundState(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(
+    new CustomEvent(SOUND_STATE_EVENT, {
+      detail: { enabled: isSoundEnabled(), ready: isAudioReady() },
+    })
+  );
+}
+
+function getAudioContextCtor(): typeof AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  return (
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext ||
+    null
+  );
+}
+
+function ensureClickBuffer(ctx: AudioContext): void {
+  if (clickBuffer) return;
+  const len = Math.floor(ctx.sampleRate * 0.014);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    // Very tight decaying impulse for a soft tactile tap (zero hiss)
+    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+  }
+  clickBuffer = buf;
+}
+
+function ensureContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null;
+  if (!audioCtx) {
+    const Ctx = getAudioContextCtor();
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    audioCtx.onstatechange = () => {
+      if (audioCtx?.state === 'running') {
+        removeUnlockListeners();
+      }
+      notifySoundState();
+    };
+  }
+  ensureClickBuffer(audioCtx);
+  if (audioCtx.state === 'suspended') {
+    audioCtx
+      .resume()
+      .then(() => {
+        if (audioCtx?.state === 'running') {
+          removeUnlockListeners();
+        }
+        notifySoundState();
+      })
+      .catch(() => {});
+  } else if (audioCtx.state === 'running') {
+    removeUnlockListeners();
+  }
+  return audioCtx;
+}
+
+const UNLOCK_EVENTS: (keyof WindowEventMap)[] = [
+  'pointerdown',
+  'mousedown',
+  'touchstart',
+  'touchend',
+  'keydown',
+  'click',
+];
+
+function handleUnlockGesture(): void {
+  if (!isSoundEnabled()) return;
+  const ctx = ensureContext();
+  if (ctx?.state === 'running') {
+    removeUnlockListeners();
+    notifySoundState();
+  }
+}
+
+function removeUnlockListeners(): void {
+  if (typeof window === 'undefined' || !unlockListenersInstalled) return;
+  unlockListenersInstalled = false;
+  for (const evt of UNLOCK_EVENTS) {
+    window.removeEventListener(evt, handleUnlockGesture, true);
+  }
+}
+
+export function initSoundUnlock(): void {
+  if (typeof window === 'undefined' || !isSoundEnabled()) return;
+  const ctx = ensureContext();
+  if (ctx?.state === 'running') {
+    notifySoundState();
+    return;
+  }
+  if (unlockListenersInstalled) return;
+  unlockListenersInstalled = true;
+  for (const evt of UNLOCK_EVENTS) {
+    window.addEventListener(evt, handleUnlockGesture, { capture: true, passive: true });
   }
 }
 
@@ -26,45 +136,15 @@ export function setSoundEnabled(enabled: boolean): void {
     // ignore storage errors
   }
   if (enabled) {
-    ensureContext();
+    initSoundUnlock();
     playKeyTick(1.0, true);
+  } else {
+    removeUnlockListeners();
   }
+  notifySoundState();
 }
 
-function ensureContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  if (!audioCtx) {
-    const Ctx =
-      window.AudioContext ||
-      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return null;
-    audioCtx = new Ctx();
-  }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume().catch(() => {});
-  }
-  if (!clickBuffer && audioCtx) {
-    const len = Math.floor(audioCtx.sampleRate * 0.014);
-    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) {
-      // Very tight decaying impulse for a soft tactile tap (zero hiss)
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
-    }
-    clickBuffer = buf;
-  }
-  return audioCtx;
-}
-
-export function playKeyTick(pitchBoost = 1, force = false): void {
-  if (!force && !isSoundEnabled()) return;
-  const nowMs = performance.now();
-  if (!force && nowMs - lastTickMs < 135) return;
-  lastTickMs = nowMs;
-
-  const ctx = ensureContext();
-  if (!ctx || ctx.state !== 'running') return;
-
+function synthesizeTick(ctx: AudioContext, pitchBoost: number): void {
   const t = ctx.currentTime;
 
   // Soft damped sine pluck (clean wooden body)
@@ -100,4 +180,37 @@ export function playKeyTick(pitchBoost = 1, force = false): void {
     g.connect(ctx.destination);
     src.start(t);
   }
+}
+
+export function playKeyTick(pitchBoost = 1, force = false): void {
+  if (!force && !isSoundEnabled()) return;
+
+  const ctx = ensureContext();
+  if (!ctx) return;
+
+  if (ctx.state !== 'running') {
+    if (force) {
+      ctx
+        .resume()
+        .then(() => {
+          if (ctx.state === 'running') {
+            lastTickMs = performance.now();
+            synthesizeTick(ctx, pitchBoost);
+            notifySoundState();
+          }
+        })
+        .catch(() => {});
+    }
+    return;
+  }
+
+  const nowMs = performance.now();
+  if (!force && nowMs - lastTickMs < MIN_TICK_GAP_MS) return;
+  lastTickMs = nowMs;
+
+  synthesizeTick(ctx, pitchBoost);
+}
+
+if (typeof window !== 'undefined') {
+  initSoundUnlock();
 }
