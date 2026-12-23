@@ -108,7 +108,7 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="about"
-        className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-start md:items-end md:pb-24 px-6 md:px-16"
+        className="relative min-h-[100svh] w-full bg-[#1B4FD8] text-[#F7F5EE] overflow-hidden flex items-start pt-7 md:items-end md:pt-0 md:pb-24 px-6 md:px-16"
       >
         <div className="relative z-20 w-full max-w-7xl mx-auto flex flex-col justify-end md:grid md:grid-cols-12 md:items-end md:pt-28">
           {/* Left Column: Massive Tagline */}
@@ -134,7 +134,7 @@ export const App: React.FC = () => {
         ref={introRef}
         className="relative overflow-x-clip w-full h-[170svh] md:h-[190svh] bg-[#F7F5EE] text-[#141416]"
       >
-        <div className="sticky top-0 min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
+        <div className="sticky top-0 z-20 min-h-[100svh] w-full flex items-center px-6 py-16 md:px-16 overflow-hidden">
           <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             {/* Left space reserved for the docked Avatar */}
             <div className="hidden md:block md:col-span-5 h-full" />
@@ -182,15 +182,6 @@ export const App: React.FC = () => {
         buttonClass="bg-white text-neutral-950 hover:bg-[#FFE600]"
         mockupSrc="/projects/kavach.png"
         mockupAlt="Kavach 2.0 Project Cover"
-        dualShowcase={{
-          variant: 'phoneLeft',
-          desktopClips: ['/showcases/kavach-desktop-1.mp4', '/showcases/kavach-desktop-2.mp4'],
-          desktopPosters: ['/showcases/kavach-desktop-1-poster.webp', '/showcases/kavach-desktop-2-poster.webp'],
-          mobileClips: ['/showcases/kavach-mobile-1.mp4', '/showcases/kavach-mobile-2.mp4'],
-          mobilePosters: ['/showcases/kavach-mobile-1-poster.webp', '/showcases/kavach-mobile-2-poster.webp'],
-          mobileNotchPaddingTop: '4.8%',
-          mobileBgColor: '#00682d',
-        }}
         side="right"
         accentColor="#0e6a9b"
         bubbles={PROJECT_BUBBLES.kavach}
@@ -206,15 +197,6 @@ export const App: React.FC = () => {
         buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
         mockupSrc="/projects/campus.png"
         mockupAlt="Campus Marketplace Project Cover"
-        dualShowcase={{
-          variant: 'phoneRight',
-          desktopClips: ['/showcases/campus-market-desktop-1.mp4', '/showcases/campus-market-desktop-2.mp4'],
-          desktopPosters: ['/showcases/campus-market-desktop-1-poster.webp', '/showcases/campus-market-desktop-2-poster.webp'],
-          mobileClips: ['/showcases/campus-market-mobile-1.mp4', '/showcases/campus-market-mobile-2.mp4'],
-          mobilePosters: ['/showcases/campus-market-mobile-1-poster.webp', '/showcases/campus-market-mobile-2-poster.webp'],
-          mobileNotchPaddingTop: '4.8%',
-          mobileBgColor: '#ebf0f7',
-        }}
         side="left"
         accentColor="#762ed2"
         bubbles={PROJECT_BUBBLES.campus}
@@ -230,15 +212,6 @@ export const App: React.FC = () => {
         buttonClass="bg-neutral-950 text-white hover:bg-neutral-800"
         mockupSrc="/projects/learnopia.png"
         mockupAlt="LearnOpia Project Cover"
-        dualShowcase={{
-          variant: 'phoneLeft',
-          desktopClips: ['/showcases/learnopia-desktop-1.mp4', '/showcases/learnopia-desktop-2.mp4'],
-          desktopPosters: ['/showcases/learnopia-desktop-1-poster.webp', '/showcases/learnopia-desktop-2-poster.webp'],
-          mobileClips: ['/showcases/learnopia-mobile-1.mp4', '/showcases/learnopia-mobile-2.mp4'],
-          mobilePosters: ['/showcases/learnopia-mobile-1-poster.webp', '/showcases/learnopia-mobile-2-poster.webp'],
-          mobileNotchPaddingTop: '4.8%',
-          mobileBgColor: '#ffffff',
-        }}
         side="right"
         accentColor="#90661f"
         bubbles={PROJECT_BUBBLES.learnopia}
@@ -290,9 +263,9 @@ export const App: React.FC = () => {
           ========================================================================= */}
       <section
         id="connect"
-        className="relative min-h-[100svh] overflow-hidden w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-8 md:pt-16"
+        className="relative h-[100svh] min-h-[100svh] overflow-hidden w-full bg-[#141416] text-[#F7F5EE] flex flex-col justify-between pt-8 md:pt-16"
       >
-        <div className="relative z-20 w-full max-w-7xl mx-auto my-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center px-6 md:px-16 pb-[52svh] md:pb-12">
+        <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-center px-6 md:px-16 pb-0">
           {/* Left Content */}
           <div className="md:col-span-8 space-y-8">
             <Reveal variant="fade-left" delay={100}>
@@ -369,7 +342,7 @@ export const App: React.FC = () => {
           <div className="hidden md:block md:col-span-4 h-full" />
         </div>
 
-        <div className="relative z-20 w-full">
+        <div className="relative z-40 w-full">
           <div className="mx-auto max-w-7xl px-6 md:px-16 pb-5 font-mono text-xs text-neutral-400">
           <button
             onClick={() => scrollToSection('about')}

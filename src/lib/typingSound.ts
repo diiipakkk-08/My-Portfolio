@@ -89,6 +89,7 @@ function ensureContext(): AudioContext | null {
 }
 
 const UNLOCK_EVENTS: (keyof WindowEventMap)[] = [
+  'wheel',
   'pointerdown',
   'mousedown',
   'touchstart',
@@ -189,18 +190,17 @@ export function playKeyTick(pitchBoost = 1, force = false): void {
   if (!ctx) return;
 
   if (ctx.state !== 'running') {
-    if (force) {
-      ctx
-        .resume()
-        .then(() => {
-          if (ctx.state === 'running') {
-            lastTickMs = performance.now();
-            synthesizeTick(ctx, pitchBoost);
-            notifySoundState();
-          }
-        })
-        .catch(() => {});
-    }
+    ctx
+      .resume()
+      .then(() => {
+        if (ctx.state !== 'running' || (!force && !isSoundEnabled())) return;
+        const nowMs = performance.now();
+        if (!force && nowMs - lastTickMs < MIN_TICK_GAP_MS) return;
+        lastTickMs = nowMs;
+        synthesizeTick(ctx, pitchBoost);
+        notifySoundState();
+      })
+      .catch(() => {});
     return;
   }
 
